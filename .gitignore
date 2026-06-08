@@ -1,0 +1,11 @@
+# OS / sync junk
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+.__gittest
+
+# Editor noise
+.vscode/
+.idea/
