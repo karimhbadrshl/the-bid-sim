@@ -9,3 +9,6 @@ desktop.ini
 # Editor noise
 .vscode/
 .idea/
+
+# Claude Code local (machine-specific permissions; not for the repo)
+.claude/settings.local.json

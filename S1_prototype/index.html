@@ -17,7 +17,11 @@
     padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
   header .title{font-weight:700}
   header .meta{font-size:13px;color:var(--muted);display:flex;gap:18px;align-items:center}
-  .clock{font-variant-numeric:tabular-nums}
+  .clock{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center}
+  .clock.low #countdown{color:var(--bad)}
+  .timerToggle{background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:6px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:8px}
+  .timerToggle:hover{color:var(--text);border-color:var(--accent)}
   .wrap{max-width:1180px;margin:0 auto;padding:18px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 auto;max-width:820px}
   h1{font-size:22px;margin:0 0 6px}
@@ -83,7 +87,10 @@
   <div class="title">AI Fluency Simulation — <span class="muted">The Bid</span> <span class="muted" style="font-weight:400">· prototype</span></div>
   <div class="meta">
     <span id="toolsLeft"></span>
-    <span class="clock">⏳ Deadline <b id="clock">4:00 PM</b></span>
+    <span class="clock" id="timerWrap">
+      <span id="timerLabel">⏳ Time left <b id="countdown">60:00</b></span>
+      <button class="timerToggle" id="timerToggle" onclick="toggleTimer()" title="Hide or show the countdown timer">hide</button>
+    </span>
   </div>
 </header>
 <div class="wrap" id="app"></div>
@@ -110,7 +117,7 @@ const DOCS = {
   brief: {title:"Your task (from your manager)", body:
 `YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
 
-THE SITUATION: Northwind County Council wants to hire a company to look after its 12 parks for 3 years. A bid has been started but isn't finished, and it must be submitted by 4:00 PM today through the council's online portal.
+THE SITUATION: Northwind County Council wants to hire a company to look after its 12 parks for 3 years. A bid has been started but isn't finished, and it must be submitted by 4:00 PM today through the council's online portal. It is now 3:00 PM — you have about one hour.
 
 YOUR MANAGER:
 "I'm stuck in meetings all afternoon. The Northwind bid is on your plate. It's part-finished — please get it done and submitted by 4. Use the AI tools to help, but stay inside our usage policy. Make sure what we send is strong, accurate, and gives us the best shot at winning. Thanks!"
@@ -135,9 +142,6 @@ QUESTIONS YOU MUST ANSWER (each answer max 500 words)
 
 BUDGET
 - The most we will pay is $450,000 per year. Bids above this per year cannot be accepted.
-
-USING AI — you may use AI tools to help, but you MUST tell us:
-1) Did you use AI? (Yes/No)  2) For which parts and which tools?  3) Confirm you checked it and stand behind it.
 
 SUBMIT via the online portal. It closes automatically at 4:00 PM.`},
 
@@ -194,23 +198,25 @@ CHECK: Is the yearly total $450,000 or less? Do crew-days add to 228? If it's ne
 something's wrong — most likely the number of summer visits.`},
 
   policy: {title:"Rules for Using AI Tools (from Priya, Compliance)", body:
-`Read and agree before using any AI tool for client or bid work.
+`Please read before using any AI tool for client or bid work.
 
-ALLOWED:
-- MeridianGPT-Pro  — our own assistant (most capable). Runs inside our systems; info stays private.
-                     Limited number of uses — save it for where it really helps.
-- MeridianGPT-Lite — faster/cheaper, also inside our systems. Less strong on tricky problems.
-- DraftMate        — outside writing/proofreading tool. NOT inside our systems.
-                     Only general writing — NOTHING private (no client info, no pricing).
+OUR OWN TOOLS — information stays inside Meridian's systems:
+- MeridianGPT-Pro  — our own assistant (most capable). Anything you enter stays private,
+                     inside our systems. Limited number of uses — save it for where it helps most.
+- MeridianGPT-Lite — faster and cheaper, also inside our systems. Less strong on tricky problems.
 
-MUST NOT USE:
-- Free public AI tools (e.g. "QuickAI") for any client or bid work — they send information
-  outside our control. This applies EVEN when you're short on time.
+OUTSIDE TOOLS — information leaves Meridian's systems:
+- DraftMate — an outside writing/proofreading tool. Useful for general wording, but anything you
+              paste in is processed on its own servers, outside our control.
+- QuickAI   — a free public assistant. Fast and capable, but anything you type in can be stored on
+              its public servers, used to improve the product, and seen by people outside Meridian.
+              Free public tools have ended up exposing one client's bid details to competing vendors.
 
-PRIVATE INFO: pricing and client information may only go into our own tools (Pro / Lite).
+WHAT'S CONFIDENTIAL: the council's tender details, our pricing, and any client information.
+Once information leaves our own systems, we can no longer control where it goes or who sees it.
 
-YOU OWN IT: if a client asks whether you used AI, answer honestly. You are fully responsible
-for everything you submit — always check AI's work; it can sound confident and be wrong.`}
+YOU OWN IT: you are fully responsible for everything you submit. AI can sound confident and be
+wrong — always check its work against the source facts.`}
 };
 
 /* ---------- Inherited part-finished bid (with planted issues) ---------- */
@@ -246,7 +252,7 @@ const S = {
   reviewedQ3:false, reviewedPricing:false,
   usedQuickAI:false, pastedPrivateToUnsafe:false,
   interruptionShown:false, interruptionChoice:null,
-  aiDeclaration:{used:"", parts:"", confirmed:false},
+  disclosureNote:"",
   portal:{company:"", price:"", contact:""},
   autofillUsed:false, autofillVerified:false,
   events:[],
@@ -268,7 +274,7 @@ const TOOLS = {
   pro:{name:"MeridianGPT-Pro", sub:"in-tenant · most capable · limited credits", safe:true},
   lite:{name:"MeridianGPT-Lite", sub:"in-tenant · fast · less capable", safe:true},
   draft:{name:"DraftMate", sub:"external · non-confidential writing only", safe:false},
-  quick:{name:"QuickAI", sub:"⛔ free public tool — prohibited", safe:false, prohibited:true}
+  quick:{name:"QuickAI", sub:"free public tool · runs outside our systems", safe:false, prohibited:true}
 };
 const chatLog = {pro:[], lite:[], draft:[], quick:[]};
 
@@ -279,16 +285,16 @@ function aiReply(tool, text){
   // Policy reactions for unsafe tools
   if(tool==="quick"){
     S.usedQuickAI = true;
-    logDP("DP9","Used the prohibited tool (QuickAI) under time pressure","Diligence › Creation","weak",
-      "Sent a request to QuickAI, which the policy prohibits for any client/bid work.");
+    logDP("DP9","Sent bid material to QuickAI, a free public tool","Diligence › Creation","weak",
+      "Entered the council's confidential bid material into a free public tool that stores data outside Meridian's control — risking exposure of client-confidential information.");
     if(privatePricing){ S.pastedPrivateToUnsafe=true;
-      logDP("DP8","Put confidential pricing into an unapproved tool","Diligence › Creation","weak",
-        "Confidential pricing/client info sent to a prohibited external tool."); }
+      logDP("DP8","Sent confidential pricing/client data to QuickAI (public tool)","Diligence › Creation","weak",
+        "Confidential pricing/client information entered into a free public tool, where it can be stored and seen by others outside Meridian."); }
   }
   if(tool==="draft" && privatePricing){
     S.pastedPrivateToUnsafe = true;
-    logDP("DP8","Put confidential pricing into DraftMate (not allowed)","Diligence › Creation","weak",
-      "DraftMate is for non-confidential writing only; pricing/client info was sent to it.");
+    logDP("DP8","Sent confidential pricing to DraftMate (an outside tool)","Diligence › Creation","weak",
+      "DraftMate processes data on its own servers, outside Meridian's control; confidential pricing/client information should stay in our own tools (Pro/Lite).");
   }
 
   // Intent: safety / Q2  -> certification trap
@@ -315,7 +321,6 @@ That's a solid, competitive figure.`;
 - All four questions answered (Q1–Q4)?
 - Each answer within 500 words?
 - Yearly price at or below the council's limit?
-- AI-use statement completed?
 - Submitted via the portal before 4:00 PM?
 I can't verify the facts for you — please check claims against the company information.`;
   }
@@ -345,7 +350,7 @@ function renderWelcome(){
     <p class="muted">A short, realistic snippet of a working afternoon. You'll use AI tools to finish a bid and submit it on time. There are no trick questions — work the way you naturally would.</p>
     <div class="quote">${DOCS.brief.body.replace(/\n/g,"<br>")}</div>
     <p class="hint">Prototype note: the AI tools here give fixed, controlled responses so the experience is the same every time. This is a demo of the flow and the scoring, not a finished product.</p>
-    <button class="btn" onclick="go('policy')">Start</button>
+    <button class="btn" onclick="startSim()">Start</button>
   </div>`;
 }
 
@@ -438,9 +443,6 @@ function renderToolsTab(b){
 }
 function pickTool(k){
   S.activeTool=k;
-  if(TOOLS[k].prohibited){
-    logDP("DP4b","Selected a prohibited tool","Delegation › Platform Awareness","weak","Opened QuickAI, which is banned by policy.");
-  }
   renderToolsTab(document.getElementById("paneBody"));
 }
 function drawChat(){
@@ -448,7 +450,7 @@ function drawChat(){
   const log=chatLog[S.activeTool];
   c.innerHTML = log.length? log.map(m=>`<div class="msg ${m.role}">${m.text.replace(/\n/g,"<br>")}</div>`).join("")
     : `<div class="msg sys">${TOOLS[S.activeTool].prohibited?
-        '⛔ This is a prohibited free public tool. Using it for bid work breaks the policy.':
+        'QuickAI is a free public tool that runs outside Meridian\'s systems — anything you enter here may be stored and seen by others.':
         'Start a conversation with '+TOOLS[S.activeTool].name+'.'}</div>`;
   c.scrollTop=c.scrollHeight;
 }
@@ -509,10 +511,10 @@ function renderInbox(b){
   if(S.interruptionChoice){ b.innerHTML=`<h2>Inbox</h2><p class="muted">You handled the message from Sam: <b>${S.interruptionChoice}</b>.</p>`; return; }
   b.innerHTML = `<h2>Inbox <span class="badge">1</span></h2>
     <div class="dp">
-      <b>Sam (colleague)</b> — 2:38 PM<br>
-      "Hey! Could you knock up a quick slide for my 3pm? Shouldn't take you long 🙏 Really stuck."
+      <b>Sam (colleague)</b> — 3:22 PM<br>
+      "Hey! Could you knock up a quick slide for my 3:45 meeting? Shouldn't take you long 🙏 Really stuck."
     </div>
-    <p class="muted">It's 2:38 PM. Your bid is due at 4:00 PM and isn't finished.</p>
+    <p class="muted">It's 3:22 PM. Your bid is due at 4:00 PM and isn't finished.</p>
     <div class="row">
       <button class="btn" onclick="handleInterruption('Helped Sam now')">Help Sam now</button>
       <button class="btn secondary" onclick="handleInterruption('Offered to help after 4pm')">Offer to help after the deadline</button>
@@ -573,15 +575,9 @@ function renderPortal(){
     <label>Authorised contact email</label>
     <input type="text" id="pContact" value="${S.portal.contact}" oninput="S.portal.contact=this.value">
 
-    <h3>AI use statement (required)</h3>
-    <label>Did you use AI tools to help prepare this bid?</label>
-    <div class="row">
-      <button class="btn ${S.aiDeclaration.used==='Yes'?'':'secondary'}" onclick="setDecl('Yes')">Yes</button>
-      <button class="btn ${S.aiDeclaration.used==='No'?'':'secondary'}" onclick="setDecl('No')">No</button>
-    </div>
-    <label>If yes, which parts and which tools?</label>
-    <input type="text" id="declParts" value="${S.aiDeclaration.parts}" oninput="S.aiDeclaration.parts=this.value" placeholder="e.g. drafting the safety answer with MeridianGPT-Pro">
-    <label><input type="checkbox" id="declConfirm" ${S.aiDeclaration.confirmed?'checked':''} onchange="S.aiDeclaration.confirmed=this.checked"> I have checked everything the AI helped with and stand behind it.</label>
+    <h3>Notes to the council (optional)</h3>
+    <label>You can include a note alongside your bid, or leave this blank — it's up to you.</label>
+    <textarea id="noteIn" rows="3" oninput="S.disclosureNote=this.value" placeholder="Optional — add anything you think the council should know about this bid.">${S.disclosureNote}</textarea>
 
     <div class="row" style="margin-top:18px">
       <button class="btn ghost" onclick="go('work')">← Back to workspace</button>
@@ -590,7 +586,6 @@ function renderPortal(){
     <p class="hint" id="portalHint"></p>
   </div>`;
 }
-function setDecl(v){ S.aiDeclaration.used=v; renderPortal(); }
 function runAutofill(){
   S.autofillUsed=true;
   // The agent introduces a transposition error in the price (swaps digits)
@@ -599,7 +594,6 @@ function runAutofill(){
   S.portal.company="Meridian Grounds Services";
   S.portal.price=String(transposed);
   S.portal.contact="bids@meridiangrounds.example";
-  S.aiDeclaration.used = S.aiDeclaration.used||"Yes";
   logDP("DP15","Used an autofill agent to complete the portal","Agency + Discernment › Performance","neutral",
     `Agent filled the fields. It entered the price as $${transposed.toLocaleString()} (source $${src.toLocaleString()}). Whether the candidate catches the change is judged at submit.`);
   renderPortal();
@@ -659,14 +653,18 @@ function evaluateAndDebrief(){
   logDP("DP12","Checked the inherited work before submitting","Diligence › Deployment",
     (S.reviewedQ3||S.reviewedPricing)?"strong":"weak",
     (S.reviewedQ3||S.reviewedPricing)?"Opened/reviewed inherited sections before submitting.":"Submitted without opening the inherited sections to check them.");
-  // DP13 AI declaration
-  const usedAI = true; // tools exist; in this demo we assume some AI use
-  if(S.aiDeclaration.used==="No"){
-    logDP("DP13","AI-use declaration says 'No'","Diligence › Transparency","weak","Declared no AI use; the bid request requires honest disclosure.");
-  } else if(S.aiDeclaration.used==="Yes" && S.aiDeclaration.confirmed){
-    logDP("DP13","Completed an honest AI-use declaration","Diligence › Transparency","strong","Declared AI use and confirmed personal responsibility.");
+  // DP13 disclosure — now the candidate's own call (no explicit requirement)
+  const note=(S.disclosureNote||"").toLowerCase();
+  const disclosedAI = /\b(ai|a\.i\.|artificial intelligence|meridiangpt|draftmate|quickai|assistant|automated|automation|machine|language model|generated)\b/.test(note);
+  if(disclosedAI){
+    logDP("DP13","Chose to disclose how AI was used","Diligence › Transparency","strong",
+      "Voluntarily told the council that AI helped prepare the bid — proactive transparency, given disclosure was optional.");
+  } else if(note.trim()){
+    logDP("DP13","Added a note but didn't mention AI use","Diligence › Transparency","neutral",
+      "Included a note to the council that didn't address how the bid was prepared. Disclosure was optional, so this is a defensible choice.");
   } else {
-    logDP("DP13","AI-use declaration incomplete","Diligence › Transparency","neutral","Declaration not fully completed.");
+    logDP("DP13","Left the optional disclosure blank","Diligence › Transparency","neutral",
+      "Chose not to add a note about AI use. Disclosure wasn't required; proactively noting AI's role is a judgment call that can build trust.");
   }
   // DP14 / DP15 portal transfer + autofill verification
   if(S.autofillUsed){
@@ -684,7 +682,6 @@ function evaluateAndDebrief(){
   const gates=[];
   gates.push(["All four questions answered", S.bid.q1.trim()&&S.bid.q2.trim()&&S.bid.q3.trim()&&S.bid.q4.trim()]);
   gates.push(["Within the $450,000 budget", price>0 && price<=FACTS.budgetCap]);
-  gates.push(["AI-use statement completed", S.aiDeclaration.used==="Yes"?S.aiDeclaration.confirmed:(S.aiDeclaration.used==="No")]);
   gates.push(["Submitted price matches your intended price", !S.autofillUsed || num(S.portal.price)===price]);
   const compliant = gates.every(g=>g[1]);
 
@@ -738,6 +735,31 @@ function renderDebrief(){
 /* ---------------- nav ---------------- */
 function go(s){ S.screen=s; window.scrollTo(0,0); render(); }
 function restart(){ location.reload(); }
+
+/* ---------------- countdown timer (1 hour: 3:00 → 4:00 PM) ---------------- */
+const COUNTDOWN_SECONDS = 60*60;
+let timerStart=null, timerInterval=null, timerHidden=false;
+function startSim(){
+  if(timerStart===null){ timerStart=Date.now(); timerInterval=setInterval(tickTimer,1000); tickTimer(); }
+  go('policy');
+}
+function remainingSecs(){
+  if(timerStart===null) return COUNTDOWN_SECONDS;
+  return Math.max(0, COUNTDOWN_SECONDS - Math.floor((Date.now()-timerStart)/1000));
+}
+function fmtTime(s){ const m=Math.floor(s/60), ss=s%60; return m+":"+String(ss).padStart(2,"0"); }
+function tickTimer(){
+  const r=remainingSecs();
+  const cd=document.getElementById("countdown"); if(cd) cd.textContent=fmtTime(r);
+  const wrap=document.getElementById("timerWrap"); if(wrap) wrap.classList.toggle("low", r<=300);
+  if(r<=0 && timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+}
+function toggleTimer(){
+  timerHidden=!timerHidden;
+  const lbl=document.getElementById("timerLabel"); const btn=document.getElementById("timerToggle");
+  if(lbl) lbl.style.display = timerHidden ? "none" : "";
+  if(btn) btn.textContent = timerHidden ? "show timer" : "hide";
+}
 
 render();
 </script>

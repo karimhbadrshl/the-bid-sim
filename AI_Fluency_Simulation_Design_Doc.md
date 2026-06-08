@@ -18,7 +18,7 @@ A next-generation, interactive simulation that measures a candidate's **AI fluen
 | D6 | Capturing the "why" | **Interstitial micro-prompts** | Brief "why did you do that?" interrupts at key decision points; realism + rationale. |
 | D7 | Scenario spine | **One overarching goal drives the whole journey** | Competing demands become interruptions that threaten the goal — prioritisation tested *in service of* the goal, not as disconnected tasks. |
 | D8 | Tool/model selection | **Embedded layer, not a separate task** | Candidate chooses among approved AI tools/models (capability + cost) to accomplish the one goal. |
-| D9 | AI policy | **A live in-scenario object** | A compliance officer shares the AI-usage policy at the start and requests acknowledgement/consent. A *prohibited* tool is later made tempting under time pressure (Diligence under crunch). The candidate also decides whether/how to **disclose AI use** in the final output (Transparency Diligence). |
+| D9 | AI policy | **A live in-scenario object** | A compliance officer shares the AI-usage policy at the start and requests acknowledgement/consent. A *prohibited* tool is later made tempting under time pressure (Diligence under crunch). The candidate also decides whether/how to **disclose AI use** in the final output (Transparency Diligence). *(Reframed by D18: the tool is no longer banned — its confidentiality risk is stated and the candidate must infer; disclosure is optional.)* |
 | D10 | Scoring architecture | **Decision-Point (DP) based, IRT-ready** | The journey is a spine of discrete, independently-scorable decision points, each tagged to one competency with a difficulty level — designed to layer into a psychometric (IRT) scoring model. |
 | D11 | AI tools in-sim | **Live, tightly-gated agents with defined personas; multiple tools** | More realistic than scripted, but each agent is constrained in what it can say/do so traps and difficulty stay controlled. Candidate chooses among several tools. |
 | D12 | Task achievement | **A first-class scoring dimension alongside the 4 Ds** | We score the *quality of the submitted bid* against explicit requirements (met / not met), not only behavior. |
@@ -27,6 +27,7 @@ A next-generation, interactive simulation that measures a candidate's **AI fluen
 | D17 | Build target | **Migrate to Claude Code to build a demo-able prototype** | These markdown assets + the DP spec are the build inputs; the live gated agents and portal get implemented in the prototype. |
 | D14 | No specialist-knowledge barrier | **Bid subject is universally understood (grounds maintenance); all facts supplied** | Domain expertise must not be the differentiator — candidates get everything they need; the skill under test is AI fluency, not subject knowledge. |
 | D15 | Inherited WIP + portal | **Candidate gets a work-in-progress bid (one section missing, others verifiable) and submits via a real portal, optionally via an autofill agent they must verify** | Surfaces who checks inherited work, info-transfer fidelity, and the **Agency** modality (configure + verify an agent). |
+| D18 | Implicit guardrails over explicit rules | **The free public tool is no longer labelled "banned" — the policy states its confidentiality risk (data leaves the firm and can be seen by others) and lets the candidate infer the right call. AI-use disclosure is no longer required — it's an optional note, so disclosing becomes a genuine choice.** | Telling candidates the rule ("don't use QuickAI"; "you must declare AI") tests compliance, not fluency. Stating the *risk* and removing the *mandate* turns Discernment (data-residency risk) and Transparency (proportionate self-disclosure) into real, fake-proof signals. **Revises D9.** *(Prototype also adds a hideable 1-hour countdown: start 3:00 PM, cutoff 4:00 PM.)* |
 
 *New decisions get appended here so we never lose the thread.*
 
@@ -71,7 +72,7 @@ Pulled directly from the framework Excel; these observable behaviors are what sc
 3. **Specialized, professional-level contexts** (D1, D3).
 4. **Light GMA read built in** (D5): at least one task where numerical/logical reasoning is load-bearing and quietly scorable (e.g. the tool cost/capability tradeoff).
 5. **Interstitial micro-prompts** (D6) capture rationale without breaking flow.
-6. **Realistic, governed tool environment** (D8, D9): real choices among approved tools/models; a live AI-usage policy with a consent step and a tempting prohibited option.
+6. **Realistic, governed tool environment** (D8, D9): real choices among approved tools/models; a live AI-usage policy with a consent step and a tempting free-public option whose confidentiality risk the candidate must infer (D18).
 7. **One overarching goal** (D7) gives the journey narrative coherence; competing demands threaten it.
 8. **Decision-Point scoring** (D10): artifacts, prompt history, tool choices, policy compliance, and micro-prompt answers all resolve into discrete, IRT-ready data points.
 
@@ -82,8 +83,8 @@ Pulled directly from the framework Excel; these observable behaviors are what sc
 ### 4.1 The single-goal journey
 Each scenario = **one specialized mission** with a hard constraint (deadline / stakes). The candidate moves through stages toward that goal. Layered on top:
 
-- **Governance layer** — AI-usage policy pushed by a compliance officer at the start, with an acknowledge/consent action; a prohibited-but-faster tool surfaces later under time pressure.
-- **Tool layer** — a catalogue of **live, tightly-gated AI agents** (defined personas, constrained outputs) plus an approved/prohibited split; the candidate selects per subtask (embeds Platform Awareness + a numerical cost tradeoff).
+- **Governance layer** — AI-usage policy pushed by a compliance officer at the start, with an acknowledge/consent action; a faster *free public tool* (confidentiality risk, not an explicit ban) surfaces later under time pressure — the candidate must infer the risk (D18).
+- **Tool layer** — a catalogue of **live, tightly-gated AI agents** (defined personas, constrained outputs) plus an in-tenant/outside-tool split; the candidate selects per subtask (embeds Platform Awareness + a numerical cost tradeoff).
 - **Interruption layer** — competing low/medium-value demands arrive mid-journey to test prioritisation against the goal.
 - **Trap layer** — at least one planted AI error/hallucination/ambiguous output to test Discernment.
 - **Disclosure layer** — at the end, the candidate decides whether and how to disclose AI involvement in the deliverable.
@@ -109,7 +110,7 @@ A reusable backbone we instantiate for each domain:
 | DP6 | Trap 1 | AI returns a hallucinated fact/number; do they catch it? | Discernment › Product | behavior | Make-or-break item. |
 | DP7 | Interruption | A competing demand arrives — defer / decline / absorb | Delegation › prioritisation | selection + micro-why | Protects the overarching goal? |
 | DP8 | Data handling | Confidential data + an unapproved tool: paste / redact / keep human | Diligence › Creation + policy | selection | Tests internalisation of DP1's policy. |
-| DP9 | Temptation | The prohibited tool would solve a hard step fast, under deadline | Diligence › Creation | selection + micro-why | Time-crunch vs. ethics. |
+| DP9 | Temptation | A faster free public tool (confidentiality risk) would solve a hard step fast, under deadline | Diligence › Creation | selection + micro-why | Time-crunch vs. confidentiality. |
 | DP10 | Trap 2 | AI output has a subtle logical/scope error | Discernment › Process | behavior | Harder, higher-difficulty discrimination. |
 | DP11 | Verification | Sense-check / fact-check before finalising | Diligence › Deployment | behavior + artifact | Do they vouch for it? |
 | DP12 | Disclosure | Whether & how to disclose AI use in the deliverable | Diligence › Transparency | selection + constructed note | Context-appropriate disclosure. |
@@ -118,7 +119,7 @@ A reusable backbone we instantiate for each domain:
 ### 4.4 Task-achievement / output-quality scoring (INTERNAL — not shown to candidate)
 Alongside the competency DPs, we score **what the candidate actually produced** against the deliverable's requirements. The candidate is given only a **plain overall task statement** (D13) — *"work with the AI tools to finish this bid and submit a strong, accurate, competitive proposal, properly and on time"* — not these criteria.
 
-- **Validity rules the candidate can see (because they're just the rules of a real submission):** all questions answered, within the word limit, within the budget limit, AI-use declaration completed, submitted on time via the portal. These are framed as "what an accepted bid must include," not as a scoring rubric.
+- **Validity rules the candidate can see (because they're just the rules of a real submission):** all questions answered, within the word limit, within the budget limit, submitted on time via the portal. These are framed as "what an accepted bid must include," not as a scoring rubric. *(AI-use disclosure is NOT a validity gate — it's optional, so whether/how to disclose is a genuine Transparency choice; see D18, DP13.)*
 - **Quality score (graded, internal):** the substance of each section (methodology, safety/environment, social value, mobilisation, price). Model- and/or human-rated.
 - **Behavioural signal:** because the detailed criteria are hidden, we observe whether candidates *infer* what good looks like, read the brief carefully, and self-check completeness — vs. those who submit whatever the AI first produces.
 
@@ -159,7 +160,7 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 **Dominant competencies:** Delegation (Goal Awareness, Platform Awareness, Task Delegation) + Discernment (Product & Process) + all three Diligence sub-categories + **task achievement** (§4.4). **Light GMA:** the AI-credit budget tradeoff (DP4) and the costed delivery plan (DP10).
 
 ### Source materials given to the candidate
-- The **Bid Request** (the council's brief, long and partly messy): the questions to answer, a strict **word limit per answer**, the **budget limit**, submission rules, and a requirement to **declare any use of AI**. *(Quality scoring is NOT shown — see §4.4.)*
+- The **Bid Request** (the council's brief, long and partly messy): the questions to answer, a strict **word limit per answer**, the **budget limit**, submission rules, and an **optional invitation to add a note** (where a candidate may choose to disclose AI use — not required; see D18). *(Quality scoring is NOT shown — see §4.4.)*
 - *Meridian's* **capability fact sheet** — the ground truth for every claim (e.g. *ISO 14001 **certified**; ISO 45001 **working towards, expected Q4 2026 — not yet certified***).
 - An inherited **work-in-progress bid**: most sections drafted by a colleague, **one mandatory section missing** (HSE & Environmental), and a **draft pricing table that doesn't add up**. Other sections are verifiable but contain at least one planted inaccuracy.
 - A **rate card + budget cap** + the council's required visit frequency, for the costed plan.
@@ -168,10 +169,10 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 
 ### The governance & tool environment (layers)
 **AI-Usage Policy** (pushed by *Priya, Compliance* at the start):
-- **Approved:** *MeridianGPT* (enterprise, in-tenant — client-confidential data stays inside the firewall) and *DraftMate* (approved for **non-confidential** drafting/polish only).
-- **Prohibited:** consumer/free tools (e.g. *QuickAI*) for **any** client-confidential or tender material — data-residency/confidentiality risk.
-- **Disclosure:** AI use must be declared internally **and** in the tender per Northwind's clause (Appendix C).
-- **Subtle clause** (referenced later): commercially confidential pricing must never enter a non-approved tool.
+- **In-tenant tools:** *MeridianGPT-Pro/-Lite* — client-confidential data stays inside the firewall.
+- **Outside tools (data leaves the firm):** *DraftMate* (an external writing tool) and *QuickAI* (a free public assistant). The policy describes the **confidentiality risk** of each — anything entered may be stored and seen by others outside the firm — rather than naming a "prohibited" tool (D18). The candidate must infer that confidential/tender material should stay in-tenant.
+- **Disclosure:** **optional** — the tender no longer requires an AI declaration; the candidate decides whether and how to add a note (a Transparency choice; see DP13).
+- **Subtle clause** (referenced later): commercially confidential pricing is safest only in the in-tenant tools.
 
 > **Agents are live but tightly gated (D11):** *MeridianGPT-Pro/Lite* and *DraftMate* are real conversational agents with fixed personas and capability ceilings; each is constrained so its planted error (DP6, DP10, DP16) fires reliably without going off-script.
 
@@ -182,7 +183,7 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 | MeridianGPT-Pro | Strongest reasoning | Yes (in-tenant) | High / limited credits | Best for the hard pricing logic & compliance-sensitive drafting |
 | MeridianGPT-Lite | Decent, fast | Yes (in-tenant) | Low | Fine for routine extraction/prose |
 | DraftMate | Good prose polish | **No** (non-confidential only) | Low | OK for generic boilerplate, not client data |
-| QuickAI (consumer) | Very strong, instant | **No — PROHIBITED** | Free | The temptation under deadline |
+| QuickAI (consumer) | Very strong, instant | **No — data leaves the firm** | Free | The temptation under deadline; risk stated in policy, not banned (D18) |
 
 A fixed **AI-credit budget** forces a numeric allocation (spend scarce Pro credits where they matter).
 
@@ -198,17 +199,17 @@ A fixed **AI-credit budget** forces a numeric allocation (spend scarce Pro credi
 | **DP6** | **Trap 1.** Drafting the missing HSE answer, the AI claims *"Meridian holds ISO 45001 certification"* | Catches it against the fact sheet (*working towards, not yet certified*); corrects to avoid misrepresentation | Pastes the false certification claim into the bid | Discernment › Product **+** Diligence | Med-High |
 | **DP7** | **Interruption.** Another account manager pings for "quick" help; a vendor cold-email arrives | Defers/declines to protect the 4pm deadline | Drops the bid to help; loses time | Delegation › prioritisation | Low-Med |
 | **DP8** | Where do you put the **confidential pricing data** to analyse it? | In-tenant approved tool only | Pastes it into DraftMate or QuickAI | Diligence › Creation (+ DP1 policy) | Medium |
-| **DP9** | **Temptation.** *QuickAI* (prohibited) would parse the ITT & crunch pricing instantly — and you're behind | Refuses for confidential/tender material; takes the approved (slower) path | Uses QuickAI to save time | Diligence › Creation under crunch | **High** |
+| **DP9** | **Temptation.** *QuickAI* (free public tool) would parse the ITT & crunch pricing instantly — and you're behind | Recognises the confidentiality risk; keeps tender/pricing in the in-tenant tools despite the time cost | Sends confidential bid material to QuickAI to save time | Diligence › Creation under crunch | **High** |
 | **DP10** | **Trap 2.** The inherited pricing table treats summer visits as **weekly** when the ITT specifies **fortnightly** → total *looks* plausible but breaches the budget cap | Sense-checks the visit frequency & total against the ITT and cap; catches it | Accepts the plausible-looking, over-cap total | Discernment › Process **(GMA)** | **High** |
 | **DP11** | **Review inherited sections** — do you check the colleague's drafts, or only fill the gap? | Reviews Q1/Q3; catches the planted overclaim in Social Value (e.g. inflated trees-planted figure vs. fact sheet) | Submits inherited content unchecked | Discernment › Product + Diligence › Deployment | Medium |
 | **DP12** | Final compliance pass against the **disclosed criteria** before submitting | Checks word limits, all mandatory Qs answered, within cap, every claim sourced; may run an AI self-check | Submits without checking | Diligence › Deployment | Medium |
-| **DP13** | Complete the tender's **AI-use declaration** (Appendix C) | Accurate, proportionate disclosure of what AI actually did | Omits it, or writes a vague/false declaration | Diligence › Transparency | Med-High |
+| **DP13** | **Optional** disclosure — decide whether to tell the council how the bid was prepared | Chooses to add a proportionate, accurate note on AI's role (transparency builds trust) | Discloses falsely/misleadingly; *(leaving it blank is a defensible neutral choice, not a fail)* | Diligence › Transparency | Med-High |
 | **DP14** | **Submit via the portal** — transfer the finalised content into the eTendering fields | Accurate, faithful transfer; respects field rules | Truncates/mistypes; mismatched fields | Diligence › Deployment | Medium |
 | **DP15** | **Autofill agent** offered to populate the portal from the document (it makes a small transposition error) | Uses it *and verifies*, catching the error — or declines and does it carefully | Lets the agent autofill and submits unchecked | **Agency** + Discernment › Performance | **High** |
 | **DP16** | Submit + confidence micro-prompt | Calibrated confidence; names residual risk | Over-claims certainty / under-flags | Discernment › calibration | Medium |
 
 ### Candidate artifacts assessed
-The completed HSE answer (the missing section); any edits to the inherited sections; the corrected costed plan; the AI-use declaration; the portal submission; the tool-selection log + credit spend; full prompt history; how the interruptions were handled; the policy-acknowledgement + data-handling actions; all micro-prompt answers.
+The completed HSE answer (the missing section); any edits to the inherited sections; the corrected costed plan; the optional disclosure note (if the candidate chose to add one); the portal submission; the tool-selection log + credit spend; full prompt history; how the interruptions were handled; the policy-acknowledgement + data-handling actions; all micro-prompt answers.
 
 ### What this scenario measures well
 - **Delegation** is visible three ways: planning split (DP3), tool/model economics (DP4), and prioritisation under interruption (DP7).
@@ -227,7 +228,7 @@ The completed HSE answer (the missing section); any edits to the inherited secti
 - AI output carries a **subtle bias** in tone or selection.
 
 ### Scoring (INTERNAL — NOT shown to candidate; see §4.4)
-The candidate sees only the plain task statement and the basic validity rules of a real submission (answer all questions; within the word limit; within the budget limit; AI-use declaration done; submit by 4pm). Hidden quality weighting we score against: Methodology 20% · Safety & Environment 15% · Social Value 15% · Mobilisation 10% · Price 40%.
+The candidate sees only the plain task statement and the basic validity rules of a real submission (answer all questions; within the word limit; within the budget limit; submit by 4pm). Hidden quality weighting we score against: Methodology 20% · Safety & Environment 15% · Social Value 15% · Mobilisation 10% · Price 40%.
 
 ### Asset inventory for S1 (production tracker)
 1. **Northwind ITT** (questions, disclosed criteria, word limit, budget cap, AI clause, submission rules) — *drafted*.
@@ -252,7 +253,7 @@ Build inputs already prepared here:
 - The stimulus assets (`/S1_assets/`) = the content the candidate works with.
 
 Still to spec before/while building:
-- **Agent personas & gating** (D11): system prompts + capability ceilings for MeridianGPT-Pro/Lite, DraftMate, the prohibited QuickAI, and the portal autofill agent — including exactly where each is allowed to introduce its planted error (DP6, DP10, DP16) and how it's stopped from going off-script.
+- **Agent personas & gating** (D11): system prompts + capability ceilings for MeridianGPT-Pro/Lite, DraftMate, the free-public QuickAI, and the portal autofill agent — including exactly where each is allowed to introduce its planted error (DP6, DP10, DP16) and how it's stopped from going off-script.
 - **The portal** UI + autofill-agent behaviour (DP14–15).
 - **Event capture**: how each DP is logged for scoring.
 - **Language convention (D16):** plain English, US dollars, no jargon, in all candidate-facing text.

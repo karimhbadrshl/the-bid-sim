@@ -56,22 +56,18 @@ Submit through our **online portal**. You'll be asked to provide:
 1. Your company name and the reference above.
 2. Your answers to Questions 1–4 (typed into the boxes — each box stops you at 500 words).
 3. Your total yearly price and the completed pricing sheet.
-4. Your **AI use statement** (see section 6).
+4. An **optional note**, if there's anything you'd like to tell us (see section 6).
 5. A contact name and email.
 
 The portal **closes automatically at 4:00pm.** Anything submitted after that can't be accepted.
 
 ---
 
-## 6. Using AI — please tell us
+## 6. Anything you'd like to tell us (optional)
 
-> You're allowed to use AI tools to help write your bid, **as long as you tell us.** You must complete this short statement. **Not telling us about AI use, if you used it, can lead to your bid being rejected.**
+> You're welcome to include a short note alongside your bid — for example, anything about how it was prepared that you think we should know. This is **entirely optional** and won't be held against you either way.
 
-Please state:
-
-1. **Did you use AI tools to help prepare any part of this bid?** (Yes / No)
-2. **If yes, for which parts** (for example: writing, working out numbers) **and which tools?**
-3. **Confirm that you have checked everything the AI helped with, and that you stand behind it as accurate.** (Name)
+There's a free-text box for this on the submission portal. Leave it blank if you have nothing to add.
 
 ---
 
