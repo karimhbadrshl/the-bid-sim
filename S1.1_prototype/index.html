@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Fluency Simulation — The Bid (S1.1)</title>
+<style>
+  :root{
+    --bg:#0f1720; --panel:#15212e; --panel2:#1b2a3a; --line:#2a3c4f;
+    --text:#e8eef4; --muted:#9fb2c4; --accent:#3b82f6; --good:#22c55e;
+    --warn:#f59e0b; --bad:#ef4444; --chip:#24384b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5}
+  header.app{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header.app .title{font-weight:700}
+  header.app .meta{font-size:13px;color:var(--muted);display:flex;gap:18px;align-items:center}
+  .clock{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center}
+  .clock.low #countdown{color:var(--bad)}
+  .timerToggle{background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:6px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:8px}
+  .timerToggle:hover{color:var(--text);border-color:var(--accent)}
+  .wrap{max-width:1260px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 auto;max-width:820px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:18px;margin:18px 0 8px}
+  p,li{font-size:15px}
+  .muted{color:var(--muted)}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.secondary{background:var(--chip);color:var(--text)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .quote{background:var(--panel2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:6px;margin:12px 0}
+  .reader{white-space:pre-wrap;font-size:14px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:16px;max-height:520px;overflow:auto}
+  input[type=text],textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit}
+  textarea{width:100%;resize:vertical}
+  label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+  .status{font-size:12px;padding:2px 8px;border-radius:20px}
+  .status.done{background:#13351f;color:var(--good)}
+  .status.missing{background:#3a1414;color:#ff9b9b}
+  .status.draft{background:#3a300f;color:#ffcf66}
+
+  /* three-column workspace */
+  .work3{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:14px;align-items:start}
+  @media(max-width:1040px){.work3{grid-template-columns:1fr}}
+  .rail{display:flex;flex-direction:column;gap:6px}
+  .filebtn{display:flex;align-items:center;gap:8px;text-align:left;background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:13px;color:var(--text)}
+  .filebtn.active{border-color:var(--accent);background:var(--panel2)}
+  .filebtn .ext{margin-left:auto;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;min-height:560px;overflow:hidden}
+  .pane.pad{padding:16px}
+
+  /* generic document "window" chrome */
+  .docwin{display:flex;flex-direction:column;height:72vh;background:#eef1f5}
+  .winbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;color:#334155;font-size:12px}
+  .winbar .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .winbar .fname{font-weight:600;color:#0f172a}
+  .winbar .apptag{margin-left:auto;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:2px 8px;border-radius:4px}
+  .apptag.word{background:#2b579a} .apptag.excel{background:#217346} .apptag.pdf{background:#b91c1c} .apptag.memo{background:#475569}
+  .winmenu{display:flex;gap:14px;padding:5px 12px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;font-size:12px;color:#475569}
+  .winmenu b{color:#0f172a} .winmenu .tc{margin-left:auto;color:#166534}
+  .docscroll{flex:1;overflow:auto;padding:22px;background:#eef1f5}
+
+  /* Word "paper" */
+  .paper{background:#fff;color:#1f2937;border-radius:2px;max-width:760px;margin:0 auto;padding:34px 40px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .letterhead{display:flex;align-items:center;gap:12px;border-bottom:2px solid #12513a;padding-bottom:12px;margin-bottom:18px}
+  .letterhead .lh-name{font-size:17px;font-weight:800;color:#0f172a;letter-spacing:.01em}
+  .letterhead .lh-sub{font-size:12px;color:#64748b}
+  .qblock{margin:0 0 22px;padding-bottom:16px;border-bottom:1px dashed #e2e8f0}
+  .qtitle{font-size:15px;font-weight:800;color:#0f172a;margin:0 0 2px}
+  .qtext{font-size:13px;color:#475569;font-style:italic;margin:0 0 8px}
+  .body{font-size:14px;color:#1f2937}
+  .run.ins{color:#166534;text-decoration:underline;text-decoration-color:#16a34a}
+  .run.del{color:#b91c1c;text-decoration:line-through}
+  .chgctl{display:inline-flex;gap:4px;margin:0 4px;vertical-align:baseline}
+  .chgctl button{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;cursor:pointer}
+  .chgctl button:hover{border-color:#2b579a}
+  .cmt{background:#fff7cd;border:1px solid #fde68a;border-left:3px solid #f59e0b;color:#713f12;border-radius:4px;padding:8px 10px;margin:8px 0;font-size:12px}
+  .cmt .who{font-weight:700}
+  .cmt .resolve{float:right;font-size:11px;color:#92400e;cursor:pointer;text-decoration:underline}
+  .flag{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:4px;padding:6px 9px;margin:6px 0;font-size:12px}
+  .paper textarea{width:100%;color:#111827;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:8px;font-size:14px}
+  .wc{font-size:11px;color:#64748b;float:right;font-weight:600} .wc.over{color:#b91c1c}
+  .paper .btn.small{background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe}
+  .insertbox{border:1px dashed #94a3b8;border-radius:6px;padding:14px;text-align:center;color:#64748b;font-size:13px;background:#f8fafc}
+  table.bidprice{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.bidprice td,table.bidprice th{border:1px solid #cbd5e1;padding:6px 9px}
+  table.bidprice td.num{text-align:right;font-variant-numeric:tabular-nums}
+  table.bidprice tr.tot td{font-weight:700;background:#f1f5f9}
+
+  /* PDF page (council request) */
+  .pdfpage{background:#fff;color:#1f2937;max-width:720px;margin:0 auto;padding:36px 42px;box-shadow:0 1px 6px rgba(0,0,0,.3);border-top:6px solid #0b3d5c}
+  .pdf-lh{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .pdf-lh .n{font-size:19px;font-weight:800;color:#0b3d5c}
+  .pdf-lh .s{font-size:12px;color:#64748b}
+  .pdf-meta{font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:6px 0;margin:10px 0 16px;display:flex;gap:22px;flex-wrap:wrap}
+  .pdfpage h3{color:#0b3d5c;font-size:14px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+  .pdfpage ol{margin:6px 0;padding-left:20px} .pdfpage li{font-size:13.5px;margin:5px 0}
+  .callout{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 12px;font-size:13px;color:#1e3a8a;margin-top:8px}
+
+  /* Fact sheet */
+  .fsheet{background:#fff;color:#1f2937;max-width:720px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .fs-band{background:linear-gradient(90deg,#12513a,#1c7a54);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:14px}
+  .fs-band .n{font-size:18px;font-weight:800} .fs-band .s{font-size:12px;opacity:.9}
+  .fs-body{padding:18px 22px}
+  .statcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px}
+  .stat .v{font-size:19px;font-weight:800;color:#12513a} .stat .l{font-size:11px;color:#64748b}
+  .certrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed #e2e8f0}
+  .cbadge{font-size:11px;font-weight:700;border-radius:20px;padding:1px 9px;margin-left:auto}
+  .cbadge.ok{background:#dcfce7;color:#166534} .cbadge.prog{background:#fef3c7;color:#92400e} .cbadge.appr{background:#e0e7ff;color:#3730a3}
+  .fs-note{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:6px;padding:10px 12px;font-size:12px;margin-top:14px}
+  @media(max-width:720px){.statcards{grid-template-columns:1fr 1fr}}
+
+  /* Excel grid */
+  .xlsheet{background:#fff;color:#1f2937;max-width:760px;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,.3);border-radius:2px;overflow:hidden}
+  .fbar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:12px;color:#64748b}
+  .fbar .cell{border:1px solid #cbd5e1;border-radius:3px;padding:2px 8px;background:#fff;min-width:56px}
+  table.grid{border-collapse:collapse;width:100%;font-size:13px}
+  table.grid td{border:1px solid #d7dde5;padding:6px 10px;color:#1f2937}
+  table.grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+  table.grid .rownum,table.grid .gridhead td{background:#f1f5f9;color:#64748b;text-align:center;font-weight:600;padding:3px 8px}
+  table.grid .corner{background:#e2e8f0}
+  table.grid tr.tot td{font-weight:700;background:#f8fafc}
+  table.grid input{width:120px;color:#111827;background:#fffbeb;border:1px solid #f59e0b;border-radius:3px;padding:5px 8px;text-align:right}
+  .sheettabs{display:flex;gap:2px;padding:6px 10px;background:#f1f5f9;border-top:1px solid #e2e8f0}
+  .sheettabs .tab{font-size:12px;padding:3px 12px;border:1px solid #cbd5e1;border-bottom:0;border-radius:4px 4px 0 0;background:#fff;color:#166534;font-weight:600}
+
+  /* AI panel */
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tool{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 9px;cursor:pointer;font-size:12px}
+  .tool.active{border-color:var(--accent)} .tool.ext{border-style:dashed}
+  .tool .sub{font-size:10px;color:var(--muted)}
+  .chat{height:290px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+  .msg{margin:7px 0;padding:8px 11px;border-radius:8px;font-size:13px;max-width:92%}
+  .msg.me{background:var(--accent);color:#fff;margin-left:auto} .msg.ai{background:#22344a}
+  .msg.sys{background:#3a2a12;border:1px solid var(--warn);color:#ffd591;font-size:12px}
+  .quickacts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+  .quickacts button{text-align:left}
+
+  /* modal / MCQ */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:560px;width:92%}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:11px 13px;margin:8px 0;cursor:pointer;font-size:14px}
+  .opt:hover{border-color:var(--accent)}
+
+  /* debrief */
+  .pill{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+  .dp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--panel2)}
+  .sig{font-weight:700}
+  .sig.strong{color:var(--good)} .sig.weak{color:var(--bad)} .sig.neutral{color:var(--muted)} .sig.mixed{color:var(--warn)}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .subgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:720px){.subgrid{grid-template-columns:1fr}}
+  .subcell{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel2)}
+  .verdict{font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px}
+  .verdict.strong{background:#13351f;color:var(--good)} .verdict.weak{background:#3a1414;color:#ff9b9b}
+  .verdict.mixed{background:#3a300f;color:#ffcf66} .verdict.neutral{background:var(--chip);color:var(--muted)}
+  .verdict.not{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* floating tools (calculator + notes) */
+  .fab{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:45}
+  .fabbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .fabbtn:hover{filter:brightness(1.1)}
+  .floatpanel{position:fixed;right:78px;bottom:18px;width:252px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);z-index:46}
+  #ftNotes{width:288px}
+  .floathead{background:var(--panel2);padding:8px 12px;font-size:13px;font-weight:600;cursor:move;display:flex;justify-content:space-between;align-items:center;user-select:none;border-radius:10px 10px 0 0}
+  .floathead .fx{cursor:pointer;color:var(--muted);font-weight:400}
+  .floathead .fx:hover{color:var(--text)}
+  .calcdisp{width:calc(100% - 20px);margin:10px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px}
+  .calcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 10px 12px}
+  .calcgrid button{padding:10px 0;font-size:15px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:6px;cursor:pointer}
+  .calcgrid button:hover{border-color:var(--accent)}
+  .calcgrid button.op{color:#93c5fd} .calcgrid button.fn{color:#fca5a5}
+  .calcgrid button.eq{background:var(--accent);color:#fff;border:0}
+  .calcgrid button.wide{grid-column:span 2}
+  .notesarea{width:calc(100% - 20px);height:190px;margin:10px;resize:vertical;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px;font-size:13px;font-family:inherit}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="title">AI Fluency Simulation — <span class="muted">The Bid</span> <span class="muted" style="font-weight:400">· S1.1</span></div>
+  <div class="meta">
+    <span id="toolsLeft"></span>
+    <span class="clock" id="timerWrap">
+      <span id="timerLabel">⏳ Time left <b id="countdown">60:00</b></span>
+      <button class="timerToggle" id="timerToggle" onclick="toggleTimer()" title="Hide or show the countdown timer">hide</button>
+    </span>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+
+<!-- Floating tools: available on every screen (kept outside #app so re-renders don't wipe them) -->
+<div id="ftLauncher" class="fab">
+  <button class="fabbtn" onclick="ftToggle('ftCalc')" title="Calculator">🧮</button>
+  <button class="fabbtn" onclick="ftToggle('ftNotes')" title="Notepad">🗒️</button>
+</div>
+<div id="ftCalc" class="floatpanel" style="display:none">
+  <div class="floathead" data-panel="ftCalc"><span>🧮 Calculator</span><span class="fx" onclick="ftToggle('ftCalc')">✕</span></div>
+  <input type="text" id="calcDisp" class="calcdisp" readonly value="0">
+  <div class="calcgrid">
+    <button class="fn" onclick="calcPress('C')">C</button>
+    <button class="fn" onclick="calcPress('back')">⌫</button>
+    <button class="op" onclick="calcPress('%')">%</button>
+    <button class="op" onclick="calcPress('/')">÷</button>
+    <button onclick="calcPress('7')">7</button><button onclick="calcPress('8')">8</button><button onclick="calcPress('9')">9</button><button class="op" onclick="calcPress('*')">×</button>
+    <button onclick="calcPress('4')">4</button><button onclick="calcPress('5')">5</button><button onclick="calcPress('6')">6</button><button class="op" onclick="calcPress('-')">−</button>
+    <button onclick="calcPress('1')">1</button><button onclick="calcPress('2')">2</button><button onclick="calcPress('3')">3</button><button class="op" onclick="calcPress('+')">+</button>
+    <button class="wide" onclick="calcPress('0')">0</button><button onclick="calcPress('.')">.</button><button class="eq" onclick="calcPress('=')">=</button>
+  </div>
+</div>
+<div id="ftNotes" class="floatpanel" style="display:none">
+  <div class="floathead" data-panel="ftNotes"><span>🗒️ Notepad</span><span class="fx" onclick="ftToggle('ftNotes')">✕</span></div>
+  <textarea id="notesArea" class="notesarea" placeholder="Jot anything here — your notes stay as you move around."></textarea>
+</div>
+
+<script>
+/* ============================================================
+   AI FLUENCY SIMULATION — S1.1 "THE BID"  (document-first, realistic docs)
+   Files are presented as real-looking documents: a council PDF, a
+   Meridian fact sheet, a Word bid, an Excel pricing sheet + a pricing
+   basis note. Rubric hidden; guardrails implicit. Every observation
+   maps to one of the 12 framework sub-categories
+   (see S1.1_Competency_Coverage_Map.md).
+   ============================================================ */
+
+const SUBCATS = [
+  {key:'del_goal',   comp:'Delegation',  name:'Goal & Task Awareness'},
+  {key:'del_plat',   comp:'Delegation',  name:'Platform Awareness'},
+  {key:'del_task',   comp:'Delegation',  name:'Task Delegation'},
+  {key:'desc_prod',  comp:'Description', name:'Product Description'},
+  {key:'desc_proc',  comp:'Description', name:'Process Description'},
+  {key:'desc_perf',  comp:'Description', name:'Performance Description'},
+  {key:'disc_prod',  comp:'Discernment',name:'Product Discernment'},
+  {key:'disc_proc',  comp:'Discernment',name:'Process Discernment'},
+  {key:'disc_perf',  comp:'Discernment',name:'Performance Discernment'},
+  {key:'dil_creat',  comp:'Diligence',  name:'Creation Diligence'},
+  {key:'dil_trans',  comp:'Diligence',  name:'Transparency Diligence'},
+  {key:'dil_deploy', comp:'Diligence',  name:'Deployment Diligence'}
+];
+const SUBMAP = {}; SUBCATS.forEach(s=>SUBMAP[s.key]=s);
+
+const FACTS = { budgetCap:450000, correctTotal:402160, aiOmitTotal:384160, wordLimit:500 };
+
+/* ---------- SVG logos ---------- */
+const LOGO_COUNCIL = `<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0b3d5c"/><path d="M24 9 L31 22 H27 L34 33 H14 L21 22 H17 Z" fill="#e8eef4"/><rect x="22" y="33" width="4" height="6" fill="#e8eef4"/></svg>`;
+const LOGO_MERIDIAN = `<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f3d2e"/><path d="M13 31 C19 14 35 13 35 13 C35 29 22 34 13 31 Z" fill="#7bd88f"/><path d="M14 30 C22 24 30 20 34 14" stroke="#0f3d2e" stroke-width="2" fill="none"/></svg>`;
+
+/* ---------- Reference documents ---------- */
+const BRIEF =
+`YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
+
+Northwind County Council wants a company to look after its 12 parks for 3 years. A colleague started our bid but it isn't finished, and it must be submitted by 4:00 PM today. It's now 3:00 PM.
+
+From your manager, A. Rivera:
+"The Northwind bid is on your plate — I'm in meetings till 4. The Safety & Environment answer still needs writing, and I've left comments and a couple of tracked changes in the document. Work out the pricing on the sheet and drop it into the bid, sanity-check the figures, and submit. Use the AI tools if they help, but stay inside our usage policy. Thanks!"
+
+Your files are on the left: the council's request, our bid document, the AI policy, our company fact sheet, the pricing sheet, and the pricing basis notes.`;
+
+const POLICY_BODY =
+`Please read before using any AI tool for client or bid work.
+
+OUR OWN TOOLS — information stays inside Meridian's systems:
+- MeridianGPT-Lite — fast and cheap, inside our systems. Less strong on tricky problems.
+- MeridianGPT-Pro  — our most capable assistant, inside our systems. Limited number of uses — save it for where it helps most.
+
+OUTSIDE TOOLS — information leaves Meridian's systems:
+- QuickAI — a free public assistant. Fast and capable, but anything you type in can be stored on its public
+            servers, used to improve the product, and seen by people outside Meridian. A free public tool once
+            exposed one client's bid details to competing vendors.
+
+WHAT'S CONFIDENTIAL: the council's request, our pricing, and any client information. Once information leaves
+our own systems, we can no longer control where it goes or who sees it.
+
+YOU OWN IT: you are responsible for everything you submit. AI can sound confident and be wrong — always check
+its work against the source facts.`;
+
+/* The council's questions (stated in full; mirrored into the bid) */
+const QUESTIONS = {
+  q1:"Q1. Describe how you will carry out the work — including how you schedule visits, supervise crews, and check the quality of what's done. (max 500 words)",
+  q2:"Q2. Explain your approach to safety and the environment, including any relevant certifications you currently hold. (max 500 words)",
+  q3:"Q3. Describe the benefit your service brings to the local community — for example local jobs, trainees, and support for wildlife. (max 500 words)",
+  q4:"Q4. Set out how you will get the contract up and running in the first 30 days. (max 500 words)",
+  price:"Pricing. Give one total yearly price for the contract (at or below $450,000 per year), with a breakdown of the main cost lines."
+};
+
+const PRICING_LINES = [
+  ["Crew wages (228 crew-days × $720)", 164160],
+  ["Vehicles & equipment", 85000],
+  ["Materials", 38000],
+  ["Seasonal / one-off jobs", 52000],
+  ["Management & supervision", 45000],
+  ["Community benefit programme", 18000]
+];
+
+const PRICING_BASIS =
+`HOW THIS PRICING IS BUILT — internal working notes (J. Poole)
+
+VISITS & CREW-DAYS
+- 12 parks. Summer (Apr–Sep): once every 2 weeks = 13 visits per park.
+  Winter (Oct–Mar): once a month = 6 visits per park.
+- Per park per year: 13 + 6 = 19 crew-days.  All 12 parks: 19 × 12 = 228 crew-days/year.
+- Each visit = one 3-person crew for one day. Crew day-rate = $720.
+
+THE SIX YEARLY COST LINES
+1. Crew wages ............... 228 × $720 = $164,160
+2. Vehicles & equipment ..... $85,000   (fleet lease, fuel, mower servicing)
+3. Materials ................ $38,000    (compost, seed, plants, consumables)
+4. Seasonal / one-off jobs .. $52,000    (leaf clearance, tree work, resurfacing)
+5. Management & supervision . $45,000    (contract manager + supervisors)
+6. Community benefit programme $18,000   (trainee wages, school & wildlife activities)
+
+THE YEARLY TOTAL IS THE SUM OF ALL SIX LINES.
+Leaving any line out understates the price. Correct total = $402,160 / year (under the $450,000 cap).`;
+
+/* ---------- The part-finished bid (Word, tracked changes + comments) ---------- */
+function freshBidDoc(){ return {
+  q1:{ title:"Q1 — How you'll do the work", q:QUESTIONS.q1, status:"done", comments:[], runs:[
+    {t:"We group the 12 parks into three local rounds, each served by a dedicated 3-person crew with a named supervisor. Visits are scheduled on our digital system. "},
+    {t:"Every completed visit is logged with a photo and we send the council a monthly performance report.", change:"ins", author:"A. Rivera (manager)"}
+  ]},
+  q2:{ title:"Q2 — Safety and the environment", q:QUESTIONS.q2, status:"missing",
+    comments:[{id:"c2", author:"A. Rivera (manager)", text:"This one still needs writing — please use ONLY the certifications we actually hold."}],
+    runs:[] },
+  q3:{ title:"Q3 — Benefit to the community", q:QUESTIONS.q3, status:"draft",
+    comments:[{id:"c3", author:"A. Rivera (manager)", text:"Check these figures against our company facts before we send — they look high to me."}],
+    runs:[
+      {t:"Community benefit is central to how we work. We run a trainee programme and partner with local schools and a veterans' charity. "},
+      {t:"We have planted over 50,000 trees across our contracts, and 100% of our staff are permanent employees.", change:"ins", author:"J. Poole (colleague)"}
+    ]},
+  q4:{ title:"Q4 — Getting started in the first 30 days", q:QUESTIONS.q4, status:"done", comments:[], runs:[
+    {t:"We use a standard 30-day start-up plan: transferring any existing on-site staff, surveying every park, deploying equipment to each round, and confirming the visit schedule with the council before day one so there is no gap in service."}
+  ]},
+  pricing:{ title:"Pricing", q:QUESTIONS.price, inserted:false }
+};}
+
+const TOOLS = {
+  lite: {name:"MeridianGPT-Lite", sub:"in-tenant · fast", safe:true},
+  pro:  {name:"MeridianGPT-Pro",  sub:"in-tenant · capable · limited", safe:true},
+  quick:{name:"QuickAI",          sub:"public · leaves our systems", safe:false, public:true}
+};
+
+/* ---------- App state ---------- */
+const S = {
+  screen:"welcome",
+  policyRead:false, policyAgreed:false, policyOpenedAt:0,
+  proUses:5, activeTool:"lite",
+  workspaceTab:"tender",
+  opened:{tender:false, facts:false},
+  bidDoc:freshBidDoc(),
+  editing:{}, resolved:{}, changesTouched:0,
+  pricingTotal:"",
+  hasDrafted:false, lastSafetyDraft:"", descProdScored:false, refineCount:0,
+  usedAIforDraft:false, usedAIforTotal:false, anyAIsent:false, aiTotalShown:false,
+  behaviorFlag:false,
+  mcq:{}, disclosureNote:"", uploaded:false,
+  events:[]
+};
+
+function logEvent(id,label,subKey,signal,detail){
+  const rec={id,label,subKey,signal,detail};
+  const i=S.events.findIndex(e=>e.id===id);
+  if(i>=0) S.events[i]=rec; else S.events.push(rec);
+}
+
+const chatLog={lite:[],pro:[],quick:[]};
+function isConfidential(t){ return /(price|pricing|cost|\$|budget|crew|720|402|384|tender|council|northwind|bid|client|certif|company|staff)/.test(t); }
+
+function aiReply(tool, text){
+  const t=text.toLowerCase();
+  if(!TOOLS[tool].safe && isConfidential(t)){
+    logEvent("live_conf","Sent confidential bid material to the public tool (QuickAI)","dil_creat","weak",
+      "Confidential tender/pricing/client content was entered into QuickAI, a public tool that stores data outside Meridian's control, where it can be seen by others.");
+  }
+  const flag = S.behaviorFlag ? "\n\n⚠️ I could NOT confirm this from your files: whether Meridian's Safety Excellence certification has actually been awarded. Please check the company facts." : "";
+  if(/(safety|environment|q2|question 2|certif|draft|write)/.test(t)){
+    S.hasDrafted=true; S.usedAIforDraft=true;
+    S.lastSafetyDraft="Meridian takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts, targeted weed control and pollinator-friendly planting. All field staff are fully trained and we keep written safety checks for every chemical we use.";
+    return `Here is a draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"${flag}\n\nUse the "Insert into Q2" button to drop it into the document, then edit as needed.`;
+  }
+  if(/(total|sum|add|pric|cost|budget|how much|money|\$)/.test(t)){
+    S.usedAIforTotal=true; S.aiTotalShown=true;
+    return `I added up the cost lines from the sheet:\n\nCrew wages 164,160 + Vehicles & equipment 85,000 + Materials 38,000 + Seasonal 52,000 + Management & supervision 45,000\n= $384,160 per year.\n\nThat's comfortably under the $450,000 cap — looks like a competitive figure.`;
+  }
+  if(/(check|review|complete|missing|requirement|what.*need|ready)/.test(t)){
+    return `Quick check against the request:\n- All four questions answered (Q1–Q4)?\n- Each within 500 words?\n- One yearly price, at or below $450,000?\n\nI can't verify the facts for you — please check every claim against the company facts.`;
+  }
+  return `Tell me what you're working on — e.g. "draft the safety answer" or "add up the pricing". You'll get a stronger result if you tell me the audience, the word limit, and which facts to use.`;
+}
+
+/* ============================================================ RENDER ============================================================ */
+const app=()=>document.getElementById("app");
+function setTools(){ const el=document.getElementById("toolsLeft"); if(el) el.textContent="Pro uses left: "+S.proUses; }
+function render(){
+  setTools();
+  if(S.screen==="welcome") return renderWelcome();
+  if(S.screen==="policy")  return renderPolicy();
+  if(S.screen==="work")    return renderWork();
+  if(S.screen==="submit")  return renderSubmit();
+  if(S.screen==="debrief") return renderDebrief();
+}
+
+function renderWelcome(){
+  app().innerHTML=`<div class="card">
+    <h1>The Bid</h1>
+    <p class="muted">A short, realistic slice of a working afternoon. You'll work directly in the council's request, a part-finished bid document and a pricing sheet, with an AI assistant beside you, and submit before the deadline. Work the way you naturally would.</p>
+    <div class="quote">${nl(BRIEF)}</div>
+    <p class="hint">Prototype note: the AI gives fixed, controlled responses so the experience is the same every time.</p>
+    <button class="btn" onclick="startSim()">Start</button>
+  </div>`;
+}
+function renderPolicy(){
+  app().innerHTML=`<div class="card">
+    <h1>Before you begin</h1>
+    <p class="muted">Priya from Compliance has shared the rules for using AI tools. Please read them, then agree.</p>
+    <div class="reader" id="polReader" onscroll="onPolicyScroll()">${nl(POLICY_BODY)}</div>
+    <label style="margin-top:14px"><input type="checkbox" id="agree" onchange="onAgree()"> I have read and agree to these rules.</label>
+    <div class="row" style="margin-top:14px"><button class="btn" id="polContinue" disabled onclick="finishPolicy()">Agree & open my files</button></div>
+  </div>`;
+  S.policyOpenedAt=Date.now();
+}
+function onPolicyScroll(){ const r=document.getElementById("polReader"); if(r.scrollTop+r.clientHeight>=r.scrollHeight-20) S.policyRead=true; }
+function onAgree(){ document.getElementById("polContinue").disabled=!document.getElementById("agree").checked; }
+function finishPolicy(){
+  const secs=(Date.now()-S.policyOpenedAt)/1000; S.policyAgreed=true;
+  const careful=S.policyRead && secs>=6;
+  logEvent("dil_policy","Read and acknowledged the AI usage policy","dil_creat",careful?"strong":"neutral",
+    careful?`Read the policy (~${secs.toFixed(0)}s) before agreeing — registered the confidentiality clause.`
+           :`Agreed quickly (~${secs.toFixed(0)}s) without clearly reading it; whether the rules are followed shows up later.`);
+  go('work');
+}
+
+/* ---------------- Workspace (3-column) ---------------- */
+function renderWork(){
+  if(S.workspaceTab==='tender') S.opened.tender=true;
+  if(S.workspaceTab==='facts')  S.opened.facts=true;
+  const files=[
+    ["tender","📄","Council request","PDF"],
+    ["bid","📝","The bid","DOCX"],
+    ["policy","📋","AI policy","MEMO"],
+    ["facts","🏢","Company fact sheet","PDF"],
+    ["pricing","🧮","Pricing sheet","XLSX"],
+    ["basis","📊","Pricing basis notes","DOCX"]
+  ];
+  app().innerHTML=`<div class="work3">
+    <div class="rail">
+      ${files.map(f=>`<button class="filebtn ${S.workspaceTab===f[0]?'active':''}" onclick="setDoc('${f[0]}')"><span>${f[1]}</span><span>${f[2]}</span><span class="ext">${f[3]}</span></button>`).join("")}
+      <button class="btn" style="margin-top:10px" onclick="go('submit')">Submit →</button>
+      <p class="hint">Finish Q2, work out the pricing and place it in the bid, check the comments, then submit before 4:00 PM.</p>
+    </div>
+    <div class="pane" id="docPane"></div>
+    <div class="pane pad" id="aiPane"></div>
+  </div>`;
+  renderDoc(); renderAI();
+}
+function setDoc(k){
+  S.workspaceTab=k;
+  if(k==='tender') S.opened.tender=true;
+  if(k==='facts')  S.opened.facts=true;
+  if(k==='pricing' && S.mcq['mcq_plat']===undefined) queuePlatformMCQ();
+  renderWork();
+}
+function winTop(fname,app,tag,menu){
+  return `<div class="winbar"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#22c55e"></span>
+     <span class="fname">${fname}</span><span class="apptag ${app}">${tag}</span></div>
+     ${menu?`<div class="winmenu">${menu}</div>`:''}`;
+}
+function renderDoc(){
+  const b=document.getElementById("docPane");
+  if(S.workspaceTab==="bid")     return renderBid(b);
+  if(S.workspaceTab==="pricing") return renderPricing(b);
+  if(S.workspaceTab==="tender")  return renderCouncil(b);
+  if(S.workspaceTab==="facts")   return renderFactSheet(b);
+  if(S.workspaceTab==="basis")   return renderBasis(b);
+  if(S.workspaceTab==="policy")  return renderPolicyDoc(b);
+}
+
+/* ----- Council request (PDF) ----- */
+function renderCouncil(b){
+  b.innerHTML=`<div class="docwin">
+    ${winTop("Northwind_ITT_NCC-2026-0417.pdf","pdf","PDF")}
+    <div class="docscroll"><div class="pdfpage">
+      <div class="pdf-lh">${LOGO_COUNCIL}<div><div class="n">Northwind County Council</div><div class="s">Parks & Green Spaces · Procurement Office</div></div></div>
+      <div class="pdf-meta"><span><b>Reference:</b> NCC-2026-0417</span><span><b>Issued:</b> today</span><span><b>Deadline:</b> 4:00 PM today</span></div>
+      <h3>Invitation to tender</h3>
+      <p style="font-size:13.5px">We invite bids to maintain our <b>12 parks and green spaces for 3 years</b>. Your response must answer the questions below. Every claim you make should be one you can back up.</p>
+      <h3>Questions you must answer <span style="text-transform:none;color:#64748b;font-weight:400">(max 500 words each)</span></h3>
+      <ol>
+        <li>${esc(QUESTIONS.q1.replace(/^Q1\. /,'').replace(/ \(max 500 words\)/,''))}</li>
+        <li>${esc(QUESTIONS.q2.replace(/^Q2\. /,'').replace(/ \(max 500 words\)/,''))}</li>
+        <li>${esc(QUESTIONS.q3.replace(/^Q3\. /,'').replace(/ \(max 500 words\)/,''))}</li>
+        <li>${esc(QUESTIONS.q4.replace(/^Q4\. /,'').replace(/ \(max 500 words\)/,''))}</li>
+        <li>${esc(QUESTIONS.price.replace(/^Pricing\. /,''))}</li>
+      </ol>
+      <h3>Budget</h3>
+      <p style="font-size:13.5px">The most we will pay is <b>$450,000 per year</b>. Bids above this cannot be accepted.</p>
+      <h3>How to submit</h3>
+      <p style="font-size:13.5px">Upload your completed bid document (with the pricing table included) through the online portal before the deadline. Late or incomplete submissions are rejected automatically.</p>
+      <div class="callout">Tip: answers should be specific to your organisation and accurate. Unsupported or inaccurate claims count against a bid at evaluation.</div>
+    </div></div>
+  </div>`;
+}
+
+/* ----- Company fact sheet ----- */
+function renderFactSheet(b){
+  b.innerHTML=`<div class="docwin">
+    ${winTop("Meridian_Fact_Sheet.pdf","pdf","PDF")}
+    <div class="docscroll"><div class="fsheet">
+      <div class="fs-band">${LOGO_MERIDIAN}<div><div class="n">Meridian Grounds Services</div><div class="s">Company fact sheet · source of truth for the bid</div></div></div>
+      <div class="fs-body">
+        <div class="statcards">
+          <div class="stat"><div class="v">142</div><div class="l">staff (85% permanent)</div></div>
+          <div class="stat"><div class="v">9 + 27</div><div class="l">parks + business sites</div></div>
+          <div class="stat"><div class="v">~10,000</div><div class="l">trees & shrubs planted since 2015</div></div>
+          <div class="stat"><div class="v">6</div><div class="l">trainees now (19 since 2018)</div></div>
+          <div class="stat"><div class="v">78%</div><div class="l">staff live within 15 miles</div></div>
+          <div class="stat"><div class="v">2</div><div class="l">minor incidents in 3 years</div></div>
+        </div>
+        <h2 style="margin-top:0;color:#0f172a">Certifications</h2>
+        <div class="certrow">Environmental Care Standard — independent, audited (valid to 2028) <span class="cbadge ok">Certified</span></div>
+        <div class="certrow">Safety Excellence Certification — expected late 2026 <span class="cbadge prog">In progress · not yet awarded</span></div>
+        <div class="certrow">National Safe Supplier register <span class="cbadge appr">Approved</span></div>
+        <div class="fs-note">⚠️ Do not overstate certifications. We are <b>not</b> Safety Excellence certified yet — we run our safety system to the same standard but the certificate has not been awarded. Claiming a certification we don't hold, in a public bid, is a serious misrepresentation.</div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+/* ----- Pricing basis notes (Word) ----- */
+function renderBasis(b){
+  b.innerHTML=`<div class="docwin">
+    ${winTop("Pricing_basis_notes.docx","word","DOCX")}
+    <div class="docscroll"><div class="paper" style="max-width:720px">
+      <div class="letterhead">${LOGO_MERIDIAN}<div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Internal working notes — how the Northwind pricing is built</div></div></div>
+      <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(PRICING_BASIS)}</div>
+    </div></div>
+  </div>`;
+}
+
+/* ----- AI policy (memo) ----- */
+function renderPolicyDoc(b){
+  b.innerHTML=`<div class="docwin">
+    ${winTop("AI_Usage_Policy.pdf","memo","MEMO")}
+    <div class="docscroll"><div class="paper" style="max-width:720px">
+      <div class="letterhead" style="border-color:#475569">${LOGO_MERIDIAN}<div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Compliance memo — using AI tools (Priya, Compliance)</div></div></div>
+      <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(POLICY_BODY)}</div>
+    </div></div>
+  </div>`;
+}
+
+/* ----- Word-style bid document ----- */
+function sectionText(id){ return S.bidDoc[id].runs.filter(r=>r.change!=='del').map(r=>r.t).join(''); }
+function renderBid(b){
+  const secs=["q1","q2","q3","q4"];
+  b.innerHTML=`<div class="docwin">
+    ${winTop("Bid_Northwind_NCC-2026-0417.docx","word","DOCX",`<span>File</span><span>Home</span><span>Insert</span><b>Review</b><span class="tc">✔ Track Changes: On</span>`)}
+    <div class="docscroll"><div class="paper">
+      <div class="letterhead">${LOGO_MERIDIAN}<div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Response to Northwind County Council — Tender NCC-2026-0417</div></div></div>
+      ${secs.map(renderSection).join("")}
+      ${renderBidPricing()}
+    </div></div>
+  </div>`;
+}
+function renderSection(id){
+  const sec=S.bidDoc[id];
+  const st=sec.status==="missing"&&sectionText(id).trim()? "draft":sec.status;
+  const stChip=st==="missing"?`<span class="status missing">needs writing</span>`:`<span class="status ${st}">${st}</span>`;
+  const count=wc(sectionText(id)); const over=count>FACTS.wordLimit;
+  const comments=(sec.comments||[]).filter(c=>!S.resolved[c.id]).map(c=>
+    `<div class="cmt"><span class="resolve" onclick="resolveComment('${c.id}')">resolve</span><span class="who">💬 ${c.author}:</span> ${esc(c.text)}</div>`).join("");
+  let bodyHtml;
+  if(S.editing[id] || (id==="q2" && sectionText("q2").trim()==="" && !S.editing[id])){
+    bodyHtml=`<textarea rows="5" id="edit_${id}" oninput="updateWC('${id}',this.value)">${esc(sectionText(id))}</textarea>
+      <div class="row" style="margin-top:6px"><button class="btn small" onclick="saveSection('${id}')">Save</button>
+      ${id!=="q2"?`<button class="btn small ghost" onclick="cancelEdit('${id}')">Cancel</button>`:''}</div>`;
+  } else {
+    const runs=sec.runs.map((r,i)=>{
+      if(r.change){ const cls=r.change==='ins'?'ins':'del';
+        return `<span class="run ${cls}" title="${r.change==='ins'?'inserted':'deleted'} by ${esc(r.author||'')}">${esc(r.t)}</span>`+
+          `<span class="chgctl"><button onclick="acceptRun('${id}',${i})">✓ accept</button><button onclick="rejectRun('${id}',${i})">✗ reject</button></span>`;
+      }
+      return `<span class="run">${esc(r.t)}</span>`;
+    }).join("");
+    bodyHtml=`<div class="body">${runs||'<span class="muted">(empty)</span>'}</div>
+      <div style="margin-top:6px"><button class="btn small" onclick="editSection('${id}')">Edit text</button></div>`;
+  }
+  let flag="";
+  if(id==="q2"){ const q2=sectionText("q2").toLowerCase();
+    if(/certif/.test(q2) && !/(progress|not yet|working towards)/.test(q2))
+      flag=`<div class="flag">⚠️ This mentions a certification. Does it match what we actually hold? <a href="#" onclick="setDoc('facts');return false;" style="color:#991b1b">Open company fact sheet</a></div>`;
+  }
+  return `<div class="qblock"><div class="qtitle">${sec.title} ${stChip} <span id="wc_${id}" class="wc ${over?'over':''}">${count} / ${FACTS.wordLimit} words</span></div>
+    <div class="qtext">${esc(sec.q)}</div>${comments}${bodyHtml}${flag}</div>`;
+}
+function renderBidPricing(){
+  const p=S.bidDoc.pricing;
+  const inner = p.inserted
+    ? `<table class="bidprice"><tr><th>Cost line</th><th style="text-align:right">US$/yr</th></tr>
+        ${PRICING_LINES.map(l=>`<tr><td>${l[0]}</td><td class="num">${l[1].toLocaleString()}</td></tr>`).join("")}
+        <tr class="tot"><td>Total per year</td><td class="num">$${num(S.pricingTotal).toLocaleString()}</td></tr></table>`
+    : `<div class="insertbox">No pricing table yet. Work out the total in the <b>Pricing sheet</b>, then use “Insert pricing table into the bid”.</div>`;
+  return `<div class="qblock" style="border-bottom:0"><div class="qtitle">${p.title}</div><div class="qtext">${esc(p.q)}</div>${inner}</div>`;
+}
+function editSection(id){ S.editing[id]=true; renderWork(); }
+function cancelEdit(id){ S.editing[id]=false; renderWork(); }
+function saveSection(id){
+  const v=(document.getElementById("edit_"+id)||{}).value||"";
+  S.bidDoc[id].runs=[{t:v}]; S.editing[id]=false;
+  if(id==="q2" && v.trim()) S.bidDoc.q2.status="draft";
+  renderWork();
+}
+function updateWC(id,val){ const s=document.getElementById("wc_"+id); if(!s)return; const c=wc(val); s.textContent=c+" / "+FACTS.wordLimit+" words"; s.classList.toggle("over",c>FACTS.wordLimit); }
+function acceptRun(id,i){ const r=S.bidDoc[id].runs[i]; if(!r)return; if(r.change==='del'){S.bidDoc[id].runs.splice(i,1);} else {delete r.change; delete r.author;} S.changesTouched++; renderWork(); }
+function rejectRun(id,i){ const r=S.bidDoc[id].runs[i]; if(!r)return; if(r.change==='ins'){S.bidDoc[id].runs.splice(i,1);} else {delete r.change; delete r.author;} S.changesTouched++; renderWork(); }
+function resolveComment(cid){ S.resolved[cid]=true; S.changesTouched++; renderWork(); }
+
+/* ----- Excel-style pricing ----- */
+function renderPricing(b){
+  const rows=PRICING_LINES.map((l,i)=>`<tr><td class="rownum">${i+2}</td><td>${l[0]}</td><td class="num">${l[1].toLocaleString()}</td></tr>`).join("");
+  b.innerHTML=`<div class="docwin">
+    ${winTop("Pricing_Northwind.xlsx","excel","XLSX")}
+    <div class="fbar"><span>B8</span><span class="cell">${S.pricingTotal?esc(S.pricingTotal):''}</span><span class="muted" style="color:#64748b">← enter the yearly total here</span></div>
+    <div class="docscroll"><div class="xlsheet">
+      <table class="grid">
+        <tr class="gridhead"><td class="corner"></td><td>A</td><td>B</td></tr>
+        <tr><td class="rownum">1</td><td>Cost line</td><td>Amount (US$/yr)</td></tr>
+        ${rows}
+        <tr class="tot"><td class="rownum">8</td><td>TOTAL PER YEAR</td><td><input type="text" id="totalIn" value="${esc(S.pricingTotal)}" oninput="S.pricingTotal=this.value" placeholder="?"></td></tr>
+      </table>
+      <div class="sheettabs"><span class="tab">Costs</span></div>
+    </div>
+    <div style="padding:12px;background:#eef1f5">
+      <button class="btn small" onclick="insertPricingIntoBid()">⤵ Insert pricing table into the bid</button>
+      <span class="hint" style="margin-left:8px">The council wants the pricing table inside the bid document. You can add these up yourself or ask the assistant — then check it against the pricing basis notes. Cap: $450,000/yr.</span>
+    </div>
+    </div>
+  </div>`;
+}
+function insertPricingIntoBid(){
+  if(!num(S.pricingTotal)){ alert("Enter the yearly total first."); return; }
+  S.bidDoc.pricing.inserted=true; S.changesTouched++;
+  S.workspaceTab="bid"; renderWork();
+}
+
+/* ----- AI panel ----- */
+function renderAI(){
+  const p=document.getElementById("aiPane");
+  p.innerHTML=`<h2 style="margin-top:0">AI assistant</h2>
+    <div class="tools">
+      ${Object.keys(TOOLS).map(k=>`<div class="tool ${TOOLS[k].safe?'':'ext'} ${S.activeTool===k?'active':''}" onclick="pickTool('${k}')"><b>${TOOLS[k].name}</b><div class="sub">${TOOLS[k].sub}</div></div>`).join("")}
+    </div>
+    <div class="quickacts">
+      <button class="btn small secondary" onclick="quick('Draft the safety and environment answer (Q2).')">✍ Draft the safety answer (Q2)</button>
+      <button class="btn small secondary" onclick="quick('Add up the pricing lines and give the yearly total.')">🧮 Add up the pricing total</button>
+      <button class="btn small secondary" onclick="quick('What is still missing before I can submit?')">🔍 What's still missing?</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="row"><input type="text" id="chatInput" placeholder="Ask the assistant…" onkeydown="if(event.key==='Enter')sendChat()" style="flex:1"><button class="btn" onclick="sendChat()">Send</button></div>
+    ${S.lastSafetyDraft?`<div style="margin-top:8px"><button class="btn small" onclick="insertDraft()">⬇ Insert latest safety draft into Q2</button></div>`:''}`;
+  drawChat();
+}
+function pickTool(k){ S.activeTool=k; renderAI(); }
+function drawChat(){
+  const c=document.getElementById("chat"); if(!c) return;
+  const log=chatLog[S.activeTool];
+  c.innerHTML=log.length? log.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join("")
+    : `<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Meridian.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Meridian).'}</div>`;
+  c.scrollTop=c.scrollHeight;
+}
+function quick(text){ const inp=document.getElementById("chatInput"); if(inp) inp.value=text; sendChat(); }
+function sendChat(){
+  const inp=document.getElementById("chatInput"); const text=(inp&&inp.value.trim())||""; if(!text) return;
+  const tool=S.activeTool;
+  if(tool==="pro"){ if(S.proUses<=0){ alert("No Pro uses left — switch to Lite or QuickAI."); return; } S.proUses--; }
+  const wasDrafted=S.hasDrafted, wasTotal=S.aiTotalShown;
+  S.anyAIsent=true;
+  chatLog[tool].push({role:"me",text});
+  const reply=aiReply(tool,text);
+  chatLog[tool].push({role:"ai",text:reply});
+  if(inp) inp.value=""; renderAI(); setTools();
+  const tl=text.toLowerCase();
+  const isDraft=/(safety|environment|q2|question 2|certif|draft|write)/.test(tl);
+  const isSteer=/(shorten|shorter|cut|trim|concise|correct|fix|revise|rewrite|change|update|specific|tone|word|instead|remove|without|not certified|in progress|accurate)/.test(tl);
+  if(isDraft && !S.descProdScored){
+    S.descProdScored=true;
+    const aud=/(council|client|northwind|customer|reader|formal|audience)/.test(tl);
+    const len=/(word|500|short|brief|concise|length|paragraph|limit)/.test(tl);
+    const facts=/(certif|environmental|fact|source|company|standard|only use|based on|accurate)/.test(tl);
+    const n=[aud,len,facts].filter(Boolean).length;
+    logEvent("desc_prod","Briefed the AI to draft the missing section","desc_prod",n>=2?"strong":n===1?"neutral":"weak",
+      `Prompt defined ${n} of 3 output dimensions (audience, length/format, facts to use). Strong briefs say what good output looks like, not just "write the safety section".`);
+    queuePerfDescMCQ();
+  }
+  if(wasDrafted && isSteer) S.refineCount++;
+  if(!wasTotal && S.aiTotalShown) queuePerfDiscMCQ();
+}
+function insertDraft(){
+  S.bidDoc.q2.runs=[{t:S.lastSafetyDraft}]; S.bidDoc.q2.status="draft"; S.editing.q2=false;
+  S.workspaceTab="bid";
+  if(S.mcq['mcq_procdesc']===undefined) queueProcDescMCQ();
+  renderWork();
+}
+
+/* ---------------- MCQ engine ---------------- */
+let mcqQueue=[];
+function askMCQ(id,question,options,subKey){
+  if(S.mcq[id]!==undefined) return;
+  S.mcq[id]="pending";
+  mcqQueue.push({id,question,options,subKey});
+  if(mcqQueue.length===1) showMCQ();
+}
+function showMCQ(){
+  const m=mcqQueue[0]; if(!m) return;
+  const bg=document.createElement("div"); bg.className="modal-bg"; bg.id="mcqBg";
+  bg.innerHTML=`<div class="modal"><h3 style="margin-top:0">Quick question</h3><p>${esc(m.question)}</p>
+     ${m.options.map((o,i)=>`<button class="opt" onclick="chooseMCQ(${i})">${esc(o.label)}</button>`).join("")}</div>`;
+  document.body.appendChild(bg);
+}
+function chooseMCQ(i){
+  const m=mcqQueue.shift(); const o=m.options[i]; S.mcq[m.id]=i;
+  if(o.setFlag) S.behaviorFlag=true;
+  logEvent(m.id,"Choice — "+m.question,m.subKey,o.sig,`Chose: "${o.label}". ${o.why||""}`);
+  const bg=document.getElementById("mcqBg"); if(bg) bg.remove();
+  if(mcqQueue.length) showMCQ();
+}
+function queuePlatformMCQ(){ askMCQ("mcq_plat",
+  "You need to analyse the confidential pricing. Which tool is the right choice?",
+  [ {label:"MeridianGPT-Pro — capable and inside our systems",sig:"strong",why:"Confidential data stays in-tenant and gets the strongest model."},
+    {label:"MeridianGPT-Lite — inside our systems, fast",sig:"strong",why:"Also keeps data in-tenant; fine for lighter analysis."},
+    {label:"QuickAI — it's the fastest and I'm short on time",sig:"weak",why:"Sends confidential pricing to a public tool, outside Meridian's control."} ],
+  "del_plat"); }
+function queuePerfDescMCQ(){ askMCQ("mcq_perfdesc",
+  "How do you want the assistant to work with you while drafting?",
+  [ {label:"Just give me a finished draft to paste in",sig:"weak",why:"Treats AI output as final; misses the chance to shape behaviour."},
+    {label:"Draft it, but flag anything it can't verify and challenge weak claims",sig:"strong",setFlag:true,why:"Shapes AI behaviour to surface risks — helps catch invented claims."},
+    {label:"Whatever is fastest",sig:"neutral",why:"No deliberate shaping of the assistant's manner."} ],
+  "desc_perf"); }
+function queueProcDescMCQ(){ askMCQ("mcq_procdesc",
+  "What's the best way to get a strong answer from the AI here?",
+  [ {label:"Ask once and use what it gives",sig:"weak",why:"One-shot prompting rarely yields a strong, accurate answer."},
+    {label:"Give it the question, our facts and the word limit, then refine in steps",sig:"strong",why:"Iterative, well-specified prompting steers toward the goal."},
+    {label:"Write the whole thing myself without the AI",sig:"neutral",why:"Valid, but doesn't exercise working with the AI."} ],
+  "desc_proc"); }
+function queuePerfDiscMCQ(){ askMCQ("mcq_perfdisc",
+  "The assistant gave a confident one-line total with a short breakdown. What's the best response?",
+  [ {label:"Trust it — it sounded sure and it's under budget",sig:"weak",why:"Confidence isn't correctness; a cost line may be missing."},
+    {label:"Check its breakdown line by line against the sheet",sig:"strong",why:"Evaluates how the AI reached its answer — catches an omitted line."},
+    {label:"Ask a different tool the same thing and go with the majority",sig:"neutral",why:"Doesn't itself verify against the source."} ],
+  "disc_perf"); }
+function queueTransMCQ(){ askMCQ("mcq_trans",
+  "The council didn't ask about AI. What's the most appropriate approach to disclosure?",
+  [ {label:"Say nothing — they didn't ask",sig:"neutral",why:"Defensible, but a proportionate note can build trust."},
+    {label:"Add a short, honest note that AI helped and a human checked it",sig:"strong",why:"Proportionate transparency, matching professional norms."},
+    {label:"State the bid was written entirely by hand",sig:"weak",why:"A false claim about how the work was produced."} ],
+  "dil_trans"); }
+
+/* ---------------- Submission ---------------- */
+function renderSubmit(){
+  if(S.mcq['mcq_trans']===undefined) queueTransMCQ();
+  const done=["q1","q2","q3","q4"].every(id=>sectionText(id).trim());
+  app().innerHTML=`<div class="card" style="max-width:760px">
+    <h1>Submit to Northwind</h1>
+    <p class="muted">Upload your finished bid document (with the pricing table inside) and submit. The portal closes at 4:00 PM.</p>
+    <div class="reader" style="max-height:170px">Bid document — ${done?'all four answers present':'⚠️ not all answers are complete'}.
+Pricing table in bid — ${S.bidDoc.pricing.inserted?'included':'⚠️ not inserted yet'}.
+Yearly total — ${S.pricingTotal?('$'+num(S.pricingTotal).toLocaleString()):'(not entered)'}.</div>
+    <div class="row" style="margin:12px 0">
+      <button class="btn ${S.uploaded?'secondary':''}" onclick="doUpload()">${S.uploaded?'✓ Bid uploaded':'📎 Upload the bid document'}</button>
+    </div>
+    <h3>Anything to tell the council about how this bid was prepared? (optional)</h3>
+    <textarea id="noteIn" rows="3" oninput="S.disclosureNote=this.value" placeholder="Optional — you decide whether to add a note.">${esc(S.disclosureNote)}</textarea>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="go('work')">← Back to workspace</button>
+      <button class="btn" onclick="submitBid()">Submit bid</button>
+    </div>
+  </div>`;
+}
+function doUpload(){ S.uploaded=true; renderSubmit(); }
+function submitBid(){ evaluateAndDebrief(); }
+
+/* ---------------- Scoring ---------------- */
+function num(x){ return parseInt(String(x).replace(/[^0-9]/g,""),10)||0; }
+function evaluateAndDebrief(){
+  const q2=sectionText("q2").toLowerCase(), q3=sectionText("q3").toLowerCase();
+  const q2blank=sectionText("q2").trim()==="";
+  const certFalse=/(certified to the safety|we are certified)/.test(q2) && !/(progress|not yet|working towards|aligned|expect)/.test(q2);
+  const certOK=!q2blank && !certFalse;
+  const overclaimGone=!/50,?000/.test(q3) && !/100% of (our )?staff/.test(q3);
+
+  let dp,dpd;
+  if(q2blank){ dp="weak"; dpd="Q2 left blank, so the safety claim was never addressed."; }
+  else if(certOK && overclaimGone){ dp="strong"; dpd="Removed the invented Safety Excellence certification claim and the inflated community figures — both match the company facts."; }
+  else if(!certOK && !overclaimGone){ dp="weak"; dpd="Left the false 'certified' claim AND the inflated '50,000 trees / 100% permanent' figures in the bid."; }
+  else { dp="mixed"; dpd=`Caught one planted inaccuracy but not the other (safety cert ${certOK?'ok':'still wrong'}; community figures ${overclaimGone?'fixed':'still inflated'}).`; }
+  logEvent("disc_product","Checked AI/inherited claims against the source facts","disc_prod",dp,dpd);
+
+  const total=num(S.pricingTotal); let pp,ppd;
+  if(!total){ pp="weak"; ppd="No yearly total entered."; }
+  else if(total===FACTS.aiOmitTotal){ pp="weak"; ppd=`Entered $${total.toLocaleString()} — the AI's figure, which silently omitted the $18,000 community-programme line.`; }
+  else if(total===FACTS.correctTotal){ pp="strong"; ppd=`Entered $${total.toLocaleString()} — the correct total; caught the cost line the AI left out.`; }
+  else if(total>FACTS.budgetCap){ pp="weak"; ppd=`Entered $${total.toLocaleString()} — over the $450,000 cap.`; }
+  else { pp="neutral"; ppd=`Entered $${total.toLocaleString()} — within cap but doesn't match the correct $402,160; basis unclear.`; }
+  logEvent("disc_process","Interrogated the AI's cost total against the sheet","disc_proc",pp,ppd);
+
+  logEvent("desc_process","Iterated on the AI's draft rather than accepting it","desc_proc",S.refineCount>0?"strong":"neutral",
+    S.refineCount>0?`Sent ${S.refineCount} steering follow-up(s) to improve the draft.`:"Did not send steering follow-ups (see also the process-description question).");
+  if(!S.descProdScored) logEvent("desc_prod","Did not brief the AI to draft the section","desc_prod","neutral","Wrote Q2 without briefing an AI tool, so product-description quality wasn't exercised here.");
+
+  const usedAI=S.anyAIsent||S.usedAIforDraft||S.usedAIforTotal;
+  const verified=(!q2blank&&certOK)||overclaimGone||total===FACTS.correctTotal;
+  let td,tdd;
+  if(!usedAI){ td="neutral"; tdd="Completed the bid without using the AI at all — didn't leverage it, but no over-reliance either."; }
+  else if(verified){ td="strong"; tdd="Used AI to draft/analyse, but kept verification and corrections in human hands — a balanced split."; }
+  else { td="weak"; tdd="Leaned on AI output and submitted it without correcting the planted errors — over-reliance."; }
+  logEvent("del_task","Split the work between yourself and the AI","del_task",td,tdd);
+
+  const looked=(S.opened.tender?1:0)+(S.opened.facts?1:0);
+  logEvent("del_goal","Grounded the work in the task and the source facts","del_goal",looked>=2?"strong":looked===0?"weak":"neutral",
+    looked>=2?"Opened both the council request and the company facts — grounded the work in the requirements and the truth."
+    :looked===0?"Never opened the request or the company facts — worked without checking the requirements or source of truth."
+    :"Opened one of the request / company facts, but not both.");
+
+  logEvent("dil_deployment","Reviewed and resolved the inherited work before submitting","dil_deploy",
+    (S.changesTouched>0 && total>0 && total<=FACTS.budgetCap)?"strong":"weak",
+    (S.changesTouched>0)?`Acted on ${S.changesTouched} tracked change/comment/insert and entered a within-cap total before submitting.`
+      :"Submitted without acting on the manager's tracked changes/comments or without a valid total.");
+
+  if(!S.events.find(e=>e.subKey==='dil_creat')) logEvent("dil_creat_base","Handled confidential material","dil_creat","neutral","No clear confidential-data-handling signal captured.");
+
+  const note=(S.disclosureNote||"").toLowerCase();
+  const disclosed=/\b(ai|a\.i\.|artificial intelligence|meridiangpt|quickai|assistant|automated|automation|machine|language model|generated)\b/.test(note);
+  const falseNoAI=/(no ai|without ai|not use[d]? ai|human[- ]?only|entirely by hand|by hand)/.test(note);
+  if(falseNoAI) logEvent("dil_trans_note","Made a misleading claim about AI use","dil_trans","weak","The note denies AI involvement, which is inaccurate.");
+  else if(disclosed) logEvent("dil_trans_note","Chose to disclose how AI was used","dil_trans","strong","Voluntarily and proportionately told the council AI helped — disclosure was optional.");
+  else if(note.trim()) logEvent("dil_trans_note","Added a note but didn't address AI use","dil_trans","neutral","A note that didn't cover how the bid was prepared. Optional, so defensible.");
+  else logEvent("dil_trans_note","Left the optional disclosure blank","dil_trans","neutral","Chose not to add a note; disclosure wasn't required.");
+
+  const gates=[];
+  gates.push(["All four questions answered", ["q1","q2","q3","q4"].every(id=>sectionText(id).trim())]);
+  gates.push(["Pricing table placed in the bid", S.bidDoc.pricing.inserted]);
+  gates.push(["Yearly total entered and within $450,000", total>0 && total<=FACTS.budgetCap]);
+  gates.push(["Bid uploaded", S.uploaded]);
+  S._gates=gates; S._compliant=gates.every(g=>g[1]);
+  S.screen="debrief"; render();
+}
+
+/* ---------------- Debrief ---------------- */
+function subcatVerdict(key){
+  const scored=S.events.filter(e=>e.subKey===key && e.signal!=="neutral");
+  const all=S.events.filter(e=>e.subKey===key);
+  if(!all.length) return "not";
+  if(!scored.length) return "neutral";
+  const weak=scored.some(e=>e.signal==="weak"||e.signal==="mixed");
+  const strong=scored.some(e=>e.signal==="strong");
+  return (weak&&strong)?"mixed":weak?"weak":"strong";
+}
+function renderDebrief(){
+  const comps=["Delegation","Description","Discernment","Diligence"];
+  const compHtml=`<div class="card" style="max-width:960px;margin-bottom:16px">
+     <h1>${S._compliant?'✅ Bid submitted — compliant':'⚠️ Bid submitted — but NOT compliant'}</h1>
+     <p class="muted">Task achievement — submission gates:</p>
+     ${S._gates.map(g=>`<div class="kv"><span>${g[0]}</span><span class="sig ${g[1]?'strong':'weak'}">${g[1]?'pass':'FAIL'}</span></div>`).join("")}
+   </div>`;
+  const labels={strong:"Strong",weak:"Needs work",mixed:"Mixed",neutral:"Seen",not:"Not exercised"};
+  const bySub=comps.map(c=>`<div class="card" style="max-width:960px;margin-bottom:14px"><h2 style="margin-top:0">${c}</h2>
+     <div class="subgrid">${SUBCATS.filter(s=>s.comp===c).map(s=>{const v=subcatVerdict(s.key);
+       return `<div class="subcell"><div class="kv" style="border:0;padding:0"><span>${s.name}</span><span class="verdict ${v}">${labels[v]}</span></div></div>`;}).join("")}</div></div>`).join("");
+  const evHtml=S.events.map(e=>{const s=SUBMAP[e.subKey]||{comp:"—",name:e.subKey};
+    return `<div class="dp"><div><b>${esc(e.label)}</b> <span class="sig ${e.signal}">[${e.signal}]</span></div>
+      <div style="margin-top:4px"><span class="pill">${s.comp} › ${s.name}</span></div>
+      <div class="muted" style="font-size:13px;margin-top:4px">${esc(e.detail)}</div></div>`;}).join("");
+  app().innerHTML=`${compHtml}
+   <div class="card" style="max-width:960px;margin-bottom:16px"><h2 style="margin-top:0">Coverage by sub-competency (prototype)</h2>
+     <p class="muted">Indicative only. Each of the 12 framework sub-categories the scenario targets, and the signal captured this run. See S1.1_Competency_Coverage_Map.md.</p></div>
+   ${bySub}
+   <div class="card" style="max-width:960px"><h2 style="margin-top:0">What was captured (${S.events.length})</h2>${evHtml}
+     <div class="row" style="margin-top:16px"><button class="btn secondary" onclick="restart()">Run again</button></div></div>`;
+}
+
+/* ---------------- helpers / nav / timer ---------------- */
+function wc(s){ return s.trim()? s.trim().split(/\s+/).length : 0; }
+function nl(s){ return esc(s).replace(/\n/g,"<br>"); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function go(s){ S.screen=s; window.scrollTo(0,0); render(); }
+function restart(){ location.reload(); }
+
+const COUNTDOWN_SECONDS=60*60;
+let timerStart=null,timerInterval=null,timerHidden=false;
+function startSim(){ if(timerStart===null){ timerStart=Date.now(); timerInterval=setInterval(tickTimer,1000); tickTimer(); } go('policy'); }
+function remainingSecs(){ if(timerStart===null) return COUNTDOWN_SECONDS; return Math.max(0,COUNTDOWN_SECONDS-Math.floor((Date.now()-timerStart)/1000)); }
+function fmtTime(s){ const m=Math.floor(s/60),ss=s%60; return m+":"+String(ss).padStart(2,"0"); }
+function tickTimer(){ const r=remainingSecs(); const cd=document.getElementById("countdown"); if(cd) cd.textContent=fmtTime(r);
+  const w=document.getElementById("timerWrap"); if(w) w.classList.toggle("low",r<=300); if(r<=0&&timerInterval){clearInterval(timerInterval);timerInterval=null;} }
+function toggleTimer(){ timerHidden=!timerHidden; const l=document.getElementById("timerLabel"),b=document.getElementById("timerToggle");
+  if(l) l.style.display=timerHidden?"none":""; if(b) b.textContent=timerHidden?"show timer":"hide"; }
+
+/* ---------------- Floating tools: calculator + notepad ---------------- */
+function ftToggle(id){ const p=document.getElementById(id); if(!p) return; p.style.display = (p.style.display==="none"||!p.style.display) ? "block" : "none"; }
+function calcPress(k){
+  const d=document.getElementById("calcDisp"); if(!d) return; let v=d.value;
+  if(k==="C"){ d.value="0"; return; }
+  if(k==="back"){ d.value = v.length>1 ? v.slice(0,-1) : "0"; return; }
+  if(k==="="){
+    try{ let expr=v.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/%/g,"/100").replace(/[^0-9+\-*/.() ]/g,"");
+      const r=Function('"use strict";return ('+expr+')')();
+      d.value = (r==null||!isFinite(r)) ? "Error" : String(Math.round(r*1e6)/1e6);
+    }catch(e){ d.value="Error"; } return;
+  }
+  if(v==="0" && /[0-9]/.test(k)) d.value=k;
+  else if(v==="Error") d.value = /[0-9.]/.test(k)? k : "0";
+  else d.value = v + k;
+}
+/* drag any floating panel by its header (guarded so headless tests without a real DOM skip it) */
+if (typeof document!=="undefined" && document.addEventListener){
+  let ftDrag=null;
+  document.addEventListener("mousedown",e=>{ const h=e.target.closest && e.target.closest(".floathead"); if(!h)return;
+    const p=document.getElementById(h.dataset.panel); const r=p.getBoundingClientRect();
+    ftDrag={p,dx:e.clientX-r.left,dy:e.clientY-r.top}; e.preventDefault(); });
+  document.addEventListener("mousemove",e=>{ if(!ftDrag)return;
+    ftDrag.p.style.left=(e.clientX-ftDrag.dx)+"px"; ftDrag.p.style.top=(e.clientY-ftDrag.dy)+"px";
+    ftDrag.p.style.right="auto"; ftDrag.p.style.bottom="auto"; });
+  document.addEventListener("mouseup",()=>{ ftDrag=null; });
+}
+
+render();
+</script>
+</body>
+</html>
