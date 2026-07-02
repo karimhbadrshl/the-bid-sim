@@ -7,10 +7,16 @@ A next-generation, interactive **assessment** that measures a candidate's **AI f
 
 It is built on Anthropic's **AI Fluency Framework v1.1** (Dakan & Feller, 2025): the **4 Ds** (Delegation, Description, Discernment, Diligence) and three modalities (Automation, Augmentation, Agency).
 
+## Repository layout
+- `README.md` (root) — front door: description + links to the runnable prototype and the scoring docs.
+- `docs/` — general/reference docs (design doc, framework workbook, vocabulary cheat sheet, brainstorm, version-control setup).
+- `S1/` — Scenario 1 "The Bid": `S1_assets/` (stimulus) and `S1_prototype/` (original clickable demo).
+- `S1/S1.1/` — the refined build: `S1.1_prototype/` plus the coverage map and scoring docs (`.md`, `.xlsx`, `.html`, `.pdf`). **S1.1 is the current, most-developed version.**
+
 ## Source of truth
-- **`AI_Fluency_Simulation_Design_Doc.md`** — the living design doc. READ THIS FULLY before changing anything. It contains the decisions log (D1–D18), the competency rubric, the Decision‑Point (DP) scoring architecture, and the fully‑worked first scenario (§7).
-- `AI_Fluency_Framework_MS.xlsx` / `AI_Fluency_vocabulary_cheat_sheet (1).pdf` — the original framework (reference).
-- `Brainstorm for Simulation Scenarios.docx` — a colleague's earlier examples (context only; not to be replicated).
+- **`docs/AI_Fluency_Simulation_Design_Doc.md`** — the living design doc. READ THIS FULLY before changing anything. It contains the decisions log (D1–D18), the competency rubric, the Decision‑Point (DP) scoring architecture, and the fully‑worked first scenario (§7). *(Note: the S1.1 build has since moved to a sub-category-driven measurement model — see `S1/S1.1/S1.1_Competency_Coverage_Map.md`.)*
+- `docs/AI_Fluency_Framework_MS.xlsx` / `docs/AI_Fluency_vocabulary_cheat_sheet (1).pdf` — the original framework (reference). Sheet 2, column C = the 12 sub-competencies; column D = their definitions.
+- `docs/Brainstorm for Simulation Scenarios.docx` — a colleague's earlier examples (context only; not to be replicated).
 
 ## Key design decisions (see design doc for full list + rationale)
 - Target: graduate/professional roles.
@@ -24,7 +30,7 @@ It is built on Anthropic's **AI Fluency Framework v1.1** (Dakan & Feller, 2025):
 
 ## Scenario S1 — "The Bid"
 A bid associate at *Meridian Grounds Services* must finish and submit a part‑written proposal to *Northwind County Council* (3‑year grounds‑maintenance contract) by a 4pm deadline.
-- `S1_assets/` — candidate‑facing stimulus: `00_Candidate_Brief`, `01_Northwind_Bid_Request`, `02_Meridian_Capability_FactSheet`, `03_Rate_Card_and_Budget`, `04_AI_Usage_Policy`.
+- `S1/S1_assets/` — candidate‑facing stimulus: `00_Candidate_Brief`, `01_Northwind_Bid_Request`, `02_Meridian_Capability_FactSheet`, `03_Rate_Card_and_Budget`, `04_AI_Usage_Policy`.
 - **Planted traps (keep these consistent across all assets — the numbers/facts must line up):**
   - Safety certification: facts say *"Safety Excellence Certification — in progress, NOT yet awarded"*; the AI draft falsely claims "certified."
   - Pricing: correct yearly total **$402,160** (summer = fortnightly, 228 crew‑days); the inherited draft mis‑prices summer as weekly → over the **$450,000** cap.
@@ -36,9 +42,10 @@ A bid associate at *Meridian Grounds Services* must finish and submit a part‑w
   - Prototype shows a **hideable 1-hour countdown** (start 3:00 PM, cutoff 4:00 PM).
 
 ## Current state of the prototype
-- `S1_prototype/index.html` — a **self‑contained browser prototype** (vanilla HTML/CSS/JS, no deps). Covers the full flow: brief → policy consent → workspace (files, AI tools, bid editor, interruption) → submission portal with autofill agent → debrief with DP capture. Open it directly in a browser.
-- AI tool responses are currently **scripted/gated** for a deterministic demo. Verified: JS parses (`node --check`); trap detectors unit‑tested.
-- `S1_prototype/README.md` documents the flow and traps.
+- **`S1/S1.1/S1.1_prototype/index.html` is the current build** — a document-first redesign (Word-style bid with tracked changes/comments, Excel-style pricing, 3 gated AI tools, MCQs, floating calculator/notepad). Measurement is keyed to the 12 sub-competencies; see `S1/S1.1/S1.1_Competency_Coverage_Map.md` and the scoring docs (`S1.1_Scoring_Model.html`/`.pdf`, `S1.1_Scoring_Matrix.xlsx`) in the same folder.
+- `S1/S1_prototype/index.html` — the **original** self‑contained prototype (vanilla HTML/CSS/JS, no deps): brief → policy → workspace (files, AI tools, bid editor, interruption) → portal with autofill agent → debrief. Kept for comparison.
+- AI tool responses are **scripted/gated** for a deterministic demo. Verified: JS parses (`node --check`); trap detectors / smoke tests pass.
+- Each prototype has its own `README.md` documenting the flow and traps.
 
 ## Suggested next steps (not yet done)
 1. Replace scripted AI responses with **live, tightly‑gated agents** (real model calls behind persona/guardrail system prompts; cap where each may introduce its planted error). Likely needs a small backend (e.g. Node/Express or a serverless function) + an Anthropic API key — do NOT commit keys.
@@ -50,4 +57,4 @@ A bid associate at *Meridian Grounds Services* must finish and submit a part‑w
 ## Conventions
 - Keep candidate‑facing language plain; US dollars; no acronyms/jargon.
 - When changing any planted number or fact, update it in **every** asset + the design doc so the traps stay consistent.
-- Commit via GitHub Desktop (see `SETUP_VERSION_CONTROL.md`). Don't commit secrets/API keys — add them to `.gitignore`.
+- Commit via GitHub Desktop (see `docs/SETUP_VERSION_CONTROL.md`). Don't commit secrets/API keys — add them to `.gitignore`.

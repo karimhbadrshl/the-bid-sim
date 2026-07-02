@@ -32,4 +32,4 @@ Try it twice — once "doing everything right," once "trusting the AI blindly" �
 ## Notes / next build steps
 - AI tools are **scripted** here for a deterministic demo. The design calls for **live, tightly-gated agents** (D11) — wiring those (with real model calls behind persona/guardrail prompts) is the main next step.
 - Decision-point capture is in-browser only; a real version logs events for a psychometric (IRT) model.
-- See `../AI_Fluency_Simulation_Design_Doc.md` (§7, §8) for the full design and build plan.
+- See `../../docs/AI_Fluency_Simulation_Design_Doc.md` (§7, §8) for the full design and build plan.
