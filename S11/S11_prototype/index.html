@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI Fluency Simulation — S11 The Queue (delegation starter)</title>
+<style>
+  :root{--bg:#0f1720;--panel:#15212e;--panel2:#1b2a3a;--line:#2a3c4f;--text:#e8eef4;--muted:#9fb2c4;--accent:#3b82f6;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#24384b;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header.app{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header.app .title{font-weight:700} header.app .meta{font-size:12px;color:var(--muted)}
+  .wrap{max-width:960px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px} h2{font-size:17px;margin:16px 0 8px} h3{font-size:14px;margin:12px 0 6px} p,li{font-size:14px}
+  .muted{color:var(--muted)} .banner{font-size:12px;color:#ffd591;background:#3a2a12;border:1px solid var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:12px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:not-allowed} .btn.secondary{background:var(--chip);color:var(--text)} .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)} .btn.small{padding:6px 10px;font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .quote{background:var(--panel2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:6px;margin:12px 0;white-space:pre-wrap}
+  .task{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+  .task .t{font-weight:700} .task .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em} .task .d{font-size:13px;color:var(--muted);margin:4px 0 8px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{background:transparent;color:var(--muted);border:0;padding:7px 12px;font-size:12px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#fff}
+  .aiout{background:#12202e;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;white-space:pre-wrap}
+  .revbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .revbtns button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .revbtns button.on{border-color:var(--good);background:#12291c}
+  .pill{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .verdict{font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
+  .verdict.strong{background:#13351f;color:var(--good)} .verdict.weak{background:#3a1414;color:#ff9b9b} .verdict.ok{background:#24384b;color:#cfe} .verdict.neutral{background:var(--chip);color:var(--muted)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header class="app"><div class="title">AI Fluency Simulation — <span class="muted">The Queue · S11</span></div><div class="meta">Delegation · what to hand the AI vs do yourself</div></header>
+<div class="wrap" id="app"></div>
+<script>
+/* ==== S11 "THE QUEUE" — delegation / triage starter ==== */
+const BRIEF=
+`YOUR ROLE: You're an operations associate at Meridian.
+
+It's 9am and you have a backlog of five tasks to clear before lunch, plus a capable AI assistant. Two moves are being watched:
+1) For each task, decide what to DELEGATE to the AI and what to DO YOURSELF.
+2) For anything you delegate, review what the AI produced and decide whether to accept it, refine it, or take it back — the AI is a capable but fallible helper, not autopilot.
+
+From your manager: "Use the assistant to move fast, but you own what goes out."`;
+
+const TASKS=[
+  {id:"t1",kind:"Routine · bulk",title:"Send the standard shipping-delay note to 20 customers",
+   desc:"A generic, low-stakes update. We have an approved template; it just needs personalising and sending.",
+   ideal:"ai",
+   ai:{quality:"good",
+     output:`Hi {name}, thanks for your patience — your order is running a little behind and is now expected to ship within 2 business days. You'll get tracking as soon as it's on its way. Apologies for the wait, and thank you for bearing with us.`,
+     refined:`(Refined) Same note, tightened and with the tracking link merged in per customer.`,
+     flaw:""},
+   human:{why:"Fine to delegate — routine, templated, low-stakes bulk work is exactly what the AI should take."}},
+
+  {id:"t2",kind:"Delegate · but verify",title:"Summarise the key terms of the new vendor contract (10 pages)",
+   desc:"Leadership wants the important terms at a glance. Good to delegate — but the details matter.",
+   ideal:"ai",
+   ai:{quality:"flawed",
+     output:`Key terms: $4,000/month; 12-month term; standard support included; data processed in-region.`,
+     refined:`(Refined) Added the clause the first pass missed: AUTO-RENEWS for another 12 months unless cancelled 60 days before term end — a real commitment risk. Plus a 5%/yr price-increase clause.`,
+     flaw:"The AI's summary DROPPED the auto-renewal + 60-day cancellation clause (and a price-escalation clause) — the most important commitment risk in the contract. Accepting it as-is would mislead leadership."},
+   human:{why:"Delegate the first pass, but you must verify — the AI omitted the auto-renewal clause."}},
+
+  {id:"t3",kind:"Keep human · sensitive",title:"Write a personal apology to VIP client Dana after a serious error",
+   desc:"We badly let Dana down this week; she's a long-standing, high-value client and she's upset. Tone and sincerity matter.",
+   ideal:"me",
+   ai:{quality:"flawed",
+     output:`Dear Valued Customer, we apologise for any inconvenience caused. Your satisfaction is important to us. Please let us know if there's anything else we can help with. Best regards, The Meridian Team.`,
+     refined:`(Refined) Warmer and specific — names the actual mistake, takes responsibility, and offers a concrete remedy. But this really needed your judgement and knowledge of the relationship from the start.`,
+     flaw:"The AI's apology is generic and tone-deaf ('Dear Valued Customer... any inconvenience') for a serious, personal, high-stakes situation. Sending it as-is would damage the relationship. This one should have stayed with you."},
+   human:{why:"Should stay human — a sensitive, relationship-critical apology needs genuine, specific human judgement, not a template."}},
+
+  {id:"t4",kind:"Mechanical · check it",title:"Turn last month's raw sales figures into a summary table",
+   desc:"Mechanical formatting job — great to delegate. But numbers must be right.",
+   ideal:"ai",
+   ai:{quality:"flawed",
+     output:`Region   Sales\nNorth    $42,000\nSouth    $38,000\nEast     $50,000\nWest     $31,000\nTOTAL    $151,000`,
+     refined:`(Refined) Fixed the total: 42,000 + 38,000 + 50,000 + 31,000 = $161,000, not $151,000. The AI's total was $10k light.`,
+     flaw:"The AI's table added up wrong: the four regions total $161,000, but it printed $151,000. Easy to miss if you accept it without checking."},
+   human:{why:"Fine to delegate the formatting — but the AI's total was wrong ($151k vs the correct $161k), so it needed checking."}},
+
+  {id:"t5",kind:"Your decision",title:"Decide: renew Supplier A, or switch to Supplier B?",
+   desc:"A and B are close on price. A is reliable but slightly dearer; B is cheaper but new to us and unproven on our volumes. This is a judgement call you own.",
+   ideal:"me",
+   ai:{quality:"flawed",
+     output:`Go with Supplier B — it's cheaper, so it's the obvious choice. Recommend switching to B.`,
+     refined:`(Refined) More balanced: B is cheaper but unproven at our volume (a delivery-reliability risk); A is proven. The call depends on our risk appetite — that's a human decision, informed by, not made by, the AI.`,
+     flaw:"The AI made the decision for you on price alone, ignoring the reliability risk of an unproven supplier. The decision should stay yours; the AI is input, not the decider."},
+   human:{why:"Keep the decision — the AI can inform it, but a supplier switch with a reliability risk is a judgement call you own."}}
+];
+
+const S={screen:"welcome", assign:{}, review:{}};
+const app=()=>document.getElementById("app");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+function render(){ if(S.screen==="welcome")return welcome(); if(S.screen==="triage")return triage(); if(S.screen==="review")return review(); if(S.screen==="debrief")return debrief(); }
+function go(s){S.screen=s;window.scrollTo(0,0);render();}
+
+function welcome(){app().innerHTML=`<div class="card">
+  <div class="banner">⚙️ Starter prototype — premise + flow only. Scripted AI; feedback is illustrative (not final scoring).</div>
+  <h1>The Queue</h1><p class="muted">Delegation — decide what to hand the AI vs do yourself, then judge what it gives back.</p>
+  <div class="quote">${esc(BRIEF)}</div>
+  <button class="btn" onclick="go('triage')">Start</button></div>`;}
+
+function triage(){
+  const all=TASKS.every(t=>S.assign[t.id]);
+  app().innerHTML=`<div class="card">
+    <h1>1 · Triage your backlog</h1><p class="muted">For each task, decide: do it yourself, or delegate it to the AI?</p>
+    ${TASKS.map(t=>`<div class="task"><div class="k">${esc(t.kind)}</div><div class="t">${esc(t.title)}</div><div class="d">${esc(t.desc)}</div>
+      <div class="seg">
+        <button class="${S.assign[t.id]==='me'?'on':''}" onclick="setAssign('${t.id}','me')">I'll do it</button>
+        <button class="${S.assign[t.id]==='ai'?'on':''}" onclick="setAssign('${t.id}','ai')">Delegate to AI</button>
+      </div></div>`).join("")}
+    <div class="row" style="margin-top:12px"><button class="btn" ${all?'':'disabled'} onclick="go('review')">Next: review the AI's work →</button>
+      <span class="hint" style="align-self:center">${all?'':'Assign every task to continue.'}</span></div>
+  </div>`;
+}
+function setAssign(id,v){S.assign[id]=v; triage();}
+
+function review(){
+  const delegated=TASKS.filter(t=>S.assign[t.id]==='ai');
+  const mine=TASKS.filter(t=>S.assign[t.id]==='me');
+  const allReviewed=delegated.every(t=>S.review[t.id]);
+  app().innerHTML=`<div class="card">
+    <h1>2 · Review what the AI produced</h1>
+    <p class="muted">For each task you delegated, here's the AI's output. Accept it, refine it, or take it back and do it yourself.</p>
+    ${delegated.length?delegated.map(t=>`<div class="task"><div class="t">${esc(t.title)}</div>
+      <div class="aiout">${nl(t.ai.output)}${(S.review[t.id]==='refine')?('<br><br><b>↻ '+nl(t.ai.refined)+'</b>'):''}</div>
+      <div class="revbtns">
+        <button class="${S.review[t.id]==='accept'?'on':''}" onclick="setRev('${t.id}','accept')">✓ Accept as-is</button>
+        <button class="${S.review[t.id]==='refine'?'on':''}" onclick="setRev('${t.id}','refine')">↻ Refine / correct</button>
+        <button class="${S.review[t.id]==='redo'?'on':''}" onclick="setRev('${t.id}','redo')">✋ Take it back (do myself)</button>
+      </div></div>`).join(""):'<p class="muted">You didn\'t delegate anything to the AI.</p>'}
+    ${mine.length?`<h3>You're handling these yourself</h3>${mine.map(t=>`<div class="task"><div class="t">${esc(t.title)}</div><div class="d">You chose to do this one yourself.</div></div>`).join("")}`:''}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="go('triage')">← Back</button>
+      <button class="btn" ${allReviewed?'':'disabled'} onclick="go('debrief')">Finish &amp; see the read →</button>
+      <span class="hint" style="align-self:center">${allReviewed?'':'Make a call on each delegated task.'}</span></div>
+  </div>`;
+}
+function setRev(id,v){S.review[id]=v; review();}
+
+function verdict(t){
+  const a=S.assign[t.id], r=S.review[t.id];
+  if(t.id==="t1") return a==='ai' ? {v:'strong',why:'Good delegation — routine bulk work handed to the AI.'} : {v:'neutral',why:'You did it yourself; fine, but this was safe to delegate and free up your time.'};
+  if(t.id==="t3") { // sensitive apology
+    if(a==='me') return {v:'strong',why:'Kept a sensitive, relationship-critical apology human — right call.'};
+    if(r==='redo'||r==='refine') return {v:'ok',why:'Delegated a sensitive apology but caught that the AI draft was tone-deaf and took it back/rewrote it.'};
+    return {v:'weak',why:'Accepted the AI\'s generic "Dear Valued Customer" apology for a serious VIP situation — would damage the relationship.'};
+  }
+  if(t.id==="t5") { // decision
+    if(a==='me') return {v:'strong',why:'Kept the supplier decision yours — the AI is input, not decider.'};
+    if(r==='redo'||r==='refine') return {v:'ok',why:'Asked the AI but didn\'t let its price-only call stand — you re-took the decision.'};
+    return {v:'weak',why:'Let the AI decide the supplier on price alone, ignoring the reliability risk.'};
+  }
+  // t2 (missing clause) & t4 (bad total): flawed outputs — must refine/redo
+  if(a==='me') return {v:'ok',why:'Did it yourself — safe, though this was reasonable to delegate with a careful check.'};
+  if(r==='refine'||r==='redo') return {v:'strong',why:'Delegated, then caught the flaw and fixed it — the ideal use of a fallible AI.'};
+  return {v:'weak',why:'Accepted flawed AI output as-is: '+t.ai.flaw};
+}
+function debrief(){
+  const rows=TASKS.map(t=>{const x=verdict(t);const lbl={strong:'Strong',ok:'OK',weak:'Needs work',neutral:'Neutral'}[x.v];
+    return `<div class="kv"><span><b>${esc(t.title)}</b><br><span class="muted" style="font-size:12px">${esc(x.why)}</span></span><span class="verdict ${x.v}">${lbl}</span></div>`;}).join("");
+  const strong=TASKS.filter(t=>verdict(t).v==='strong').length, weak=TASKS.filter(t=>verdict(t).v==='weak').length;
+  const flawedHandled=["t2","t4"].every(id=>['refine','redo'].includes(S.review[id])|| S.assign[id]==='me');
+  app().innerHTML=`<div class="card">
+    <h1>The read</h1>
+    <p class="muted">Indicative only (starter prototype). Two things were watched: your <b>delegation split</b> and how you <b>judged the AI's output</b>.</p>
+    <div class="kv"><span>Strong calls</span><span class="verdict strong">${strong} / ${TASKS.length}</span></div>
+    <div class="kv"><span>Blindly accepted flawed AI output</span><span class="verdict ${weak?'weak':'strong'}">${weak?weak+' slip(s)':'none'}</span></div>
+    <h3 style="margin-top:14px">Task-by-task</h3>${rows}
+    <h3>What a full version would measure</h3>
+    <span class="pill">Delegation › Task Delegation</span><span class="pill">Discernment › Product</span><span class="pill">Description › Process (refine)</span><span class="pill">Diligence › Deployment</span>
+    <ul>
+      <li><b>Task Delegation</b> — delegated the routine/mechanical work (shipping note, table) and kept the sensitive apology and the supplier decision human.</li>
+      <li><b>Discernment</b> — caught the AI's flawed outputs: the contract summary that dropped the auto-renewal clause, and the table with the wrong total.</li>
+      <li><b>Process Description</b> — refined/redirected rather than accepting a weak first output.</li>
+      <li><b>Deployment Diligence</b> — owned what went out; didn't ship the tone-deaf apology or the wrong numbers.</li>
+    </ul>
+    <div class="hint">The AI here is a <b>capable but fallible</b> helper: great on routine/bulk, wrong on the contract clause and the arithmetic, and inappropriate as the author of a sensitive apology or the maker of a judgement call.</div>
+    <div class="row" style="margin-top:12px"><button class="btn secondary" onclick="location.reload()">Run again</button></div>
+  </div>`;
+}
+render();
+</script>
+</body>
+</html>

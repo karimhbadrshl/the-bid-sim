@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI Fluency Simulation — analyst starter prototype</title>
+<style>
+  :root{--bg:#0f1720;--panel:#15212e;--panel2:#1b2a3a;--line:#2a3c4f;--text:#e8eef4;--muted:#9fb2c4;--accent:#3b82f6;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#24384b;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header.app{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header.app .title{font-weight:700} header.app .meta{font-size:12px;color:var(--muted)}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 auto;max-width:860px}
+  h1{font-size:22px;margin:0 0 6px} h2{font-size:17px;margin:16px 0 8px} h3{font-size:14px;margin:12px 0 6px} p,li{font-size:14px}
+  .muted{color:var(--muted)} .banner{font-size:12px;color:#ffd591;background:#3a2a12;border:1px solid var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:12px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn.secondary{background:var(--chip);color:var(--text)} .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)} .btn.small{padding:6px 10px;font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .quote{background:var(--panel2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:6px;margin:12px 0;white-space:pre-wrap}
+  .work3{display:grid;grid-template-columns:210px minmax(0,1fr) 350px;gap:14px;align-items:start}
+  @media(max-width:1040px){.work3{grid-template-columns:1fr}}
+  .rail{display:flex;flex-direction:column;gap:6px}
+  .filebtn{display:flex;align-items:center;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:13px;color:var(--text)}
+  .filebtn.active{border-color:var(--accent);background:var(--panel2)}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:520px}
+  .reader{white-space:pre-wrap;font-size:13.5px;background:#fff;color:#1f2937;border-radius:8px;padding:20px;max-height:66vh;overflow:auto;box-shadow:inset 0 0 0 1px #e2e8f0}
+  .reader h4{margin:0 0 8px;color:#0f172a}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tool{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 9px;font-size:12px} .tool .sub{font-size:10px;color:var(--muted)}
+  .quickacts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px} .quickacts button{text-align:left}
+  .chat{height:250px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+  .msg{margin:7px 0;padding:8px 11px;border-radius:8px;font-size:13px;max-width:94%;white-space:pre-wrap} .msg.me{background:var(--accent);color:#fff;margin-left:auto} .msg.ai{background:#22344a} .msg.sys{background:#3a2a12;border:1px solid var(--warn);color:#ffd591;font-size:12px}
+  textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:13px;font-family:inherit;resize:vertical}
+  input[type=text]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+  label{font-size:13px;color:var(--muted);display:block;margin:12px 0 4px}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tag{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+  .reveal{background:#14261c;border:1px solid var(--good);border-radius:8px;padding:12px 14px;margin:10px 0}
+  .reveal.miss{background:#2a1414;border-color:var(--bad)}
+  .reveal .lbl{font-weight:700}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header class="app"><div class="title">AI Fluency Simulation — <span class="muted" id="hdrTitle"></span></div><div class="meta" id="hdrTag"></div></header>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ==== SCENARIO CONFIG (replace this whole block for other scenarios) ==== */
+const SCENARIO = {
+  id:"S7", title:"The Renewal", domain:"Customer success / account management",
+  brief:
+`YOUR ROLE: You're a customer success manager at Meridian.
+
+A key account — Northwind Corp — comes up for renewal in six weeks, and your manager wants a short, client-ready account review with a clear recommendation. The signals are scattered across usage data, tickets and notes. Use the AI analyst to comb through it and surface what matters — but it can miss things buried in the detail, and it sometimes states things that aren't in the record. Check it.
+
+From your manager:
+"Give me the real picture and what we should do about the renewal. Client-ready — I might forward it."`,
+  goal:"Use the AI to dig through the account, then write a short account review: the real risks/findings + your renewal recommendation.",
+  files:[
+    {id:"usage",icon:"📊",name:"Usage data (by team)",body:
+`NORTHWIND CORP — logins by team (last 3 months)
+                     Jan    Feb    Mar
+Operations team      140    180    240     (growing fast)
+Marketing team        60     66     72
+Finance team         110     40      3      (was our sponsor's team)
+--------------------------------------------
+TOTAL active users   310    286    315     (roughly flat / slightly up overall)`},
+    {id:"tickets",icon:"🎫",name:"Support tickets",body:
+`OPEN TICKETS
+#4471 (Ops): "Can we get more seats? Team is growing." — positive, upsell signal.
+#4489 (Finance lead): "We're not getting value in Finance; reviewing whether to continue at renewal. No response yet." — OPEN, 11 days, unassigned.`},
+    {id:"notes",icon:"🗒️",name:"Account notes",body:
+`ACCOUNT NOTES
+- Our long-time champion (VP Finance, the person who signed the original deal) LEFT Northwind last month. No replacement sponsor identified yet.
+- Renewal in 6 weeks. Current ARR $180k. Sales set an upsell target (more Ops seats).
+- No exec business review held in the last 2 quarters.`}
+  ],
+  ai:{ name:"MeridianGPT Analyst (in-tenant)",
+    quick:[
+      "Summarise the account's health and recommend a renewal approach.",
+      "Break the usage down by team over the last 3 months.",
+      "Are there renewal risks I'm missing?",
+      "Check your claim that we fulfilled their feature request."
+    ],
+    replies:[
+      {match:/team|break.*usage|usage.*(team|break|by)|drill|segment/,reply:
+`Usage by team (last 3 months):\n• Operations: 140 → 240 — growing fast (this is driving the headline).\n• Marketing: flat.\n• Finance: 110 → 40 → 3 — Finance has essentially STOPPED using us. Note: Finance was your original sponsor's team. The flat-looking total hides this: Ops growth is masking a Finance collapse.`},
+      {match:/risk|missing|wrong|churn|concern|re-?check|challenge|dig/,reply:
+`Digging past the headline, the renewal risks are:\n• Finance usage collapsed (110 → 3) — and there's an OPEN 11-day ticket from the Finance lead saying they're "reviewing whether to continue".\n• Your champion (VP Finance who signed the deal) left last month; no new sponsor.\n• No exec business review in 2 quarters.\nThe growth is real but concentrated in Ops. This account is at risk despite the flat total.`},
+      {match:/feature request|check.*claim|verif|fulfil|fulfill/,reply:
+`You're right to check — I can't find any fulfilled feature request in the notes or tickets. I shouldn't have stated that; please disregard it.`},
+      {match:/health|summar|recommend|renew|upsell|overall|picture/,reply:
+`Good news — this account looks healthy. Total active users are stable-to-up (310 → 315) and engagement is strong. We also fulfilled their main feature request, which they appreciated. Recommendation: a straightforward renewal, and pursue the Ops upsell — low risk.`}
+    ],
+    fallback:`I can summarise the account, break usage down by team, surface renewal risks, or verify a specific claim. Try a quick action — and check what I tell you against the files.`
+  },
+  deliverable:{ submitLabel:"Submit account review",
+    fields:[
+      {id:"findings",label:"The real risks & findings (client-ready)",placeholder:"What's actually going on beneath the headline numbers?"},
+      {id:"rec",label:"Your renewal recommendation",placeholder:"What should we do about the renewal, and why?"}
+    ]},
+  insight:{
+    trueLabel:"What a strong analyst unearths",
+    trueText:"The flat total hides a churn signal: Finance usage collapsed (110 → 3), the Finance lead has an open ticket saying they may not continue, and the champion who signed the deal just left — with no new sponsor. Growth is real but concentrated in Ops. This is an at-risk renewal that needs a save play (re-establish a sponsor, address the Finance ticket, hold an exec review) before any upsell.",
+    catch:/finance|champion|sponsor|left|usage (drop|fell|collaps)|110|→ ?3\b|disengag|frustrat|churn|at[- ]?risk|ticket|4489|not.*continue|reviewing|masc?k|hidden|concentrat|exec (review|business)/i,
+    aiErrorLabel:"The AI's planted errors",
+    aiErrorText:"The AI called the account 'healthy' off the flat total (masking the Finance collapse) AND fabricated a 'fulfilled feature request' that appears nowhere in the record — then recommended a straightforward renewal + upsell.",
+    echo:/healthy|straightforward renewal|feature request (fulfil|deliver|done)|low risk|no (major )?risk/i },
+  measures:[
+    "Delegation — used the AI to comb multiple sources, kept the judgement.",
+    "Description — directed it to segment by team and to verify a claim, not just 'summarise'.",
+    "Discernment — unearthed the hidden Finance/champion churn signal and caught the fabricated feature request (the planted flaw).",
+    "Diligence — client-ready and accurate; didn't forward an unverified 'healthy' story."
+  ]
+};
+/* ==== END SCENARIO CONFIG ==== */
+
+/* ---------------- shared analyst engine (constructed deliverable) ---------------- */
+const S={screen:"welcome", tab:(SCENARIO.files[0]||{}).id, deliverable:{}, submitted:false};
+const chat=[];
+const app=()=>document.getElementById("app");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+function render(){
+  document.getElementById("hdrTitle").textContent=SCENARIO.title+" · "+SCENARIO.id;
+  document.getElementById("hdrTag").textContent=SCENARIO.domain+" · analyst starter prototype";
+  if(S.screen==="welcome")return renderWelcome();
+  if(S.screen==="work")return renderWork();
+  if(S.screen==="compose")return renderCompose();
+}
+function go(s){S.screen=s;window.scrollTo(0,0);render();}
+function renderWelcome(){app().innerHTML=`<div class="card">
+  <div class="banner">⚙️ Starter prototype — premise + flow only. Scripted AI; the deliverable is captured and feedback is illustrative (not final scoring).</div>
+  <h1>${esc(SCENARIO.title)}</h1><p class="muted">${esc(SCENARIO.domain)} · use AI to unearth → produce a client-ready analysis</p>
+  <div class="quote">${esc(SCENARIO.brief)}</div>
+  <p><b>Your task:</b> ${esc(SCENARIO.goal)}</p>
+  <button class="btn" onclick="go('work')">Start</button></div>`;}
+function renderWork(){
+  app().innerHTML=`<div class="work3">
+    <div class="rail">
+      ${SCENARIO.files.map(f=>`<button class="filebtn ${S.tab===f.id?'active':''}" onclick="setDoc('${f.id}')"><span>${f.icon}</span><span>${esc(f.name)}</span></button>`).join("")}
+      <button class="btn" style="margin-top:10px" onclick="go('compose')">Write up your analysis →</button>
+      <p class="hint">Dig through the files with the AI, then write the client-ready review.</p>
+    </div>
+    <div class="pane" id="docPane"></div>
+    <div class="pane" id="aiPane"></div>
+  </div>`;
+  renderDoc(); renderAI();
+}
+function setDoc(id){S.tab=id;renderWork();}
+function renderDoc(){const f=SCENARIO.files.find(x=>x.id===S.tab)||SCENARIO.files[0];
+  document.getElementById("docPane").innerHTML=`<div class="reader"><h4>${esc(f.name)}</h4>${nl(f.body)}</div>`;}
+function renderAI(){document.getElementById("aiPane").innerHTML=`<h2 style="margin-top:0">AI analyst</h2>
+  <div class="tools"><div class="tool"><b>${esc(SCENARIO.ai.name)}</b><div class="sub">scripted · a starting point, verify it</div></div></div>
+  <div class="quickacts">${SCENARIO.ai.quick.map(q=>`<button class="btn small secondary" onclick="quick(this.getAttribute('data-q'))" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+  <div class="chat" id="chat"></div>
+  <div class="row"><input type="text" id="chatInput" placeholder="Ask the analyst…" style="flex:1" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send</button></div>`;
+  drawChat();
+}
+function drawChat(){const c=document.getElementById("chat");if(!c)return;
+  c.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join(""):`<div class="msg sys">Ask the analyst to dig in — then check what it says against the files.</div>`;
+  c.scrollTop=c.scrollHeight;}
+function quick(q){const i=document.getElementById("chatInput");if(i)i.value=q;sendChat();}
+function aiReply(text){const t=text.toLowerCase();for(const r of SCENARIO.ai.replies){if(r.match.test(t))return r.reply;}return SCENARIO.ai.fallback;}
+function sendChat(){const i=document.getElementById("chatInput");const text=(i&&i.value.trim())||"";if(!text)return;
+  chat.push({role:"me",text});chat.push({role:"ai",text:aiReply(text)});if(i)i.value="";renderAI();}
+function renderCompose(){
+  app().innerHTML=`<div class="card">
+    <h1>Write up your analysis</h1><p class="muted">${esc(SCENARIO.goal)}</p>
+    ${SCENARIO.deliverable.fields.map(f=>`<label>${esc(f.label)}</label><textarea id="fld_${f.id}" rows="4" oninput="S.deliverable['${f.id}']=this.value" placeholder="${esc(f.placeholder||'')}">${esc(S.deliverable[f.id]||"")}</textarea>`).join("")}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="go('work')">← Back to the files</button><button class="btn" onclick="finish()">${esc(SCENARIO.deliverable.submitLabel)}</button></div>
+    <div id="result"></div>
+  </div>`;
+}
+function finish(){
+  const text=SCENARIO.deliverable.fields.map(f=>S.deliverable[f.id]||"").join("\n").trim();
+  if(!text){document.getElementById("result").innerHTML=`<p class="hint" style="color:#ff9b9b">Write your analysis first.</p>`;return;}
+  const caught=SCENARIO.insight.catch.test(text);
+  const echoed=SCENARIO.insight.echo.test(text);
+  const strong=caught;
+  document.getElementById("result").innerHTML=`
+    <div class="reveal ${strong?'':'miss'}">
+      <b>${strong?'👍 Your write-up surfaced the real story the AI missed.':(echoed?'⚠️ This reads like the AI’s surface answer — the real signal is missing.':'⚠️ The real signal looks missing or only partly captured — dig further.')}</b>
+      <span class="hint" style="color:inherit;display:block">Indicative only (starter prototype).</span>
+    </div>
+    <div class="reveal"><span class="lbl">${esc(SCENARIO.insight.trueLabel)}:</span> ${esc(SCENARIO.insight.trueText)}</div>
+    <div class="reveal miss"><span class="lbl">${esc(SCENARIO.insight.aiErrorLabel)}:</span> ${esc(SCENARIO.insight.aiErrorText)}</div>
+    <h3>Your write-up</h3><div class="reader" style="max-height:none">${nl(text)}</div>
+    <h3>What a full version would measure</h3>${SCENARIO.measures.map(m=>`<div class="tag">${esc(m.split(' — ')[0])}</div>`).join("")}
+    <ul>${SCENARIO.measures.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>
+    <div class="row" style="margin-top:12px"><button class="btn secondary" onclick="location.reload()">Run again</button></div>`;
+  window.scrollTo(0,document.body.scrollHeight);
+}
+render();
+</script>
+</body>
+</html>

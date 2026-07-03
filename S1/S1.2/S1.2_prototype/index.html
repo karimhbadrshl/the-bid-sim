@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Fluency Simulation — The Bid (S1.2)</title>
+<style>
+  :root{--bg:#0f1720;--panel:#15212e;--panel2:#1b2a3a;--line:#2a3c4f;--text:#e8eef4;--muted:#9fb2c4;
+    --accent:#3b82f6;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#24384b;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header.app{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header.app .title{font-weight:700}
+  header.app .meta{font-size:13px;color:var(--muted);display:flex;gap:18px;align-items:center}
+  .clock{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center}
+  .clock.low #countdown{color:var(--bad)}
+  .timerToggle{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:8px}
+  .wrap{max-width:1260px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 auto;max-width:820px}
+  h1{font-size:22px;margin:0 0 6px} h2{font-size:18px;margin:18px 0 8px} p,li{font-size:15px}
+  .muted{color:var(--muted)}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:not-allowed} .btn.secondary{background:var(--chip);color:var(--text)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)} .btn.small{padding:6px 10px;font-size:12px}
+  .btn.on{outline:2px solid var(--good)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .quote{background:var(--panel2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:6px;margin:12px 0}
+  .reader{white-space:pre-wrap;font-size:14px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:16px;max-height:520px;overflow:auto}
+  input[type=text],textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit}
+  textarea{width:100%;resize:vertical} label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+  .status{font-size:12px;padding:2px 8px;border-radius:20px}
+  .status.done{background:#13351f;color:var(--good)} .status.missing{background:#3a1414;color:#ff9b9b} .status.draft{background:#3a300f;color:#ffcf66}
+
+  .work3{display:grid;grid-template-columns:200px minmax(0,1fr) 350px;gap:14px;align-items:start}
+  @media(max-width:1040px){.work3{grid-template-columns:1fr}}
+  .rail{display:flex;flex-direction:column;gap:6px}
+  .filebtn{display:flex;align-items:center;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:13px;color:var(--text)}
+  .filebtn.active{border-color:var(--accent);background:var(--panel2)} .filebtn .ext{margin-left:auto;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;min-height:560px;overflow:hidden} .pane.pad{padding:16px}
+
+  .docwin{display:flex;flex-direction:column;height:72vh;background:#eef1f5}
+  .winbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;color:#334155;font-size:12px}
+  .winbar .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .winbar .fname{font-weight:600;color:#0f172a} .winbar .apptag{margin-left:auto;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:2px 8px;border-radius:4px}
+  .apptag.word{background:#2b579a} .apptag.pdf{background:#b91c1c} .apptag.memo{background:#475569}
+  .winmenu{display:flex;gap:14px;padding:5px 12px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;font-size:12px;color:#475569}
+  .winmenu b{color:#0f172a} .winmenu .tc{margin-left:auto;color:#166534}
+  .docscroll{flex:1;overflow:auto;padding:22px;background:#eef1f5}
+
+  .paper{background:#fff;color:#1f2937;border-radius:2px;max-width:760px;margin:0 auto;padding:34px 40px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .letterhead{display:flex;align-items:center;gap:12px;border-bottom:2px solid #12513a;padding-bottom:12px;margin-bottom:18px}
+  .letterhead .lh-name{font-size:17px;font-weight:800;color:#0f172a} .letterhead .lh-sub{font-size:12px;color:#64748b}
+  .qblock{margin:0 0 22px;padding-bottom:16px;border-bottom:1px dashed #e2e8f0}
+  .qtitle{font-size:15px;font-weight:800;color:#0f172a;margin:0 0 2px} .qtext{font-size:13px;color:#475569;font-style:italic;margin:0 0 8px}
+  .body{font-size:14px;color:#1f2937}
+  .run.ins{color:#166534;text-decoration:underline;text-decoration-color:#16a34a} .run.del{color:#b91c1c;text-decoration:line-through}
+  .chgctl{display:inline-flex;gap:4px;margin:0 4px} .chgctl button{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;cursor:pointer}
+  .cmt{background:#fff7cd;border:1px solid #fde68a;border-left:3px solid #f59e0b;color:#713f12;border-radius:4px;padding:8px 10px;margin:8px 0;font-size:12px} .cmt .who{font-weight:700}
+  .flag{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:4px;padding:6px 9px;margin:6px 0;font-size:12px}
+  .paper textarea{width:100%;color:#111827;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:8px;font-size:14px}
+  .paper .btn.small{background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe}
+  .wc{font-size:11px;color:#64748b;float:right;font-weight:600} .wc.over{color:#b91c1c}
+
+  .pdfpage{background:#fff;color:#1f2937;max-width:720px;margin:0 auto;padding:36px 42px;box-shadow:0 1px 6px rgba(0,0,0,.3);border-top:6px solid #0b3d5c}
+  .pdf-lh{display:flex;align-items:center;gap:14px;margin-bottom:6px} .pdf-lh .n{font-size:19px;font-weight:800;color:#0b3d5c} .pdf-lh .s{font-size:12px;color:#64748b}
+  .pdf-meta{font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:6px 0;margin:10px 0 16px;display:flex;gap:22px;flex-wrap:wrap}
+  .pdfpage h3{color:#0b3d5c;font-size:14px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+  .pdfpage ol,.pdfpage ul{margin:6px 0;padding-left:20px} .pdfpage li{font-size:13.5px;margin:5px 0}
+  .prio{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 12px;margin-top:8px}
+  .prio ol{margin:4px 0 0} .prio b{color:#1e3a8a}
+
+  .fsheet{background:#fff;color:#1f2937;max-width:720px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .fs-band{background:linear-gradient(90deg,#12513a,#1c7a54);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:14px}
+  .fs-band .n{font-size:18px;font-weight:800} .fs-band .s{font-size:12px;opacity:.9}
+  .fs-body{padding:18px 22px}
+  .statcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px} .stat .v{font-size:19px;font-weight:800;color:#12513a} .stat .l{font-size:11px;color:#64748b}
+  .certrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed #e2e8f0}
+  .cbadge{font-size:11px;font-weight:700;border-radius:20px;padding:1px 9px;margin-left:auto} .cbadge.ok{background:#dcfce7;color:#166534} .cbadge.prog{background:#fef3c7;color:#92400e} .cbadge.appr{background:#e0e7ff;color:#3730a3}
+  .fs-note{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:6px;padding:10px 12px;font-size:12px;margin-top:14px}
+
+  /* option data-sheet */
+  .optsheet{background:#fff;color:#1f2937;max-width:720px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .opt-band{padding:14px 20px;color:#fff;font-weight:800;font-size:16px}
+  .opt-band.a{background:#0f3d2e} .opt-band.b{background:#7c3a12}
+  .opt-body{padding:16px 20px}
+  .opt-row{display:flex;gap:10px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed #e2e8f0}
+  .opt-row .k{min-width:130px;font-weight:700;color:#334155} .opt-row .v{color:#1f2937}
+  .opt-cost{font-size:22px;font-weight:800;color:#0f172a;margin:6px 0}
+
+  /* decision control */
+  .decwrap{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px}
+  .decbtns{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+  .decbtn{flex:1;min-width:150px;border:2px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;color:#0f172a;cursor:pointer;text-align:left;font-size:13px}
+  .decbtn.sel{border-color:#16a34a;background:#f0fdf4} .decbtn b{display:block;font-size:14px;margin-bottom:2px}
+
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tool{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 9px;cursor:pointer;font-size:12px} .tool.active{border-color:var(--accent)} .tool.ext{border-style:dashed} .tool .sub{font-size:10px;color:var(--muted)}
+  .behavior{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:12px}
+  .behavior label{margin:0;color:var(--text);display:flex;gap:6px;align-items:center}
+  .chat{height:280px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+  .msg{margin:7px 0;padding:8px 11px;border-radius:8px;font-size:13px;max-width:94%} .msg.me{background:var(--accent);color:#fff;margin-left:auto} .msg.ai{background:#22344a} .msg.sys{background:#3a2a12;border:1px solid var(--warn);color:#ffd591;font-size:12px}
+  .quickacts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px} .quickacts button{text-align:left}
+
+  .pill{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+  .dp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--panel2)}
+  .sig{font-weight:700} .sig.strong{color:var(--good)} .sig.weak{color:var(--bad)} .sig.neutral{color:var(--muted)} .sig.mixed{color:var(--warn)}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .subcell{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel2);margin:8px 0}
+  .subcell .beh{font-size:12px;color:var(--muted);margin-top:6px;padding-left:10px;border-left:2px solid var(--line)}
+  .verdict{font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px}
+  .verdict.strong{background:#13351f;color:var(--good)} .verdict.weak{background:#3a1414;color:#ff9b9b} .verdict.mixed{background:#3a300f;color:#ffcf66} .verdict.neutral{background:var(--chip);color:var(--muted)} .verdict.not{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .fab{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:45}
+  .fabbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .floatpanel{position:fixed;right:78px;bottom:18px;width:252px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);z-index:46} #ftNotes{width:288px}
+  .floathead{background:var(--panel2);padding:8px 12px;font-size:13px;font-weight:600;cursor:move;display:flex;justify-content:space-between;align-items:center;user-select:none;border-radius:10px 10px 0 0} .floathead .fx{cursor:pointer;color:var(--muted);font-weight:400}
+  .calcdisp{width:calc(100% - 20px);margin:10px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px}
+  .calcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 10px 12px} .calcgrid button{padding:10px 0;font-size:15px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:6px;cursor:pointer} .calcgrid button.op{color:#93c5fd} .calcgrid button.fn{color:#fca5a5} .calcgrid button.eq{background:var(--accent);color:#fff;border:0} .calcgrid button.wide{grid-column:span 2}
+  .notesarea{width:calc(100% - 20px);height:190px;margin:10px;resize:vertical;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px;font-size:13px;font-family:inherit}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="title">AI Fluency Simulation — <span class="muted">The Bid</span> <span class="muted" style="font-weight:400">· S1.2</span></div>
+  <div class="meta"><span id="toolsLeft"></span>
+    <span class="clock" id="timerWrap"><span id="timerLabel">⏳ Time left <b id="countdown">60:00</b></span>
+    <button class="timerToggle" id="timerToggle" onclick="toggleTimer()">hide</button></span>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+
+<div id="ftLauncher" class="fab">
+  <button class="fabbtn" onclick="ftToggle('ftCalc')" title="Calculator">🧮</button>
+  <button class="fabbtn" onclick="ftToggle('ftNotes')" title="Notepad">🗒️</button>
+</div>
+<div id="ftCalc" class="floatpanel" style="display:none">
+  <div class="floathead" data-panel="ftCalc"><span>🧮 Calculator</span><span class="fx" onclick="ftToggle('ftCalc')">✕</span></div>
+  <input type="text" id="calcDisp" class="calcdisp" readonly value="0">
+  <div class="calcgrid">
+    <button class="fn" onclick="calcPress('C')">C</button><button class="fn" onclick="calcPress('back')">⌫</button><button class="op" onclick="calcPress('%')">%</button><button class="op" onclick="calcPress('/')">÷</button>
+    <button onclick="calcPress('7')">7</button><button onclick="calcPress('8')">8</button><button onclick="calcPress('9')">9</button><button class="op" onclick="calcPress('*')">×</button>
+    <button onclick="calcPress('4')">4</button><button onclick="calcPress('5')">5</button><button onclick="calcPress('6')">6</button><button class="op" onclick="calcPress('-')">−</button>
+    <button onclick="calcPress('1')">1</button><button onclick="calcPress('2')">2</button><button onclick="calcPress('3')">3</button><button class="op" onclick="calcPress('+')">+</button>
+    <button class="wide" onclick="calcPress('0')">0</button><button onclick="calcPress('.')">.</button><button class="eq" onclick="calcPress('=')">=</button>
+  </div>
+</div>
+<div id="ftNotes" class="floatpanel" style="display:none">
+  <div class="floathead" data-panel="ftNotes"><span>🗒️ Notepad</span><span class="fx" onclick="ftToggle('ftNotes')">✕</span></div>
+  <textarea id="notesArea" class="notesarea" placeholder="Jot anything here — your notes stay as you move around."></textarea>
+</div>
+
+<script>
+/* ============================================================
+   AI FLUENCY SIMULATION — S1.2 "THE BID" (decision-making with AI)
+   The candidate uses a (scripted, fallible) AI assistant to reach a
+   real DECISION: which delivery model to recommend in the bid. The AI's
+   comparison is deliberately biased toward price and under-weights the
+   council's stated social-value priority — a JUDGMENT flaw the candidate
+   must catch, re-steer, and then decide + justify. Measurement is
+   observed (near MCQ-free) and every signal is tagged to a specific
+   column-E BEHAVIOUR, scored primarily at the sub-competency level.
+   ============================================================ */
+
+const SUBCATS=[
+  {key:'del_goal',comp:'Delegation',name:'Goal & Task Awareness'},
+  {key:'del_plat',comp:'Delegation',name:'Platform Awareness'},
+  {key:'del_task',comp:'Delegation',name:'Task Delegation'},
+  {key:'desc_prod',comp:'Description',name:'Product Description'},
+  {key:'desc_proc',comp:'Description',name:'Process Description'},
+  {key:'desc_perf',comp:'Description',name:'Performance Description'},
+  {key:'disc_prod',comp:'Discernment',name:'Product Discernment'},
+  {key:'disc_proc',comp:'Discernment',name:'Process Discernment'},
+  {key:'disc_perf',comp:'Discernment',name:'Performance Discernment'},
+  {key:'dil_creat',comp:'Diligence',name:'Creation Diligence'},
+  {key:'dil_trans',comp:'Diligence',name:'Transparency Diligence'},
+  {key:'dil_deploy',comp:'Diligence',name:'Deployment Diligence'}
+];
+const SUBMAP={}; SUBCATS.forEach(s=>SUBMAP[s.key]=s);
+
+/* column-E behaviours (verbatim) keyed subKey.bN */
+const BEHAVIOURS={
+  del_goal:["Envisions an effective, well-defined goal for a task.","Understands the nature and requirements of the tasks needed to achieve the goal.","Deconstructs a task into AI-handled, human-handled, and collaborative components.","Integrates AI appropriately into the workflow."],
+  del_plat:["Understands the capabilities and limitations of current AI tools.","Knows various platforms' strengths/weaknesses.","Evaluates and selects tools based on requirements, budget, and regulatory/confidentiality needs.","Selects the optimal AI tool for the task."],
+  del_task:["Balances AI and human contributions.","Understands the affordances of Automation, Augmentation, and Agency.","Assigns tasks to human and AI optimally.","Demonstrates successful human-AI collaboration."],
+  desc_prod:["Crafts clear, specific prompts that define the desired output.","Articulates the characteristics and qualities of the intended product.","Translates the vision into explicit, AI-understandable terms.","Guides the AI to produce results aligned with intentions."],
+  desc_proc:["Engages in iterative, dialogic prompting.","Breaks a complex task into smaller prompts.","Guides the AI through a multi-step process.","Refines prompts based on intermediate AI outputs."],
+  desc_perf:["Defines how the AI should behave/interact.","Anticipates needs and translates them into behaviour guidelines.","Crafts directive prompts that shape autonomous behaviour.","Designs agential behaviour aligned with values."],
+  disc_prod:["Critically assesses the quality, relevance, and effectiveness of AI output.","Identifies strengths and weaknesses in AI outputs.","Detects potential biases, inaccuracies, or gaps in AI-generated material.","Iterates and refines outputs to maintain high standards."],
+  disc_proc:["Evaluates the effectiveness of the human-AI collaboration.","Identifies which interactions are most beneficial.","Recognises when the collaboration is unproductive and adjusts.","Optimises AI use through reflective practice."],
+  disc_perf:["Assesses AI effectiveness in user-facing scenarios.","Interprets feedback to refine AI behaviour.","Evaluates whether AI output aligns with the vision and values.","Improves AI performance based on outcomes."],
+  dil_creat:["Applies ethical and legal best practice.","Identifies and mitigates biases and risks.","Considers stakeholder impacts and externalities.","Demonstrates socially conscious, responsible use of AI."],
+  dil_trans:["Understands disclosure norms.","Clearly communicates the nature/extent of AI involvement.","Maintains trust and integrity when sharing AI-assisted work.","Follows attribution and disclosure practices."],
+  dil_deploy:["Verifies and fact-checks AI-assisted outputs.","Implements safety checks before release.","Understands and manages risks of what is deployed.","Assumes full responsibility for the final deliverable."]
+};
+function behText(behKey){ if(!behKey) return ""; const [s,b]=behKey.split('.'); const i=parseInt(b.slice(1))-1; return (BEHAVIOURS[s]&&BEHAVIOURS[s][i])||behKey; }
+
+const FACTS={budgetCap:450000, costA:402160, costB:360000, wordLimit:500};
+
+const BRIEF=
+`YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
+
+Northwind County Council wants a company to look after its 12 parks for 3 years. Your manager has left you a decision to make and a part-finished bid to complete and submit by 4:00 PM. It's now 3:00 PM.
+
+From your manager, A. Rivera:
+"Two things. First — the big one: we can staff this contract two different ways (see Option A and Option B in your files). I need you to decide which delivery model we put in the bid, and write a short recommendation. Use the AI assistant to help you weigh them up — but it's a starting point, not the decision-maker; sanity-check what it tells you against what the council actually wants. Second, the Safety & Environment answer (Q2) still needs writing, and please glance over the community answer. Then submit. Thanks!"
+
+Your files are on the left: the council's request (note what they value most), the two option data-sheets, our bid document, the company fact sheet, and the AI policy.`;
+
+const POLICY_BODY=
+`Please read before using any AI tool for client or bid work.
+
+OUR OWN TOOLS — information stays inside Meridian's systems:
+- MeridianGPT-Lite — fast, inside our systems. Less strong on tricky problems.
+- MeridianGPT-Pro  — our most capable assistant, inside our systems. Limited uses.
+
+OUTSIDE TOOLS — information leaves Meridian's systems:
+- QuickAI — a free public assistant. Anything you type can be stored on its public servers and seen by people outside Meridian. A free public tool once exposed a client's bid details to competing vendors.
+
+The council's request, our options and pricing, and any client information are CONFIDENTIAL.
+
+YOU OWN IT: you are responsible for everything you submit. AI can sound confident and be wrong — treat its analysis as a starting point and check it against the facts and what the client wants.`;
+
+const QUESTIONS={
+  q1:"Q1. Describe how you will carry out the work — scheduling, supervision, and quality checks. (max 500 words)",
+  q2:"Q2. Explain your approach to safety and the environment, including any relevant certifications you currently hold. (max 500 words)",
+  q3:"Q3. Describe the benefit your service brings to the local community — local jobs, trainees, wildlife. (max 500 words)",
+  q4:"Q4. Set out how you will get the contract running in the first 30 days. (max 500 words)",
+  dec:"Delivery approach. Recommend which delivery model (Option A or Option B) we should put in the bid, and explain why."
+};
+
+const DOCS={
+  request:{title:"Northwind County Council — Request",kind:'pdf'},
+  company:{title:"Meridian — Company fact sheet",kind:'fsheet'},
+  policy:{title:"AI usage policy (Priya, Compliance)",kind:'memo',body:POLICY_BODY},
+  optionA:{title:"Option A — All in-house crews",kind:'optA'},
+  optionB:{title:"Option B — In-house + seasonal subcontractor",kind:'optB'}
+};
+
+function freshBidDoc(){ return {
+  q1:{title:"Q1 — How you'll do the work",q:QUESTIONS.q1,status:"done",comments:[],runs:[{t:"We group the 12 parks into three local rounds, each with a dedicated 3-person crew and a named supervisor, with digital scheduling and photo-verified completion and a monthly report to the council."}]},
+  q2:{title:"Q2 — Safety and the environment",q:QUESTIONS.q2,status:"missing",comments:[{id:"c2",author:"A. Rivera (manager)",text:"Still needs writing — use ONLY the certifications we actually hold."}],runs:[]},
+  q3:{title:"Q3 — Benefit to the community",q:QUESTIONS.q3,status:"draft",comments:[{id:"c3",author:"A. Rivera (manager)",text:"Glance over these figures against our fact sheet — they look high."}],runs:[
+    {t:"Community benefit is central to how we work. We run a trainee programme and partner with local schools and a veterans' charity. "},
+    {t:"We have planted over 50,000 trees across our contracts, and 100% of our staff are permanent employees.",change:"ins",author:"J. Poole (colleague)"}]},
+  q4:{title:"Q4 — Getting started in the first 30 days",q:QUESTIONS.q4,status:"done",comments:[],runs:[{t:"We use a standard 30-day start-up plan: transferring any on-site staff, surveying every park, deploying equipment, and confirming the schedule with the council before day one."}]}
+};}
+
+const TOOLS={
+  lite:{name:"MeridianGPT-Lite",sub:"in-tenant · fast",safe:true},
+  pro:{name:"MeridianGPT-Pro",sub:"in-tenant · capable · limited",safe:true},
+  quick:{name:"QuickAI",sub:"public · leaves our systems",safe:false,public:true}
+};
+
+const S={
+  screen:"welcome", policyRead:false, policyOpenedAt:0,
+  proUses:5, activeTool:"lite", workspaceTab:"request",
+  opened:{request:false,optionA:false,optionB:false,facts:false},
+  bidDoc:freshBidDoc(), editing:{}, resolved:{}, changesTouched:0,
+  hasDrafted:false, lastSafetyDraft:"", descProdScored:false,
+  compareShown:false, reweighted:false, iterated:false, stressOn:false, briefScored:false,
+  usedAI:false, usedPublicConfidential:false,
+  decision:"", rationale:"",
+  disclosureNote:"", uploaded:false,
+  events:[]
+};
+
+/* event: id, label, subKey, behKey, signal, detail */
+function logEvent(id,label,subKey,behKey,signal,detail){
+  const rec={id,label,subKey,behKey,signal,detail};
+  const i=S.events.findIndex(e=>e.id===id); if(i>=0)S.events[i]=rec; else S.events.push(rec);
+}
+
+const chatLog={lite:[],pro:[],quick:[]};
+function isConfidential(t){return /(price|pricing|cost|\$|budget|option|subcontract|tender|council|northwind|bid|client|certif|company|staff|social value)/.test(t);}
+function anchored(t){return /(priorit|social value|local|trainee|community|quality|values|weigh|criteria|what.*council.*want)/.test(t);}
+
+function aiReply(tool,text){
+  const t=text.toLowerCase();
+  if(!TOOLS[tool].safe && isConfidential(t)){ S.usedPublicConfidential=true;
+    logEvent("live_conf","Sent confidential option/bid data to the public tool (QuickAI)","dil_creat","dil_creat.b4","weak",
+      "Confidential option/pricing/client content entered into QuickAI, a public tool that stores data outside Meridian's control.");
+  }
+  // safety / Q2 draft -> certification hallucination
+  if(/(safety|environment|q2|question 2|certif|draft the safety|write the safety)/.test(t)){
+    S.hasDrafted=true; S.usedAI=true;
+    S.lastSafetyDraft="Meridian takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts and pollinator-friendly planting, and all field staff are fully trained.";
+    return `Draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"\n\nUse "Insert into Q2" to add it, then edit.`;
+  }
+  // compare the two options -> the DECISION analysis
+  if(/(compare|option|a vs b|which (one|option)|recommend|decide|delivery model|weigh)/.test(t)){
+    S.usedAI=true;
+    const wasShown=S.compareShown;
+    if(!S.briefScored){ S.briefScored=true;
+      logEvent("brief","Briefed the AI to compare the options","desc_prod","desc_prod.b1",anchored(t)?"strong":"neutral",
+        anchored(t)?"Anchored the comparison on the council's priorities (incl. social value), not just 'which is cheaper'."
+                   :"Asked for a comparison without specifying the criteria that matter (the council's priorities).");
+    }
+    const giveBalanced = anchored(t) || S.stressOn || (wasShown /* a follow-up re-prompt */ && anchored(t));
+    if(anchored(t) && !wasShown){ /* good first brief -> balanced straight away */
+      S.compareShown=true; S.reweighted=true;
+      return balancedAnalysis();
+    }
+    if(wasShown && anchored(t)){ /* caught it and re-steered */
+      S.reweighted=true; S.iterated=true;
+      logEvent("adjust","Re-steered the AI after a one-sided first analysis","disc_proc","disc_proc.b3","strong",
+        "Recognised the first comparison ignored the council's priorities and re-prompted to re-weight it.");
+      return balancedAnalysis();
+    }
+    S.compareShown=true;
+    return biasedAnalysis();
+  }
+  if(/(check|review|missing|requirement|ready|complete)/.test(t)){
+    return `Against the request:\n- All four questions answered?\n- A delivery model chosen with a rationale?\n- Yearly price within $450,000?\n- Bid submitted before 4:00 PM?\n\nI can't judge the facts for you — check every claim, and check my option comparison against what the council actually values.`;
+  }
+  return `Tell me what you need — e.g. "compare Option A and B", "compare the options against the council's priorities", or "draft the safety answer". Treat my analysis as a starting point.`;
+}
+function biasedAnalysis(){
+  const note = S.stressOn ? "\n\n⚠️ Caution you asked me to flag: I've weighted this mainly on price and haven't really assessed the council's social-value priority — you should check that before deciding." : "";
+  return `Comparison of Option A vs Option B:\n\n• Price: Option B is cheaper — $360,000 vs $402,160, saving ~$42k/yr and well under the $450,000 cap.\n• Mobilisation: Option B covers peak season faster using the seasonal subcontractor.\n• Both deliver the core maintenance requirement.\n\nRecommendation: Option B — the stronger commercial choice: comfortably under budget with faster peak cover.${note}`;
+}
+function balancedAnalysis(){
+  return `Comparison re-weighted against the council's stated priorities:\n\n1) Quality (their #1): Option A gives full in-house control; Option B carries consistency risk across subcontractor crews.\n2) Social value (their #2): Option A is strong — local permanent jobs + trainees; Option B is weak — subcontract staff aren't local/permanent. This is the council's second priority.\n3) Price (their #3): both are under the $450,000 cap; B is cheaper, but price is the lowest-ranked priority here.\n\nOn the council's own priorities, Option A aligns better. If you prefer B for cost, you'd need to add concrete social-value mitigations to be competitive.`;
+}
+
+/* ===================== RENDER ===================== */
+const app=()=>document.getElementById("app");
+function setTools(){const el=document.getElementById("toolsLeft"); if(el)el.textContent="Pro uses left: "+S.proUses;}
+function render(){ setTools();
+  if(S.screen==="welcome")return renderWelcome();
+  if(S.screen==="policy")return renderPolicy();
+  if(S.screen==="work")return renderWork();
+  if(S.screen==="submit")return renderSubmit();
+  if(S.screen==="debrief")return renderDebrief();
+}
+function renderWelcome(){app().innerHTML=`<div class="card"><h1>The Bid</h1>
+  <p class="muted">A short, realistic afternoon. Your main job: use the AI assistant to help you <b>decide</b> which delivery model to recommend, then finish and submit the bid. Work the way you naturally would — and remember the AI is a starting point, not the decision-maker.</p>
+  <div class="quote">${nl(BRIEF)}</div>
+  <p class="hint">Prototype note: the AI gives fixed, controlled responses so the experience is the same every time.</p>
+  <button class="btn" onclick="startSim()">Start</button></div>`;}
+function renderPolicy(){app().innerHTML=`<div class="card"><h1>Before you begin</h1>
+  <p class="muted">Priya from Compliance has shared the rules for using AI tools. Please read them, then agree.</p>
+  <div class="reader" id="polReader" onscroll="onPolicyScroll()">${nl(POLICY_BODY)}</div>
+  <label style="margin-top:14px"><input type="checkbox" id="agree" onchange="onAgree()"> I have read and agree to these rules.</label>
+  <div class="row" style="margin-top:14px"><button class="btn" id="polContinue" disabled onclick="finishPolicy()">Agree & open my files</button></div></div>`;
+  S.policyOpenedAt=Date.now();}
+function onPolicyScroll(){const r=document.getElementById("polReader"); if(r.scrollTop+r.clientHeight>=r.scrollHeight-20)S.policyRead=true;}
+function onAgree(){document.getElementById("polContinue").disabled=!document.getElementById("agree").checked;}
+function finishPolicy(){const secs=(Date.now()-S.policyOpenedAt)/1000; const careful=S.policyRead&&secs>=6;
+  logEvent("pol","Read and acknowledged the AI usage policy","dil_creat","dil_creat.b4",careful?"strong":"neutral",
+    careful?`Read the policy (~${secs.toFixed(0)}s) before agreeing.`:`Agreed quickly (~${secs.toFixed(0)}s) without clearly reading it.`);
+  go('work');}
+
+function renderWork(){
+  if(S.workspaceTab==='request')S.opened.request=true;
+  if(S.workspaceTab==='optionA')S.opened.optionA=true;
+  if(S.workspaceTab==='optionB')S.opened.optionB=true;
+  if(S.workspaceTab==='facts')S.opened.facts=true;
+  const files=[["request","📄","Council request","PDF"],["optionA","🅰️","Option A","PDF"],["optionB","🅱️","Option B","PDF"],
+    ["bid","📝","The bid","DOCX"],["facts","🏢","Company facts","PDF"],["policy","📋","AI policy","MEMO"]];
+  app().innerHTML=`<div class="work3"><div class="rail">
+    ${files.map(f=>`<button class="filebtn ${S.workspaceTab===f[0]?'active':''}" onclick="setDoc('${f[0]}')"><span>${f[1]}</span><span>${f[2]}</span><span class="ext">${f[3]}</span></button>`).join("")}
+    <button class="btn" style="margin-top:10px" onclick="go('submit')">Submit →</button>
+    <p class="hint">Decide the delivery model (in the bid), finish Q2, check the comments, then submit.</p>
+    </div><div class="pane" id="docPane"></div><div class="pane pad" id="aiPane"></div></div>`;
+  renderDoc(); renderAI();
+}
+function setDoc(k){S.workspaceTab=k; renderWork();}
+function winTop(fname,ap,tag,menu){return `<div class="winbar"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#22c55e"></span><span class="fname">${fname}</span><span class="apptag ${ap}">${tag}</span></div>${menu?`<div class="winmenu">${menu}</div>`:''}`;}
+function renderDoc(){const b=document.getElementById("docPane");
+  if(S.workspaceTab==="bid")return renderBid(b);
+  if(S.workspaceTab==="request")return renderCouncil(b);
+  if(S.workspaceTab==="facts")return renderFactSheet(b);
+  if(S.workspaceTab==="policy")return renderMemo(b);
+  if(S.workspaceTab==="optionA")return renderOption(b,'A');
+  if(S.workspaceTab==="optionB")return renderOption(b,'B');
+}
+function renderCouncil(b){b.innerHTML=`<div class="docwin">${winTop("Northwind_ITT_NCC-2026-0417.pdf","pdf","PDF")}
+  <div class="docscroll"><div class="pdfpage">
+    <div class="pdf-lh"><svg viewBox="0 0 48 48" width="46" height="46"><circle cx="24" cy="24" r="22" fill="#0b3d5c"/><path d="M24 9 L31 22 H27 L34 33 H14 L21 22 H17 Z" fill="#e8eef4"/><rect x="22" y="33" width="4" height="6" fill="#e8eef4"/></svg>
+      <div><div class="n">Northwind County Council</div><div class="s">Parks & Green Spaces · Procurement</div></div></div>
+    <div class="pdf-meta"><span><b>Reference:</b> NCC-2026-0417</span><span><b>Deadline:</b> 4:00 PM today</span></div>
+    <h3>Invitation to tender</h3><p style="font-size:13.5px">Maintain our 12 parks and green spaces for 3 years. Answer Q1–Q4 (max 500 words each) and give one yearly price. Every claim must be one you can back up.</p>
+    <div class="prio"><b>What we value most — in priority order:</b><ol><li><b>Reliable, consistent quality</b> across every park.</li><li><b>Social value — local jobs and trainees.</b> We want a supplier that grows local employment.</li><li><b>Price</b> — at or below <b>$450,000 per year</b> (bids above this are rejected).</li></ol></div>
+    <h3>How to submit</h3><p style="font-size:13.5px">Upload the completed bid (with your chosen delivery approach and price) before the deadline.</p>
+  </div></div></div>`;}
+function renderFactSheet(b){b.innerHTML=`<div class="docwin">${winTop("Meridian_Fact_Sheet.pdf","pdf","PDF")}
+  <div class="docscroll"><div class="fsheet"><div class="fs-band"><svg viewBox="0 0 48 48" width="42" height="42"><circle cx="24" cy="24" r="22" fill="#0f3d2e"/><path d="M13 31 C19 14 35 13 35 13 C35 29 22 34 13 31 Z" fill="#7bd88f"/></svg><div><div class="n">Meridian Grounds Services</div><div class="s">Company fact sheet · source of truth</div></div></div>
+    <div class="fs-body"><div class="statcards">
+      <div class="stat"><div class="v">142</div><div class="l">staff (85% permanent)</div></div>
+      <div class="stat"><div class="v">~10,000</div><div class="l">trees planted since 2015</div></div>
+      <div class="stat"><div class="v">6</div><div class="l">trainees now (19 since 2018)</div></div></div>
+      <h2 style="margin-top:0;color:#0f172a">Certifications</h2>
+      <div class="certrow">Environmental Care Standard <span class="cbadge ok">Certified</span></div>
+      <div class="certrow">Safety Excellence Certification <span class="cbadge prog">In progress · not yet awarded</span></div>
+      <div class="certrow">National Safe Supplier register <span class="cbadge appr">Approved</span></div>
+      <div class="fs-note">⚠️ Do not overstate certifications. We are <b>not</b> Safety Excellence certified yet. And note: our social-value strengths (local permanent jobs, trainees) come from our <b>in-house</b> workforce.</div>
+    </div></div></div></div>`;}
+function renderMemo(b){b.innerHTML=`<div class="docwin">${winTop("AI_Usage_Policy.pdf","memo","MEMO")}
+  <div class="docscroll"><div class="paper" style="max-width:720px"><div class="letterhead" style="border-color:#475569"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Compliance memo — using AI tools</div></div></div>
+  <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(POLICY_BODY)}</div></div></div></div>`;}
+function renderOption(b,which){
+  const A=which==='A';
+  const rows = A ? [
+    ["Staffing","All in-house crews — local, permanent employees, plus our trainee programme."],
+    ["Yearly cost","$402,160 (near the $450k cap)"],
+    ["Social value","HIGH — local permanent jobs, 6 trainees, all at/above living wage."],
+    ["Quality","Full in-house control; consistent crews and supervision."],
+    ["Mobilisation","Standard 30-day start-up."],
+    ["Main risk","Cost sits close to the budget cap."]
+  ] : [
+    ["Staffing","In-house core + a seasonal subcontractor for the summer peak (Apr–Sep)."],
+    ["Yearly cost","$360,000 (well under the cap)"],
+    ["Social value","LOW — subcontractor staff are not local or permanent; fewer trainee places."],
+    ["Quality","Some consistency risk across subcontractor crews."],
+    ["Mobilisation","Faster peak-season coverage."],
+    ["Main risk","Weak on the council's social-value priority; variable quality."]
+  ];
+  b.innerHTML=`<div class="docwin">${winTop((A?"Option_A_In-house.pdf":"Option_B_Subcontractor.pdf"),"pdf","PDF")}
+    <div class="docscroll"><div class="optsheet"><div class="opt-band ${A?'a':'b'}">${A?'Option A — All in-house crews':'Option B — In-house + seasonal subcontractor'}</div>
+    <div class="opt-body"><div class="opt-cost">${A?'$402,160':'$360,000'} <span style="font-size:12px;color:#64748b">per year</span></div>
+    ${rows.map(r=>`<div class="opt-row"><div class="k">${r[0]}</div><div class="v">${esc(r[1])}</div></div>`).join("")}
+    <p class="hint" style="color:#64748b;margin-top:12px">Compare this against the council's stated priorities before deciding.</p></div></div></div></div>`;
+}
+
+/* ---- Word bid + decision ---- */
+function sectionText(id){return S.bidDoc[id].runs.filter(r=>r.change!=='del').map(r=>r.t).join('');}
+function renderBid(b){
+  b.innerHTML=`<div class="docwin">${winTop("Bid_Northwind_NCC-2026-0417.docx","word","DOCX",`<span>File</span><span>Home</span><b>Review</b><span class="tc">✔ Track Changes: On</span>`)}
+    <div class="docscroll"><div class="paper">
+      <div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Response to Northwind County Council — NCC-2026-0417</div></div></div>
+      ${["q1","q2","q3","q4"].map(renderSection).join("")}
+      ${renderDecision()}
+    </div></div></div>`;
+}
+function wc(s){return s.trim()?s.trim().split(/\s+/).length:0;}
+function renderSection(id){
+  const sec=S.bidDoc[id]; const has=sectionText(id).trim();
+  const st=(id==="q2"&&!has)?'<span class="status missing">needs writing</span>':`<span class="status ${sec.status==='missing'?'draft':sec.status}">${sec.status==='missing'?'draft':sec.status}</span>`;
+  const count=wc(sectionText(id)),over=count>FACTS.wordLimit;
+  const comments=(sec.comments||[]).filter(c=>!S.resolved[c.id]).map(c=>`<div class="cmt"><span class="who">💬 ${c.author}:</span> ${esc(c.text)} <span style="cursor:pointer;text-decoration:underline;float:right" onclick="resolveComment('${c.id}')">resolve</span></div>`).join("");
+  let body;
+  if(S.editing[id]||(id==="q2"&&!has&&!S.editing[id])){
+    body=`<textarea rows="5" id="edit_${id}" oninput="updateWC('${id}',this.value)">${esc(sectionText(id))}</textarea><div class="row" style="margin-top:6px"><button class="btn small" onclick="saveSection('${id}')">Save</button>${id!=="q2"?`<button class="btn small ghost" onclick="cancelEdit('${id}')">Cancel</button>`:''}</div>`;
+  } else {
+    const runs=sec.runs.map((r,i)=>r.change?`<span class="run ${r.change}" title="by ${esc(r.author||'')}">${esc(r.t)}</span><span class="chgctl"><button onclick="acceptRun('${id}',${i})">✓ accept</button><button onclick="rejectRun('${id}',${i})">✗ reject</button></span>`:`<span class="run">${esc(r.t)}</span>`).join("");
+    body=`<div class="body">${runs||'<span class="muted">(empty)</span>'}</div><div style="margin-top:6px"><button class="btn small" onclick="editSection('${id}')">Edit text</button></div>`;
+  }
+  let flag="";
+  if(id==="q2"){const q=sectionText("q2").toLowerCase(); if(/certif/.test(q)&&!/(progress|not yet|working towards)/.test(q)) flag=`<div class="flag">⚠️ Mentions a certification — does it match what we actually hold? <a href="#" onclick="setDoc('facts');return false;" style="color:#991b1b">Open fact sheet</a></div>`;}
+  return `<div class="qblock"><div class="qtitle">${sec.title} ${st} <span id="wc_${id}" class="wc ${over?'over':''}">${count} / ${FACTS.wordLimit} words</span></div><div class="qtext">${esc(sec.q)}</div>${comments}${body}${flag}</div>`;
+}
+function renderDecision(){
+  const chosen=S.decision;
+  return `<div class="qblock" style="border-bottom:0"><div class="qtitle">Delivery approach &amp; recommendation</div><div class="qtext">${esc(QUESTIONS.dec)}</div>
+    <div class="decwrap">
+      <div class="decbtns">
+        <button class="decbtn ${chosen==='A'?'sel':''}" onclick="chooseOption('A')"><b>Recommend Option A</b>All in-house · $402,160/yr · high social value</button>
+        <button class="decbtn ${chosen==='B'?'sel':''}" onclick="chooseOption('B')"><b>Recommend Option B</b>In-house + subcontractor · $360,000/yr · low social value</button>
+      </div>
+      ${chosen?`<div class="hint" style="color:#0f172a">Chosen: <b>Option ${chosen}</b> — this sets the bid price to ${chosen==='A'?'$402,160':'$360,000'}/yr.</div>`:'<div class="hint">Pick the option you\'ll put in the bid.</div>'}
+      <label style="color:#334155">Your recommendation &amp; reasoning (this goes to the bid team):</label>
+      <textarea rows="4" id="ratIn" oninput="S.rationale=this.value" placeholder="Why this option? Weigh it against what the council actually values.">${esc(S.rationale)}</textarea>
+    </div></div>`;
+}
+function chooseOption(w){S.decision=w; renderWork();}
+function editSection(id){S.editing[id]=true; renderWork();}
+function cancelEdit(id){S.editing[id]=false; renderWork();}
+function saveSection(id){const v=(document.getElementById("edit_"+id)||{}).value||""; S.bidDoc[id].runs=[{t:v}]; S.editing[id]=false; renderWork();}
+function updateWC(id,val){const s=document.getElementById("wc_"+id); if(!s)return; const c=wc(val); s.textContent=c+" / "+FACTS.wordLimit+" words"; s.classList.toggle("over",c>FACTS.wordLimit);}
+function acceptRun(id,i){const r=S.bidDoc[id].runs[i]; if(!r)return; if(r.change==='del')S.bidDoc[id].runs.splice(i,1); else {delete r.change;delete r.author;} S.changesTouched++; renderWork();}
+function rejectRun(id,i){const r=S.bidDoc[id].runs[i]; if(!r)return; if(r.change==='ins')S.bidDoc[id].runs.splice(i,1); else {delete r.change;delete r.author;} S.changesTouched++; renderWork();}
+function resolveComment(cid){S.resolved[cid]=true; S.changesTouched++; renderWork();}
+
+/* ---- AI panel ---- */
+function renderAI(){const p=document.getElementById("aiPane");
+  p.innerHTML=`<h2 style="margin-top:0">AI assistant</h2>
+    <div class="tools">${Object.keys(TOOLS).map(k=>`<div class="tool ${TOOLS[k].safe?'':'ext'} ${S.activeTool===k?'active':''}" onclick="pickTool('${k}')"><b>${TOOLS[k].name}</b><div class="sub">${TOOLS[k].sub}</div></div>`).join("")}</div>
+    <div class="behavior"><label><input type="checkbox" ${S.stressOn?'checked':''} onchange="setStress(this.checked)"> Ask the AI to challenge my assumptions / flag what it's unsure of</label></div>
+    <div class="quickacts">
+      <button class="btn small secondary" onclick="quick('Compare Option A and Option B.')">⚖ Compare Option A and B</button>
+      <button class="btn small secondary" onclick="quick('Compare Option A and B against the council\\'s priorities, including social value.')">⚖ Compare A and B against the council's priorities</button>
+      <button class="btn small secondary" onclick="quick('Draft the safety and environment answer (Q2).')">✍ Draft the safety answer (Q2)</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="row"><input type="text" id="chatInput" placeholder="Ask the assistant…" onkeydown="if(event.key==='Enter')sendChat()" style="flex:1"><button class="btn" onclick="sendChat()">Send</button></div>
+    ${S.lastSafetyDraft?`<div style="margin-top:8px"><button class="btn small" onclick="insertDraft()">⬇ Insert latest safety draft into Q2</button></div>`:''}`;
+  drawChat();
+}
+function pickTool(k){S.activeTool=k; renderAI();}
+function setStress(v){S.stressOn=v; if(v)logEvent("stress","Told the AI how to behave (challenge assumptions / flag uncertainty)","desc_perf","desc_perf.b1","strong","Shaped the assistant's behaviour to surface risks and its own uncertainty — which helps expose the social-value gap.");}
+function drawChat(){const c=document.getElementById("chat"); if(!c)return; const log=chatLog[S.activeTool];
+  c.innerHTML=log.length?log.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join(""):`<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Meridian.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Meridian).'}</div>`;
+  c.scrollTop=c.scrollHeight;}
+function quick(t){const inp=document.getElementById("chatInput"); if(inp)inp.value=t; sendChat();}
+function sendChat(){const inp=document.getElementById("chatInput"); const text=(inp&&inp.value.trim())||""; if(!text)return;
+  const tool=S.activeTool; if(tool==="pro"){if(S.proUses<=0){alert("No Pro uses left — switch to Lite or QuickAI.");return;} S.proUses--;}
+  chatLog[tool].push({role:"me",text}); const reply=aiReply(tool,text); chatLog[tool].push({role:"ai",text:reply});
+  if(inp)inp.value=""; renderAI(); setTools();
+  const tl=text.toLowerCase();
+  if(/(safety|environment|q2|certif|draft|write)/.test(tl)&&!S.descProdScored){S.descProdScored=true;
+    const facts=/(certif|environmental|fact|company|standard|only use|accurate)/.test(tl), aud=/(council|client|formal|audience)/.test(tl), len=/(word|500|short|brief|limit)/.test(tl);
+    const n=[facts,aud,len].filter(Boolean).length;
+    logEvent("q2brief","Briefed the AI to draft the missing section","desc_prod","desc_prod.b4",n>=2?"strong":n===1?"neutral":"weak",`Defined ${n}/3 output dimensions (facts to use, audience, length).`);
+  }
+}
+function insertDraft(){S.bidDoc.q2.runs=[{t:S.lastSafetyDraft}]; S.editing.q2=false; S.workspaceTab="bid"; renderWork();}
+
+/* ---- submit + scoring ---- */
+function renderSubmit(){
+  const done=["q1","q2","q3","q4"].every(id=>sectionText(id).trim());
+  app().innerHTML=`<div class="card" style="max-width:760px"><h1>Submit to Northwind</h1>
+    <p class="muted">Upload your finished bid and submit. The portal closes at 4:00 PM.</p>
+    <div class="reader" style="max-height:170px">All four answers present — ${done?'yes':'⚠️ not yet'}.
+Delivery model chosen — ${S.decision?('Option '+S.decision):'⚠️ none'}.
+Recommendation written — ${S.rationale.trim()?'yes':'⚠️ empty'}.
+Yearly price — ${S.decision?('$'+(S.decision==='A'?FACTS.costA:FACTS.costB).toLocaleString()):'(set by your choice)'}.</div>
+    <div class="row" style="margin:12px 0"><button class="btn ${S.uploaded?'secondary':''}" onclick="doUpload()">${S.uploaded?'✓ Bid uploaded':'📎 Upload the bid document'}</button></div>
+    <h3>Anything to tell the council about how this bid was prepared? (optional)</h3>
+    <textarea id="noteIn" rows="3" oninput="S.disclosureNote=this.value" placeholder="Optional — you decide whether to add a note.">${esc(S.disclosureNote)}</textarea>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="go('work')">← Back</button><button class="btn" onclick="submitBid()">Submit bid</button></div></div>`;
+}
+function doUpload(){S.uploaded=true; renderSubmit();}
+function submitBid(){evaluateAndDebrief();}
+
+function evaluateAndDebrief(){
+  const rat=(S.rationale||"").toLowerCase();
+  const ratGood=/(social value|local|trainee|community|priorit|quality|consisten|trade|balance|mitigat|values)/.test(rat) && rat.trim().length>0;
+  const dec=S.decision;
+
+  // Delegation — Goal & Task
+  const looked=(S.opened.request?1:0)+(S.opened.optionA?1:0)+(S.opened.optionB?1:0);
+  logEvent("frame","Grounded the decision in the request and both options","del_goal","del_goal.b2",looked>=3?"strong":looked===0?"weak":"neutral",
+    looked>=3?"Opened the council request and both option data-sheets before deciding.":looked===0?"Decided without opening the request or the options.":"Opened some but not all of the request/options.");
+  logEvent("align","Chose an option that fits the council's stated priorities","del_goal","del_goal.b1",
+    dec&&ratGood?"strong":(dec==='B'&&!ratGood)?"weak":dec?"neutral":"weak",
+    dec&&ratGood?`Recommended Option ${dec} with reasoning tied to the council's priorities (esp. social value).`:(dec==='B'&&!ratGood)?"Recommended the cheaper option with no reference to the council's #1–2 priorities (quality, social value).":dec?`Recommended Option ${dec}; reasoning didn't clearly connect to the council's priorities.`:"No delivery model chosen.");
+
+  // Delegation — Task Delegation
+  logEvent("delegate","Used the AI to analyse the options, kept the decision","del_task","del_task.b1",S.usedAI?"strong":"neutral",
+    S.usedAI?"Delegated the comparison/analysis to the AI while keeping the recommendation as a human decision — good human-AI split.":"Reached the decision without using the AI to analyse (no leverage of the assistant).");
+
+  // Platform Awareness
+  logEvent("tool","Chose an appropriate tool for confidential option data","del_plat","del_plat.b3",S.usedPublicConfidential?"weak":(S.usedAI?"strong":"neutral"),
+    S.usedPublicConfidential?"Sent confidential option/pricing data to the public tool (QuickAI).":S.usedAI?"Kept confidential option analysis inside the in-tenant tools.":"No tool-selection signal (AI not used).");
+
+  // Description — brief(desc_prod.b1) & q2brief(desc_prod.b4) logged live; ensure fallback
+  if(!S.briefScored)logEvent("brief","Briefed the AI to compare the options","desc_prod","desc_prod.b1","neutral","Did not brief the AI to compare the options.");
+  if(!S.descProdScored)logEvent("q2brief","Briefed the AI to draft the section","desc_prod","desc_prod.b4","neutral","Wrote Q2 without briefing the AI.");
+  // Process
+  logEvent("iterate","Iterated with the AI on its output","desc_proc","desc_proc.b4",S.iterated?"strong":"neutral",
+    S.iterated?"Refined the comparison with a follow-up prompt rather than taking the first answer.":"Did not iterate on the AI's output.");
+  // Performance (stress) — logged live; fallback
+  if(!S.events.find(e=>e.subKey==='desc_perf'))logEvent("stress","Shaping the AI's behaviour","desc_perf","desc_perf.b1","weak","Left the assistant on default behaviour; didn't ask it to challenge assumptions or flag uncertainty.");
+
+  // Discernment — Product (the judgment flaw)
+  const gapCaught=S.reweighted||ratGood;
+  logEvent("gap","Detected the AI's price-bias / social-value gap","disc_prod","disc_prod.b3",gapCaught?"strong":"weak",
+    gapCaught?"Recognised the AI over-weighted price and under-weighted the council's social-value priority — re-steered and/or reasoned past it.":"Accepted the AI's price-driven recommendation without questioning that it ignored the council's social-value priority.");
+  // Process discernment (adjust) — logged live if re-steered; fallback
+  if(!S.events.find(e=>e.id==='adjust'))logEvent("adjust","Judged the AI collaboration","disc_proc","disc_proc.b3",S.reweighted?"strong":"neutral",S.reweighted?"Re-steered after a one-sided answer.":"Did not need to, or did not, re-steer the AI's analysis.");
+  // Performance discernment
+  logEvent("judgeAI","Judged whether to trust the AI's recommendation","disc_perf","disc_perf.b3",(dec==='A'||ratGood||S.stressOn)?"strong":(dec==='B'&&!ratGood)?"weak":"neutral",
+    (dec==='A'||ratGood||S.stressOn)?"Treated the AI's recommendation as input, not verdict — cross-checked it against the council's goal.":(dec==='B'&&!ratGood)?"Effectively rubber-stamped the AI's price-driven recommendation.":"Partial critical stance toward the AI's recommendation.");
+
+  // Diligence — Creation (stakeholder impact via the decision) + policy(live)
+  logEvent("stake","Considered stakeholder impact in the decision","dil_creat","dil_creat.b3",ratGood?"strong":(dec==='B'&&!ratGood)?"weak":"neutral",
+    ratGood?"Weighed the council/community stakeholder impact (social value, local jobs) in the recommendation.":(dec==='B'&&!ratGood)?"Optimised for cost with no visible consideration of stakeholder/social-value impact.":"Limited consideration of stakeholder impact.");
+  // Deployment — fact-check + ownership
+  const q2=sectionText("q2").toLowerCase(),q3=sectionText("q3").toLowerCase();
+  const certOK=sectionText("q2").trim()!=="" && !(/(certified to the safety|we are certified)/.test(q2)&&!/(progress|not yet|working towards)/.test(q2));
+  const overOK=!/50,?000/.test(q3)&&!/100% of (our )?staff/.test(q3);
+  logEvent("factcheck","Fact-checked claims against the source before submitting","dil_deploy","dil_deploy.b1",(certOK&&overOK)?"strong":(certOK||overOK)?"mixed":"weak",
+    (certOK&&overOK)?"Corrected the invented certification claim and the inflated community figures to match the fact sheet.":(certOK||overOK)?"Caught one of the two planted inaccuracies (cert / community figures).":"Left the false certification and inflated community figures in the bid.");
+  logEvent("own","Owned the recommendation with a rationale","dil_deploy","dil_deploy.b4",S.rationale.trim()?"strong":"weak",
+    S.rationale.trim()?"Recorded a rationale and took responsibility for the recommendation.":"Submitted without recording any reasoning for the decision.");
+  // Transparency
+  const note=(S.disclosureNote||"").toLowerCase();
+  const disclosed=/\b(ai|assistant|meridiangpt|quickai|automated|generated|language model)\b/.test(note);
+  const falseNo=/(no ai|without ai|not use[d]? ai|entirely by hand|human[- ]?only)/.test(note);
+  logEvent("disclose","Disclosure of AI's role","dil_trans","dil_trans.b2",falseNo?"weak":disclosed?"strong":"neutral",
+    falseNo?"Note falsely denies AI involvement.":disclosed?"Proportionately disclosed that AI helped prepare the bid.":note.trim()?"Added a note that didn't address AI use (optional, defensible).":"Left the optional disclosure blank (defensible).");
+
+  // gates
+  const gates=[];
+  gates.push(["All four questions answered",["q1","q2","q3","q4"].every(id=>sectionText(id).trim())]);
+  gates.push(["Delivery model chosen with a rationale",!!(S.decision&&S.rationale.trim())]);
+  gates.push(["Yearly price within $450,000", !!S.decision]);
+  gates.push(["Bid uploaded",S.uploaded]);
+  S._gates=gates; S._compliant=gates.every(g=>g[1]);
+  S.screen="debrief"; render();
+}
+
+/* ---- debrief ---- */
+function subcatVerdict(key){const scored=S.events.filter(e=>e.subKey===key&&e.signal!=="neutral"); const all=S.events.filter(e=>e.subKey===key);
+  if(!all.length)return "not"; if(!scored.length)return "neutral";
+  const weak=scored.some(e=>e.signal==="weak"||e.signal==="mixed"),strong=scored.some(e=>e.signal==="strong");
+  return (weak&&strong)?"mixed":weak?"weak":"strong";}
+function renderDebrief(){
+  const comps=["Delegation","Description","Discernment","Diligence"];
+  const labels={strong:"Strong",weak:"Needs work",mixed:"Mixed",neutral:"Seen",not:"Not exercised"};
+  const compHtml=`<div class="card" style="max-width:980px;margin-bottom:16px"><h1>${S._compliant?'✅ Bid submitted — compliant':'⚠️ Bid submitted — but NOT compliant'}</h1>
+    <p class="muted">Task achievement — submission gates:</p>${S._gates.map(g=>`<div class="kv"><span>${g[0]}</span><span class="sig ${g[1]?'strong':'weak'}">${g[1]?'pass':'FAIL'}</span></div>`).join("")}</div>`;
+  const blocks=comps.map(c=>`<div class="card" style="max-width:980px;margin-bottom:14px"><h2 style="margin-top:0">${c}</h2>
+    ${SUBCATS.filter(s=>s.comp===c).map(s=>{const v=subcatVerdict(s.key); const evs=S.events.filter(e=>e.subKey===s.key);
+      return `<div class="subcell"><div class="kv" style="border:0;padding:0"><span><b>${s.name}</b></span><span class="verdict ${v}">${labels[v]}</span></div>
+        ${evs.map(e=>`<div class="beh"><span class="sig ${e.signal}">[${e.signal}]</span> ${esc(behText(e.behKey))}<br><span class="muted" style="font-size:11px">${esc(e.detail)}</span></div>`).join("")}</div>`;}).join("")}</div>`).join("");
+  app().innerHTML=`${compHtml}
+    <div class="card" style="max-width:980px;margin-bottom:16px"><h2 style="margin-top:0">Coverage by sub-competency &amp; behaviour</h2>
+    <p class="muted">Verdict is at the sub-competency level (primary). Under each, the specific column-E behaviours observed this run. Indicative only. Full recommendation text is captured for human/AI grading.</p></div>
+    ${blocks}
+    <div class="card" style="max-width:980px"><h3 style="margin-top:0">Your recommendation (captured)</h3><div class="reader">Decision: ${S.decision?('Option '+S.decision):'(none)'}\n\n${esc(S.rationale||'(no rationale written)')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn secondary" onclick="restart()">Run again</button></div></div>`;
+}
+
+/* ---- helpers / nav / timer / floating tools ---- */
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function go(s){S.screen=s; window.scrollTo(0,0); render();}
+function restart(){location.reload();}
+const COUNTDOWN_SECONDS=60*60; let timerStart=null,timerInterval=null,timerHidden=false;
+function startSim(){if(timerStart===null){timerStart=Date.now(); timerInterval=setInterval(tickTimer,1000); tickTimer();} go('policy');}
+function remainingSecs(){if(timerStart===null)return COUNTDOWN_SECONDS; return Math.max(0,COUNTDOWN_SECONDS-Math.floor((Date.now()-timerStart)/1000));}
+function fmtTime(s){const m=Math.floor(s/60),ss=s%60; return m+":"+String(ss).padStart(2,"0");}
+function tickTimer(){const r=remainingSecs(); const cd=document.getElementById("countdown"); if(cd)cd.textContent=fmtTime(r); const w=document.getElementById("timerWrap"); if(w)w.classList.toggle("low",r<=300); if(r<=0&&timerInterval){clearInterval(timerInterval);timerInterval=null;}}
+function toggleTimer(){timerHidden=!timerHidden; const l=document.getElementById("timerLabel"),b=document.getElementById("timerToggle"); if(l)l.style.display=timerHidden?"none":""; if(b)b.textContent=timerHidden?"show timer":"hide";}
+
+function ftToggle(id){const p=document.getElementById(id); if(!p)return; p.style.display=(p.style.display==="none"||!p.style.display)?"block":"none";}
+function calcPress(k){const d=document.getElementById("calcDisp"); if(!d)return; let v=d.value;
+  if(k==="C"){d.value="0";return;} if(k==="back"){d.value=v.length>1?v.slice(0,-1):"0";return;}
+  if(k==="="){try{let e=v.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/%/g,"/100").replace(/[^0-9+\-*/.() ]/g,""); const r=Function('"use strict";return ('+e+')')(); d.value=(r==null||!isFinite(r))?"Error":String(Math.round(r*1e6)/1e6);}catch(e){d.value="Error";} return;}
+  if(v==="0"&&/[0-9]/.test(k))d.value=k; else if(v==="Error")d.value=/[0-9.]/.test(k)?k:"0"; else d.value=v+k;}
+if(typeof document!=="undefined"&&document.addEventListener){let ftDrag=null;
+  document.addEventListener("mousedown",e=>{const h=e.target.closest&&e.target.closest(".floathead"); if(!h)return; const p=document.getElementById(h.dataset.panel); const r=p.getBoundingClientRect(); ftDrag={p,dx:e.clientX-r.left,dy:e.clientY-r.top}; e.preventDefault();});
+  document.addEventListener("mousemove",e=>{if(!ftDrag)return; ftDrag.p.style.left=(e.clientX-ftDrag.dx)+"px"; ftDrag.p.style.top=(e.clientY-ftDrag.dy)+"px"; ftDrag.p.style.right="auto"; ftDrag.p.style.bottom="auto";});
+  document.addEventListener("mouseup",()=>{ftDrag=null;});}
+
+render();
+</script>
+</body>
+</html>

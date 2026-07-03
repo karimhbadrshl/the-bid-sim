@@ -9,9 +9,12 @@ It is built on Anthropic's **AI Fluency Framework v1.1** (Dakan & Feller, 2025):
 
 ## Repository layout
 - `README.md` (root) — front door: description + links to the runnable prototype and the scoring docs.
+- `SCENARIOS.md` (root) — index of the whole battery (S1 line + the S2–S6 starters).
 - `docs/` — general/reference docs (design doc, framework workbook, vocabulary cheat sheet, brainstorm, version-control setup).
+- `S2/`–`S6/` — **starter prototypes** (premise + flow only): shared engine driven by a per-scenario `SCENARIO` config; each = work-with-info → scripted AI with a planted judgment flaw → a decision. Domains: hiring (S2), incident triage (S3), procurement (S4), comms/launch (S5), market-entry research (S6). `S2/S2_prototype/index.html` is the reference engine; S3–S6 reuse it verbatim with a different config block.
 - `S1/` — Scenario 1 "The Bid": `S1_assets/` (stimulus) and `S1_prototype/` (original clickable demo).
-- `S1/S1.1/` — the refined build: `S1.1_prototype/` plus the coverage map and scoring docs (`.md`, `.xlsx`, `.html`, `.pdf`). **S1.1 is the current, most-developed version.**
+- `S1/S1.1/` — document-first build (error-catching focus): prototype + coverage map + scoring docs.
+- `S1/S1.2/` — **the current, most-developed build: decision-making with AI.** Prototype + a **behaviour-level** coverage map + scoring docs (`.md`, `.xlsx`, `.html`, `.pdf`). Spine: use AI to compare two delivery models and recommend one; the AI's comparison plants a **judgment flaw** (over-weights price vs the council's social-value priority). Measurement is observed/MCQ-free, tagged to column-E behaviours, scored at the sub-competency level.
 
 ## Source of truth
 - **`docs/AI_Fluency_Simulation_Design_Doc.md`** — the living design doc. READ THIS FULLY before changing anything. It contains the decisions log (D1–D18), the competency rubric, the Decision‑Point (DP) scoring architecture, and the fully‑worked first scenario (§7). *(Note: the S1.1 build has since moved to a sub-category-driven measurement model — see `S1/S1.1/S1.1_Competency_Coverage_Map.md`.)*

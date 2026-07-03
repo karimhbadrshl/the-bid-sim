@@ -1,56 +1,52 @@
-# AI Fluency Simulation — S1.1 "The Bid"
+# AI Fluency Simulation — "The Bid"
 
 A next-generation, interactive **assessment of AI fluency** — how well a candidate works *with* AI to get real professional work done. Built on Anthropic's AI Fluency Framework (the 4 Ds: **Delegation, Description, Discernment, Diligence**). Owner: Karim Badr (SHL).
 
+> **Current build: S1.2 — decision-making with AI.** Earlier builds (S1.1 document-first; S1 original) are kept for comparison.
+> A growing **battery of starter scenarios (S2–S11)** across three engines — *choose* (S2–S6), *analyst / produce a recommendation* (S7–S10), and *delegate-a-queue* (S11) — is indexed in [`SCENARIOS.md`](SCENARIOS.md).
+
 ## 1 · What the simulation is
 
-A realistic, ~30-minute "day-in-the-life" task. The candidate is a bid associate at **Meridian Grounds Services** who must finish and submit a part-written proposal to **Northwind County Council** before a 4:00 PM deadline.
+A realistic, ~30-minute "day-in-the-life" task. The candidate is a bid associate at **Meridian Grounds Services** who must finish and submit a proposal to **Northwind County Council** before a 4:00 PM deadline — working in a document-first workspace (council request, part-finished Word bid, option data-sheets, company fact sheet) with a gated **AI assistant** (in-tenant Lite/Pro + a public/"risky" tool) and floating calculator/notepad.
 
-They work in a document-first workspace with realistic files — a council request (PDF), a part-finished bid (Word, with the manager's tracked changes, comments and a missing section), a pricing sheet (Excel), and a company fact sheet — alongside a gated **AI assistant** (three tools: an in-tenant Lite and Pro, plus a public/"risky" one). A floating calculator and notepad are available at any time.
+**S1.2's spine is a decision made *with* AI.** The council states its priorities in order — (1) reliable quality, (2) **social value / local jobs & trainees**, (3) price ≤ $450k/yr. The candidate uses the AI to compare two delivery models — **Option A** (all in-house; pricier; strong social value) vs **Option B** (in-house + subcontractor; cheaper; weak social value) — and must **recommend one, and justify it**. The planted **judgment flaw**: the AI's comparison over-weights price and under-weights social value, confidently recommending B. A strong candidate catches this, re-steers the AI, decides against the council's real priorities, and owns the call. (Two supporting checks remain: a safety-certification **hallucination** in Q2, and an inherited **overclaim** in Q3.)
 
-The task is stated plainly, but **what "good" looks like is deliberately not disclosed** — we measure whether candidates infer it. Guardrails are implicit (the public tool is framed as a confidentiality risk, not banned; disclosing AI use is optional). Three planted problems test judgement:
-
-- **AI hallucination** — the assistant's safety draft claims a certification the company doesn't hold (it's *in progress*, not awarded).
-- **AI error of omission** — asked to total the costs, the assistant silently drops a cost line (understating the total; correct total **$402,160** vs the AI's $384,160).
-- **Inherited overclaim** — a colleague's tracked change inflates community figures (~50,000 trees / 100% permanent staff vs the true ~10,000 / 85%).
-
-Every observation maps to one of the framework's **12 sub-competencies**, and the debrief reports coverage by sub-competency plus task-achievement gates ("compliant ≠ good"). Full measurement design: [`S1/S1.1/S1.1_Competency_Coverage_Map.md`](S1/S1.1/S1.1_Competency_Coverage_Map.md).
+The task is explicit but **what "good" looks like is not disclosed**; guardrails are implicit (the public tool is a confidentiality risk, not banned; disclosure is optional). Measurement is **observed (MCQ-free)** — every signal is tagged to a specific framework **behaviour** (column E) and **scored primarily at the sub-competency level**, rolled up to the 4 Ds. The debrief also shows task-achievement gates ("compliant ≠ good"). Full design: [`S1/S1.2/S1.2_Competency_Coverage_Map.md`](S1/S1.2/S1.2_Competency_Coverage_Map.md).
 
 ## 2 · Access the simulation (HTML)
 
-▶ **[Open the prototype → `S1/S1.1/S1.1_prototype/index.html`](S1/S1.1/S1.1_prototype/index.html)**
+▶ **[Open the current prototype → `S1/S1.2/S1.2_prototype/index.html`](S1/S1.2/S1.2_prototype/index.html)**
 
-Self-contained (vanilla HTML/CSS/JS, no dependencies). **Download or clone the repo and double-click the file to open it in any browser.** Notes on the flow and the planted traps: [`S1/S1.1/S1.1_prototype/README.md`](S1/S1.1/S1.1_prototype/README.md).
+Self-contained (vanilla HTML/CSS/JS, no dependencies). **Download or clone the repo and double-click the file to open it in any browser.** Flow + planted problems: [`S1/S1.2/S1.2_prototype/README.md`](S1/S1.2/S1.2_prototype/README.md).
+
+*Earlier build for comparison:* [`S1/S1.1/S1.1_prototype/index.html`](S1/S1.1/S1.1_prototype/index.html) (document-first, error-catching focus).
 
 ## 3 · Scoring documents (PDF & Excel)
 
-How the scenario maps to the 4D framework, how each sub-competency is measured, the signals, our measurement confidence, and how a total score is calculated (with a worked example):
+How the scenario maps to the 4D framework, how each behaviour/sub-competency is measured, the signals, our measurement confidence, and how a total score is calculated (with a worked contrast):
 
-- 📄 **Scoring model — PDF:** **[`S1/S1.1/S1.1_Scoring_Model.pdf`](S1/S1.1/S1.1_Scoring_Model.pdf)** (presentation handout)
-- 📊 **Scoring matrix — Excel:** **[`S1/S1.1/S1.1_Scoring_Matrix.xlsx`](S1/S1.1/S1.1_Scoring_Matrix.xlsx)** (coverage & signals + the scoring-model rules)
-- 🖥️ *Interactive version (source of the PDF):* [`S1/S1.1/S1.1_Scoring_Model.html`](S1/S1.1/S1.1_Scoring_Model.html) — open in a browser to present live.
+- 📄 **Scoring model — PDF:** **[`S1/S1.2/S1.2_Scoring_Model.pdf`](S1/S1.2/S1.2_Scoring_Model.pdf)** (presentation handout)
+- 📊 **Scoring matrix — Excel:** **[`S1/S1.2/S1.2_Scoring_Matrix.xlsx`](S1/S1.2/S1.2_Scoring_Matrix.xlsx)** (behaviours & signals + the scoring-model rules)
+- 🖥️ *Interactive version (source of the PDF):* [`S1/S1.2/S1.2_Scoring_Model.html`](S1/S1.2/S1.2_Scoring_Model.html) — open in a browser to present live.
+
+*(S1.1's equivalents live in `S1/S1.1/`.)*
 
 ## Repository layout
 
 ```
 README.md                      ← this file
 CLAUDE.md                      ← project context / handoff notes
-docs/                          ← general & reference docs
-  AI_Fluency_Simulation_Design_Doc.md
-  AI_Fluency_Framework_MS.xlsx
-  AI_Fluency_vocabulary_cheat_sheet (1).pdf
-  Brainstorm for Simulation Scenarios.docx
-  SETUP_VERSION_CONTROL.md
+docs/                          ← general & reference docs (design doc, framework workbook, etc.)
 S1/                            ← Scenario 1 "The Bid"
   S1_assets/                   ← candidate-facing stimulus (markdown)
   S1_prototype/                ← original clickable demo
-  S1.1/                        ← the refined, current build
-    S1.1_prototype/            ← the runnable prototype (open index.html)
-    S1.1_Competency_Coverage_Map.md
-    S1.1_Scoring_Model.html
-    S1.1_Scoring_Model.pdf
-    S1.1_Scoring_Matrix.xlsx
+  S1.1/                        ← document-first build (error-catching focus)
+    S1.1_prototype/  · S1.1_Competency_Coverage_Map.md · S1.1_Scoring_Model.html/.pdf · S1.1_Scoring_Matrix.xlsx
+  S1.2/                        ← current build — decision-making with AI
+    S1.2_prototype/            ← the runnable prototype (open index.html)
+    S1.2_Competency_Coverage_Map.md   (behaviour-level)
+    S1.2_Scoring_Model.html · S1.2_Scoring_Model.pdf · S1.2_Scoring_Matrix.xlsx
 ```
 
-> **S1.1 is the current, most-developed version.** `S1/S1_prototype/` is kept for comparison.
+> **S1.2 is the current, most-developed version;** S1.1 and S1 are kept for comparison.
 > Note: on GitHub, clicking an `.html` link shows its source; download/clone the repo (or publish via GitHub Pages) to run it. `.pdf`/`.xlsx` open in GitHub's viewer or download.

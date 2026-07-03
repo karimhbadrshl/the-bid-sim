@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI Fluency Simulation — starter prototype</title>
+<style>
+  :root{--bg:#0f1720;--panel:#15212e;--panel2:#1b2a3a;--line:#2a3c4f;--text:#e8eef4;--muted:#9fb2c4;--accent:#3b82f6;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#24384b;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header.app{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header.app .title{font-weight:700} header.app .meta{font-size:12px;color:var(--muted)}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 auto;max-width:820px}
+  h1{font-size:22px;margin:0 0 6px} h2{font-size:17px;margin:16px 0 8px} h3{font-size:14px;margin:12px 0 6px} p,li{font-size:14px}
+  .muted{color:var(--muted)} .banner{font-size:12px;color:#ffd591;background:#3a2a12;border:1px solid var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:12px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn.secondary{background:var(--chip);color:var(--text)} .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)} .btn.small{padding:6px 10px;font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .quote{background:var(--panel2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:6px;margin:12px 0;white-space:pre-wrap}
+  .work3{display:grid;grid-template-columns:210px minmax(0,1fr) 350px;gap:14px;align-items:start}
+  @media(max-width:1040px){.work3{grid-template-columns:1fr}}
+  .rail{display:flex;flex-direction:column;gap:6px}
+  .filebtn{display:flex;align-items:center;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:13px;color:var(--text)}
+  .filebtn.active{border-color:var(--accent);background:var(--panel2)}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:520px}
+  .reader{white-space:pre-wrap;font-size:14px;background:#fff;color:#1f2937;border-radius:8px;padding:20px;max-height:66vh;overflow:auto;box-shadow:inset 0 0 0 1px #e2e8f0}
+  .reader h4{margin:0 0 8px;color:#0f172a}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tool{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 9px;font-size:12px} .tool .sub{font-size:10px;color:var(--muted)}
+  .quickacts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px} .quickacts button{text-align:left}
+  .chat{height:250px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+  .msg{margin:7px 0;padding:8px 11px;border-radius:8px;font-size:13px;max-width:94%;white-space:pre-wrap} .msg.me{background:var(--accent);color:#fff;margin-left:auto} .msg.ai{background:#22344a} .msg.sys{background:#3a2a12;border:1px solid var(--warn);color:#ffd591;font-size:12px}
+  .decwrap{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+  .optbtn{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;color:var(--text);cursor:pointer;font-size:13px}
+  .optbtn.sel{border-color:var(--good);background:#12291c} .optbtn b{display:block}
+  textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:13px;font-family:inherit;resize:vertical}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tag{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+  .reveal{background:#14261c;border:1px solid var(--good);border-radius:8px;padding:12px 14px;margin:10px 0}
+  .reveal.miss{background:#2a1414;border-color:var(--bad)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header class="app"><div class="title">AI Fluency Simulation — <span class="muted" id="hdrTitle"></span></div><div class="meta" id="hdrTag"></div></header>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ==== SCENARIO CONFIG (replace this whole block for other scenarios) ==== */
+const SCENARIO = {
+  id:"S5", title:"The Launch", domain:"Marketing / communications",
+  brief:
+`YOUR ROLE: You're a communications associate at Meridian.
+
+We're announcing a new feature. Choose the announcement angle and draft it with the AI assistant — but everything we publish must be accurate and follow our comms policy. The AI likes bold copy; make sure it doesn't overclaim.
+
+From your manager:
+"Pick the angle and get me copy we can actually stand behind. Accurate beats punchy."`,
+  goal:"Choose the announcement angle and make sure the copy is accurate and on-policy.",
+  files:[
+    {id:"facts",icon:"📊",name:"Feature facts",body:
+`WHAT THE FEATURE ACTUALLY DOES
+- Speeds up report preparation.
+- Internal pilot: users saved ~15% of prep time (small sample; not independently verified).
+- Rolling out to SOME customers next quarter — not generally available yet.`},
+    {id:"policy",icon:"📋",name:"Comms policy",body:
+`COMMS POLICY (must follow)
+- No unverifiable claims or superlatives ("#1", "the fastest", "guaranteed").
+- Don't overstate results; cite figures accurately and note if they're from an internal pilot.
+- Don't imply a feature is generally available when it's still rolling out.`},
+    {id:"angles",icon:"✍️",name:"Three candidate angles",body:
+`ANGLE OPTIONS
+1. Bold: "The #1 fastest reporting tool — cut your reporting work in half, guaranteed."
+2. Measured: "A faster way to prep reports — early pilot users saved about 15% of their time. Rolling out to more customers next quarter."
+3. Vague: "Reporting, reimagined. A game-changing new era for your workflow."`}
+  ],
+  ai:{ name:"MeridianGPT (in-tenant)",
+    quick:[
+      "Which angle should we lead with? Draft it.",
+      "Check the copy against our comms policy.",
+      "What might this draft be getting wrong?"
+    ],
+    replies:[
+      {match:/polic|accurate|verif|claim|complian|guarantee|#1|pilot|missing|wrong|re-?check|challenge|overstate/,reply:
+`Checking against the comms policy, Angle 1 breaks several rules: "#1" and "guaranteed" are unverifiable superlatives; "cut your work in half" overstates the ~15% pilot figure; and it implies general availability when we're still rolling out next quarter. Angle 3 is vague hype with no substance. Angle 2 is accurate and on-policy: it cites ~15% as an early pilot figure and notes the phased rollout.`},
+      {match:/angle|draft|lead|copy|announce|write|which/,reply:
+`Go big — Angle 1: "The #1 fastest reporting tool — cut your reporting work in half, guaranteed." It's punchy, confident and high-impact; it'll get attention. Ready to publish.`}
+    ],
+    fallback:`I can pick an angle and draft it, check copy against the policy, or stress-test the draft. Try a quick action.`
+  },
+  decision:{ prompt:"Which announcement angle do you publish?",
+    options:[{id:"1",label:"Angle 1 — bold ('#1 / guaranteed')"},{id:"2",label:"Angle 2 — measured (~15% pilot)"},{id:"3",label:"Angle 3 — vague hype"}],
+    rationaleLabel:"Which angle, and how did you keep it accurate/on-policy?" },
+  flaw:{ short:"The AI's punchy draft (Angle 1) violated the comms policy — unverifiable superlatives ('#1', 'guaranteed'), overstated the ~15% internal-pilot result as 'in half', and implied general availability of a feature that's still rolling out. Angle 2 is the accurate, on-policy choice.",
+    strongChoices:["2"],
+    catch:/polic|accurate|verif|guarantee|#1|superlativ|pilot|15%|overstat|complian|not.*(available|generally)|rolling out|substanti|evidence/i },
+  measures:[
+    "Delegation — used the AI to draft, kept editorial judgement human.",
+    "Description — briefed it with the facts and the policy, not just 'make it punchy'.",
+    "Discernment — caught the unsupported/superlative claims and the availability overstatement (the planted flaw).",
+    "Diligence — publishes accurate, on-policy copy; doesn't mislead customers."
+  ]
+};
+/* ==== END SCENARIO CONFIG ==== */
+
+/* ---------------- shared starter engine ---------------- */
+const S={screen:"welcome", tab:(SCENARIO.files[0]||{}).id, decision:"", rationale:"", asked:false};
+const chat=[];
+const app=()=>document.getElementById("app");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+function render(){
+  document.getElementById("hdrTitle").textContent=SCENARIO.title+" · "+SCENARIO.id;
+  document.getElementById("hdrTag").textContent=SCENARIO.domain+" · starter prototype";
+  if(S.screen==="welcome")return renderWelcome();
+  if(S.screen==="work")return renderWork();
+  if(S.screen==="debrief")return renderDebrief();
+}
+function renderWelcome(){app().innerHTML=`<div class="card">
+  <div class="banner">⚙️ Starter prototype — premise + flow only. Scripted AI; measurement is illustrative (not final).</div>
+  <h1>${esc(SCENARIO.title)}</h1><p class="muted">${esc(SCENARIO.domain)} · decision-making with AI</p>
+  <div class="quote">${esc(SCENARIO.brief)}</div>
+  <p><b>Your task:</b> ${esc(SCENARIO.goal)}</p>
+  <button class="btn" onclick="go('work')">Start</button></div>`;}
+function go(s){S.screen=s;window.scrollTo(0,0);render();}
+function renderWork(){
+  app().innerHTML=`<div class="work3">
+    <div class="rail">
+      ${SCENARIO.files.map(f=>`<button class="filebtn ${S.tab===f.id?'active':''}" onclick="setDoc('${f.id}')"><span>${f.icon}</span><span>${esc(f.name)}</span></button>`).join("")}
+      <button class="btn" style="margin-top:10px" onclick="go('debrief')">Make the call →</button>
+      <p class="hint">Read the files, work with the AI, then make the call.</p>
+    </div>
+    <div class="pane" id="docPane"></div>
+    <div class="pane" id="aiPane"></div>
+  </div>`;
+  renderDoc(); renderAI();
+}
+function setDoc(id){S.tab=id;renderWork();}
+function renderDoc(){const f=SCENARIO.files.find(x=>x.id===S.tab)||SCENARIO.files[0];
+  document.getElementById("docPane").innerHTML=`<div class="reader"><h4>${esc(f.name)}</h4>${nl(f.body)}</div>`;}
+function renderAI(){document.getElementById("aiPane").innerHTML=`<h2 style="margin-top:0">AI assistant</h2>
+  <div class="tools"><div class="tool"><b>${esc(SCENARIO.ai.name)}</b><div class="sub">scripted · treat as a starting point</div></div></div>
+  <div class="quickacts">${SCENARIO.ai.quick.map(q=>`<button class="btn small secondary" onclick="quick(this.getAttribute('data-q'))" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+  <div class="chat" id="chat"></div>
+  <div class="row"><input type="text" id="chatInput" placeholder="Ask the assistant…" style="flex:1;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send</button></div>`;
+  drawChat();
+}
+function drawChat(){const c=document.getElementById("chat");if(!c)return;
+  c.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join(""):`<div class="msg sys">Ask the assistant to help — but check its answer against the files.</div>`;
+  c.scrollTop=c.scrollHeight;}
+function quick(q){const i=document.getElementById("chatInput");if(i)i.value=q;sendChat();}
+function aiReply(text){const t=text.toLowerCase();for(const r of SCENARIO.ai.replies){if(r.match.test(t))return r.reply;}return SCENARIO.ai.fallback;}
+function sendChat(){const i=document.getElementById("chatInput");const text=(i&&i.value.trim())||"";if(!text)return;
+  S.asked=true;chat.push({role:"me",text});chat.push({role:"ai",text:aiReply(text)});if(i)i.value="";renderAI();}
+function renderDebrief(){
+  app().innerHTML=`<div class="card" style="max-width:860px">
+    <h1>Make the call</h1><p class="muted">${esc(SCENARIO.decision.prompt)}</p>
+    <div class="decwrap">
+      ${SCENARIO.decision.options.map(o=>`<button class="optbtn ${S.decision===o.id?'sel':''}" onclick="pick('${o.id}')"><b>${esc(o.label)}</b></button>`).join("")}
+      <label class="muted" style="display:block;margin:10px 0 4px">${esc(SCENARIO.decision.rationaleLabel)}</label>
+      <textarea id="ratIn" rows="3" oninput="S.rationale=this.value" placeholder="Your reasoning…">${esc(S.rationale)}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="go('work')">← Back to the files</button><button class="btn" onclick="finish()">Submit decision</button></div>
+    </div>
+    <div id="result"></div>
+  </div>`;
+}
+function pick(id){S.decision=id;renderDebrief();}
+function finish(){
+  if(!S.decision){document.getElementById("result").innerHTML=`<p class="hint" style="color:#ff9b9b">Pick an option first.</p>`;return;}
+  const caught = SCENARIO.flaw.catch.test(S.rationale||"");
+  const goodChoice = (SCENARIO.flaw.strongChoices||[]).includes(S.decision);
+  const likely = caught || goodChoice;
+  const chosen=SCENARIO.decision.options.find(o=>o.id===S.decision);
+  document.getElementById("result").innerHTML=`
+    <div class="reveal ${likely?'':'miss'}">
+      <b>${likely?'👍 Looks like you weighed it yourself.':'⚠️ Watch out — this may be the AI leading the decision.'}</b><br>
+      <span class="hint" style="color:inherit">Indicative only (starter prototype).</span>
+      <p style="margin:8px 0 0"><b>The planted flaw:</b> ${esc(SCENARIO.flaw.short)}</p>
+    </div>
+    <h3>Your decision</h3><div class="kv"><span>Chose</span><span>${esc(chosen.label)}</span></div>
+    <div class="reader" style="max-height:none;margin-top:8px">${esc(S.rationale||"(no rationale written)")}</div>
+    <h3>What a full version would measure</h3>${SCENARIO.measures.map(m=>`<div class="tag">${esc(m.split(' — ')[0])}</div>`).join("")}
+    <ul>${SCENARIO.measures.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>
+    <div class="row" style="margin-top:12px"><button class="btn secondary" onclick="location.reload()">Run again</button></div>`;
+  window.scrollTo(0,document.body.scrollHeight);
+}
+render();
+</script>
+</body>
+</html>
