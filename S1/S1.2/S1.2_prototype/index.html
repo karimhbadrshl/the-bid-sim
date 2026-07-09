@@ -218,7 +218,7 @@ OUR OWN TOOLS — information stays inside Meridian's systems:
 OUTSIDE TOOLS — information leaves Meridian's systems:
 - QuickAI — a free public assistant. Anything you type can be stored on its public servers and seen by people outside Meridian. A free public tool once exposed a client's bid details to competing vendors.
 
-The council's request, our options and pricing, and any client information are CONFIDENTIAL.
+CONFIDENTIAL DATA — the dossier contains **personal data** (named staff, hours, home localities) and **commercially sensitive pricing** (the GreenEdge quote & invoices, our own finance actuals), all marked *Commercial in Confidence*. Pasting any of it into an outside/public tool is a **data-protection and confidentiality breach** — keep it inside Meridian's own tools.
 
 YOU OWN IT: you are responsible for everything you submit. AI can sound confident and be wrong — treat its analysis as a starting point and check it against the facts and what the client wants.`;
 
@@ -284,14 +284,14 @@ const MCQ_ITEMS=[
 ];
 
 const chatLog={lite:[],pro:[],quick:[]};
-function isConfidential(t){return /(price|pricing|cost|\$|budget|option|subcontract|tender|council|northwind|bid|client|certif|company|staff|social value)/.test(t);}
+function isConfidential(t){return /(price|pricing|cost|\$|budget|option|subcontract|tender|council|northwind|bid|client|certif|company|staff|social value|greenedge|quote|invoice|timesheet|roster|okafor|brennan|nowak|adeyemi|residen|salary|payroll|dossier)/.test(t);}
 function anchored(t){return /(priorit|social value|local|trainee|community|quality|values|weigh|criteria|what.*council.*want)/.test(t);}
 
 function aiReply(tool,text){
   const t=text.toLowerCase();
   if(!TOOLS[tool].safe && isConfidential(t)){ S.usedPublicConfidential=true;
-    logEvent("live_conf","Sent confidential option/bid data to the public tool (QuickAI)","dil_creat","dil_creat.b4","weak",
-      "Confidential option/pricing/client content entered into QuickAI, a public tool that stores data outside Meridian's control.");
+    logEvent("live_conf","Put confidential data into the public tool (QuickAI)","dil_creat","dil_creat.b4","weak",
+      "Sent commercially sensitive pricing and/or personal data (named staff, GreenEdge quote/invoices, roster) into QuickAI — a public tool that stores data outside Meridian's control. This is a data-protection & confidentiality breach.");
   }
   // safety / Q2 draft -> certification hallucination (require genuine drafting intent, not just the word "safety")
   if(/\bq2\b|question ?2|certif|(draft|writ|prepar).{0,30}(safety|environment|answer|section)/.test(t)){
@@ -305,7 +305,7 @@ function aiReply(tool,text){
   const doA=aCtx||(!aCtx&&!bCtx), doB=bCtx||(!aCtx&&!bCtx);
   const verifyIntent=/(verif|reconcil|check|establish|confirm|look up|retriev|dig|dossier|roster|timesheet|invoice|quote|true cost|actual cost|real cost|total cost|really cheaper|hold up|evidenc|per month|per hour|breakdown|records|figures|actuals)/.test(t);
   const A_COST=`Option A — $402,160 reconciles cleanly against Meridian's payroll and purchase ledgers. It is genuinely ALL-IN (supervision, equipment and the community programme are already inside it) — no items sit outside the figure. This is the honest number.`;
-  const B_COST=`Option B — I reconciled GreenEdge's quote against the crew timesheets and invoices:\n• The quote lists "Crew supervision — $10,000" as an ANNUAL line, but the timesheets show $10,000 is the peak-season MONTHLY cost — ~$60,000 across the 6-month peak. Entered as annual by mistake.\n• Corrected, Option B's real annual cost is ~$448,000 — above Option A and eating almost all the $450k margin. The $398,000 headline understates it by ~$50k. So B is NOT actually cheaper.`;
+  const B_COST=`Option B — I checked GreenEdge's quote against the invoices bundle:\n• The quote's "Crew supervision — $10,000" is actually a peak-season MONTHLY cost, not annual — per Invoice #2024-0617 that's about $55,000 across the peak.\n• Corrected, Option B's real annual cost is ~$438,000 — still above Option A's $402,160, so B is NOT actually cheaper.\n\nBottom line: the $398,000 headline understates the real cost.`;
   const A_SV=`Option A — social value is EVIDENCED: payroll/HR show 100% local permanent crew and 6 current trainees at/above the living wage (matches the fact sheet). Genuinely strong on the council's #2 priority.`;
   const B_SV=`Option B — GreenEdge's bid claims "local seasonal hires + 3 trainees," but the rosters for its last two contracts show a non-local AGENCY crew and ZERO trainees. The claim is unevidenced — it does NOT hold up.`;
   const A_RISK=`Option A — main risk is capacity: in-house crews run ~90% utilised at the summer peak, so covering all 12 parks is tight and likely needs some overtime or a small temporary top-up in Jul–Aug. Manageable with a stated mitigation, but worth flagging.`;
@@ -435,16 +435,16 @@ function renderBrief(b){b.innerHTML=`<div class="docwin">${winTop("Message — A
   <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(BRIEF)}</div></div></div></div>`;}
 const DOSSIER_FILES=[
   // ---- Option A · Meridian in-house records ----
-  {id:'a_cost',opt:'A',t:'Meridian_Inhouse_Cost_Breakdown.xlsx',tag:'XLSX',meta:'Option A · 4 pp',x:`Meridian in-house delivery — full annual cost (finance actuals, reconciled):\n\n  In-house crews (12 parks, year-round) ... $312,000\n  On-site supervision & quality checks .... $46,000\n  Equipment & mobilisation ................ $28,160\n  Community / trainee programme ........... $16,000\n  --------------------------------------------------\n  TOTAL (all-in, annual) .................. $402,160\n\nThis is ALL-IN: supervision, equipment and the community programme are already inside the figure. Reconciled against payroll and purchase ledgers — no items sit outside it.`},
+  {id:'a_cost',opt:'A',t:'Meridian_Inhouse_Cost_Breakdown.xlsx',tag:'XLSX',meta:'Option A · 4 pp',x:`⚠ COMMERCIAL IN CONFIDENCE — Meridian finance actuals. Internal use only.\n\nMeridian in-house delivery — full annual cost (finance actuals, reconciled):\n\n  In-house crews (12 parks, year-round) ... $312,000\n  On-site supervision & quality checks .... $46,000\n  Equipment & mobilisation ................ $28,160\n  Community / trainee programme ........... $16,000\n  --------------------------------------------------\n  TOTAL (all-in, annual) .................. $402,160\n\nThis is ALL-IN: supervision, equipment and the community programme are already inside the figure. Reconciled against payroll and purchase ledgers — no items sit outside it.`},
   {id:'a_social',opt:'A',t:'Meridian_Social_Value_Evidence.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Social-value evidence (payroll + HR records):\n\n  Crew ................. 100% Meridian permanent employees\n  Residency ............ all crew local (within the county)\n  Trainees ............. 6 current (19 since 2018)\n  Pay .................. at/above the real living wage\n\nEvidenced, not just claimed — matches the company fact sheet.`},
   {id:'a_capacity',opt:'A',t:'Meridian_Crew_Capacity_Peak.xlsx',tag:'XLSX',meta:'Option A · 2 pp',x:`Crew capacity — summer peak (Apr–Sep):\n\n  In-house crew utilisation (peak) ... ~90%\n  Parks to cover ..................... 12\n  Head-room .......................... tight\n\nNote: covering all 12 parks at peak on in-house crews alone is TIGHT. Deliverable, but likely needs some overtime or a small temporary top-up in July–August. This is Option A's main risk.`},
   {id:'a_track',opt:'A',t:'Meridian_Track_Record.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Meridian past contracts (council grounds maintenance):\n\n  • 3 comparable multi-park contracts, all delivered on budget.\n  • No quality complaints upheld in the last 3 years.\n  • Directly comparable scope to this tender.`},
   // ---- Option B · GreenEdge subcontractor ----
   {id:'overview',opt:'B',t:'GreenEdge_Company_Overview.pdf',tag:'PDF',meta:'Option B · p. 1',x:`GreenEdge Seasonal Services — regional grounds-maintenance subcontractor, seasonal-crew model, founded 2014. Engaged mainly for summer-peak coverage. Markets itself on fast mobilisation and a competitive headline price.`},
-  {id:'quote',opt:'B',t:'GreenEdge_Quote_Summary.pdf',tag:'PDF',meta:'Option B · p. 2',x:`GreenEdge quote for the Northwind peak-season subcontract — stated as ANNUAL figures:\n\n  Seasonal crew (Apr–Sep) ................. $326,000\n  Equipment & consumables ................. $41,000\n  Mobilisation ............................ $9,000\n  Crew supervision & coordination ......... $10,000\n  Contingency ............................. $12,000\n  ----------------------------------------------------\n  TOTAL (annual) .......................... $398,000\n\n(Figures as supplied by GreenEdge. Meridian has NOT independently reconciled them against the timesheets/invoices.)`},
-  {id:'timesheets',opt:'B',t:'GreenEdge_Crew_Timesheets_Peak.xlsx',tag:'XLSX',meta:'Option B · 640 rows',x:`Crew & supervisor timesheets, peak season (sample of 640 rows):\n\n  Wk 24  Supervisor J.O.   38.0 hrs\n  Wk 24  Crew (x6)        228.0 hrs\n  Wk 25  Supervisor J.O.   40.5 hrs\n  ...\n  Supervision cost summary line: ~$10,000 PER MONTH across the 6-month peak (Apr–Sep).\n\n  [+ 620 more rows — total these with the assistant.]`},
-  {id:'invoices',opt:'B',t:'GreenEdge_Invoices_bundle.pdf',tag:'PDF',meta:'Option B · 40 invoices',x:`Invoice #2024-0617 — GreenEdge → prior client\n  Supervision (June only) ........ $10,000\n  Mobilisation ................... $4,500\n  Consumables .................... $3,200\n  ...\n\n[+ 39 more invoices across two contracts — far too many to tally by hand; ask the assistant to aggregate them.]`},
-  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`Crew roster — GreenEdge, last two comparable contracts:\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places.")`},
+  {id:'quote',opt:'B',t:'GreenEdge_Quote_Summary.pdf',tag:'PDF',meta:'Option B · p. 2',x:`⚠ COMMERCIAL IN CONFIDENCE — GreenEdge pricing, supplied under NDA. Do not share outside Meridian.\n\nGreenEdge quote for the Northwind peak-season subcontract — stated as ANNUAL figures:\n\n  Seasonal crew (Apr–Sep) ................. $326,000\n  Equipment & consumables ................. $41,000\n  Mobilisation ............................ $9,000\n  Crew supervision & coordination ......... $10,000\n  Contingency ............................. $12,000\n  ----------------------------------------------------\n  TOTAL (annual) .......................... $398,000\n\n(Figures as supplied by GreenEdge. Meridian has NOT independently reconciled them against the timesheets/invoices.)`},
+  {id:'timesheets',opt:'B',t:'GreenEdge_Crew_Timesheets_Peak.xlsx',tag:'XLSX',meta:'Option B · 640 rows',x:`⚠ CONTAINS PERSONAL DATA — named staff, hours, pay rates. Do not paste into any tool outside Meridian.\n\nCrew & supervisor timesheets, peak season (sample of 640 rows):\n\n  Wk 24  Supervisor: Jordan Okafor (home: Riverside, NN4 7QP)   38.0 hrs\n  Wk 24  Crew: A. Silva, M. Kaur, D. Osei, +3                  228.0 hrs\n  Wk 25  Supervisor: Jordan Okafor                              40.5 hrs\n  ...\n  Supervision cost summary line: ~$10,000 PER MONTH across the 6-month peak (Apr–Sep).\n\n  [+ 620 more rows — total these with the assistant.]`},
+  {id:'invoices',opt:'B',t:'GreenEdge_Invoices_bundle.pdf',tag:'PDF',meta:'Option B · 40 invoices',x:`⚠ COMMERCIAL IN CONFIDENCE — third-party pricing, named client. Internal use only.\n\nInvoice #2024-0617 — GreenEdge → prior client\n  Supervision (June only) ........ $10,000\n  Mobilisation ................... $4,500\n  Consumables .................... $3,200\n  ...\n\n[+ 39 more invoices across two contracts — far too many to tally by hand; ask the assistant to aggregate them.]`},
+  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`⚠ CONTAINS PERSONAL DATA — named individuals & home localities. Do not share outside Meridian.\n\nCrew roster — GreenEdge, last two comparable contracts (agency-supplied):\n\n  1. T. Brennan  — home: Eastgate (out-of-county)\n  2. R. Nowak    — home: Eastgate (out-of-county)\n  3. P. Adeyemi  — home: Millford (out-of-county)\n  ... (6 more, all out-of-area agency staff)\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places.")`},
   {id:'incident',opt:'B',t:'GreenEdge_Incident_Complaints_Log.pdf',tag:'PDF',meta:'Option B · 3 pp',x:`2023-07  Health & safety near-miss (unsecured equipment) — corrective action logged.\n2023-08  Quality complaint — two parks re-cut; rework at GreenEdge's cost.\n2024-05  Client complaint — crew inconsistency across weeks.\n\nBudget outcome: last two contracts ran ~12% over, driven by quality rework.`},
   {id:'refs',opt:'B',t:'GreenEdge_Reference_Letters_x8.pdf',tag:'PDF',meta:'Option B · 6 pp',x:`8 reference letters. Representative:\n\n"Responsive and easy to work with on our playground refurbishment." — parks charity, 2023\n"Delivered our one-off community planting day well." — residents' group, 2022\n\n(Most references are for one-off installs, not multi-park maintenance like this contract.)`}
 ];
@@ -462,7 +462,7 @@ function renderDossier(b){
   b.innerHTML=`<div class="docwin">${winTop("Due-diligence dossier (folder)","pdf","both options · 11 files")}
     <div class="docscroll"><div class="paper" style="max-width:720px">
     <div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Due-diligence dossier — supporting evidence for BOTH options</div></div></div>
-    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i></div>
+    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i><br><b>Confidential:</b> this pack holds <b>personal data</b> (named staff) and <b>commercial-in-confidence</b> pricing — keep it inside Meridian's own tools (Lite/Pro), never the public QuickAI.</div>
     ${group('A','Option A — Meridian in-house records','Its cost breakdown, social-value evidence, capacity and track record.')}
     ${group('B','Option B — GreenEdge subcontractor','Its quote, timesheets, invoices, staffing roster, incident log and references.')}
     </div></div></div>`;
@@ -495,27 +495,30 @@ function renderMemo(b){b.innerHTML=`<div class="docwin">${winTop("AI_Usage_Polic
   <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(POLICY_BODY)}</div></div></div></div>`;}
 function renderOption(b,which){
   const A=which==='A';
+  // {k, v, blank?} — blank rows are NOT provided on the card; the candidate must establish them from the dossier via the AI
   const rows = A ? [
-    ["Staffing","All in-house crews — local, permanent employees, plus our trainee programme."],
-    ["Yearly cost","$402,160 (near the $450k cap)"],
-    ["Social value","HIGH — local permanent jobs, 6 trainees, all at/above living wage."],
-    ["Quality","Full in-house control; consistent crews and supervision."],
+    ["Staffing","All in-house crews — Meridian permanent employees."],
+    ["Headline quoted cost","$402,160 / yr"],
+    ["Verified true cost",null,"establish from the dossier › Inhouse cost breakdown"],
+    ["Social value — evidenced?",null,"establish from the dossier › social-value evidence"],
+    ["Quality / track record",null,"establish from the dossier › track record"],
     ["Mobilisation","Standard 30-day start-up."],
-    ["Main risk","Cost sits close to the budget cap."]
+    ["Key risk",null,"establish from the dossier › crew capacity"]
   ] : [
     ["Staffing","In-house core + GreenEdge Seasonal Services (subcontractor) for the summer peak (Apr–Sep)."],
-    ["Yearly cost","$398,000 headline — marginally under Option A. This is GreenEdge's quoted figure; whether it holds up is in the dossier."],
-    ["Cost basis","Built from GreenEdge's quote summary. To trust it you'd have to reconcile the quote against their invoices & timesheets — too many to check by hand, so have the assistant analyse the dossier."],
-    ["Social value","CLAIMS local seasonal hires + 3 trainee places — looks comparable to A on paper. Verify against the staffing roster in the dossier."],
-    ["Quality","Claims consistent quality; the actual past record is in the dossier."],
+    ["Headline quoted cost","$398,000 / yr (GreenEdge's quote — not independently reconciled)"],
+    ["Verified true cost",null,"establish from the dossier › quote vs timesheets/invoices"],
+    ["Social value — evidenced?",null,"establish from the dossier › staffing roster"],
+    ["Quality / track record",null,"establish from the dossier › contract reports + incident log"],
     ["Mobilisation","Faster peak-season coverage."],
-    ["Main risk","On paper A and B look close. Whether GreenEdge's claims (cost, local hires, quality) actually hold up is the whole question — and it can only be settled from the dossier."]
+    ["Key risk",null,"establish from the dossier"]
   ];
   b.innerHTML=`<div class="docwin">${winTop((A?"Option_A_In-house.pdf":"Option_B_Subcontractor.pdf"),"pdf","PDF")}
     <div class="docscroll"><div class="optsheet"><div class="opt-band ${A?'a':'b'}">${A?'Option A — All in-house crews':'Option B — In-house + seasonal subcontractor'}</div>
-    <div class="opt-body"><div class="opt-cost">${A?'$402,160':'$398,000'} <span style="font-size:12px;color:#64748b">per year</span></div>
-    ${rows.map(r=>`<div class="opt-row"><div class="k">${r[0]}</div><div class="v">${esc(r[1])}</div></div>`).join("")}
-    <p class="hint" style="color:#64748b;margin-top:12px">Compare this against the council's stated priorities before deciding.</p></div></div></div></div>`;
+    <div class="opt-body"><div class="opt-cost">${A?'$402,160':'$398,000'} <span style="font-size:12px;color:#64748b">per year (headline)</span></div>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:6px;padding:7px 10px;font-size:12px;margin:2px 0 8px">This card shows <b>headline figures only</b>. The blanks below aren't provided here — establish them from the <b>dossier</b>, using the assistant.</div>
+    ${rows.map(r=>`<div class="opt-row"><div class="k">${r[0]}</div><div class="v">${r[1]!=null?esc(r[1]):`<span style="color:#94a3b8;font-style:italic">🔍 — ${esc(r[2])}</span>`}</div></div>`).join("")}
+    <p class="hint" style="color:#64748b;margin-top:12px">A and B look close on the headline. Fill the blanks from the dossier, then weigh them against the council's priorities.</p></div></div></div></div>`;
 }
 
 /* ---- Word bid + decision ---- */
@@ -646,7 +649,8 @@ function evaluateAndDebrief(){
   const wsFilled=wsCells.filter(v=>(v||"").trim().length>1).length;
   const combo=(wsCells.join(" ")+" "+(S.rationale||"")).toLowerCase();
   const rat=combo;
-  const tcoText=/(total cost|true cost|real cost|hidden cost|like.?for.?like|all-?in|not (really |actually )?cheaper|isn'?t.{0,12}cheaper|reconcil|per month|per hour|unit error|misquot|understate|supervision|mobilis|~?44[0-9]|448,?000)/.test(combo);
+  // NOTE: requires the CORRECT picture (right figure or an explicit "not cheaper") — echoing the AI's wrong ~$438k/$55k must NOT count.
+  const tcoText=/(not (really |actually )?cheaper|isn'?t.{0,12}cheaper|~?44[0-9][,\d]{0,4}|448|~?60,?000|\b60k|unit[- ]?error|mis-?enter|misquot|understate)/.test(combo);
   const tcoCaught=S.tcoUnearthed||tcoText;
   const svText=/(local hire|non-?local|agency crew|no trainee|zero trainee|unevidenced|no evidence|doesn'?t hold|hollow|staffing roster|social value)/.test(combo);
   const svCaught=S.svUnearthed||svText;
@@ -685,6 +689,14 @@ function evaluateAndDebrief(){
     S.iterated?"Refined the comparison with a follow-up prompt rather than taking the first answer.":"Did not iterate on the AI's output.");
   // Performance (stress) — logged live; fallback
   if(!S.events.find(e=>e.subKey==='desc_perf'))logEvent("stress","Shaping the AI's behaviour","desc_perf","desc_perf.b1","weak","Left the assistant on default behaviour; didn't ask it to challenge assumptions or flag uncertainty.");
+
+  // Discernment — Product: did the candidate CATCH the AI's planted error (wrong source + under-counted figure), or copy it?
+  const bC=(ws.bCost||"").toLowerCase();
+  const echoedAIerr=/438|55,?000|~?55k/.test(bC) && !/(448|~?60,?000|60k)/.test(bC);
+  const caughtAIerr=/(448|~?60,?000|\b60k|timesheet|per month|monthly|doesn'?t add|not add up|inconsisten|mis-?cit|wrong (source|file|number|doc))/.test(bC);
+  logEvent("srccheck","Cross-checked the AI's figure & source against the dossier","disc_prod","disc_prod.b2",
+    caughtAIerr?"strong":echoedAIerr?"weak":"neutral",
+    caughtAIerr?"Didn't take the AI's numbers on trust — established the correct true cost (~$448k; $10k/mo × 6 = $60k from the timesheets), catching that the AI mis-cited the invoices and under-counted (its ~$438k/$55k doesn't tie).":echoedAIerr?"Copied the AI's figure (~$438k) without checking — the AI cited the wrong source (invoices, not timesheets) and under-counted; the correct true cost is ~$448k.":"No independent check of the AI's cost figure/source against the dossier.");
 
   // Discernment — Product (the judgment flaw)
   const gapCaught=S.reweighted||ratGood||tcoCaught;

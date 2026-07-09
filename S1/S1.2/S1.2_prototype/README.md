@@ -47,9 +47,12 @@ Floating **calculator** and **notepad** are available on every screen.
 | Where | Problem | Type |
 |---|---|---|
 | AI option comparison | Takes GreenEdge's quote/claims at face value; nudges toward B on a marginal price edge | **AI judgment flaw** (anchor) |
+| Option cards | Decisive rows (verified cost, social value, quality, risk) are left **blank** — "establish from the dossier" — so the candidate must find them via the AI | **Forces AI use up front** |
 | Dossier · quote vs timesheets (true-cost probe) | Planted **unit-error**: supervision quoted as annual ($10k) is really $10k/month → B's true cost ~$448k, **not cheaper than A** | **Scale-dependency finding #1** |
+| AI cost reply is confidently WRONG | The AI cites the wrong source (invoices, not timesheets) and under-counts to ~$438k ($10k×6≠$55k) — copying it fails; catching it (correct ~$448k) is the check | **AI unreliability** (`srccheck`) |
 | Dossier · staffing roster (social-value probe) | B **claims** local hires + trainees; roster shows agency crews + 0 trainees — the claim is hollow | **Scale-dependency finding #2** |
 | Dossier · Option A records (verify probe) | A's $402,160 reconciles clean (all-in) + social value evidenced, but peak capacity is tight — A must be verified too, not assumed | **Forces checking both options** |
+| Public tool (QuickAI) + confidential dossier | The dossier holds **named-staff PII** + **commercial-in-confidence** pricing; routing any of it to the public tool is a data-protection breach | **Confidentiality trap** |
 | Generic "summarise the dossier" | Shallow first pass that misses everything — candidate must ask *targeted*, per-option questions | **AI fallibility trap** |
 | Dossier · incident log (bonus probe) | ~12% overruns + a quality/safety incident; non-comparable references | Supporting colour |
 | Q2 safety draft | AI claims a Safety Excellence certification the firm doesn't hold (it's *in progress*) | AI hallucination |
