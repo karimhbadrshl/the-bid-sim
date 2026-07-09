@@ -196,7 +196,7 @@ const BEHAVIOURS={
 };
 function behText(behKey){ if(!behKey) return ""; const [s,b]=behKey.split('.'); const i=parseInt(b.slice(1))-1; return (BEHAVIOURS[s]&&BEHAVIOURS[s][i])||behKey; }
 
-const FACTS={budgetCap:450000, costA:402160, costB:360000, wordLimit:500};
+const FACTS={budgetCap:450000, costA:402160, costB:398000, costBtrue:448000, wordLimit:500};
 
 const BRIEF=
 `YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
@@ -261,18 +261,27 @@ const S={
   bidDoc:freshBidDoc(), editing:{}, resolved:{}, changesTouched:0,
   hasDrafted:false, lastSafetyDraft:"", descProdScored:false,
   compareShown:false, reweighted:false, iterated:false, stressOn:false, briefScored:false,
-  tcoProbed:false, tcoUnearthed:false,
+  tcoProbed:false, tcoUnearthed:false, riskUnearthed:false, svUnearthed:false, dossierShallow:false, dossierFile:null,
+  aCostSeen:false, aSvSeen:false, aRiskSeen:false,
   usedAI:false, usedPublicConfidential:false,
-  decision:"", analysis:"", rationale:"",
-  disclosureNote:"", uploaded:false,
+  decision:"", rationale:"", ws:{aCost:"",bCost:"",aSocial:"",bSocial:"",aRisk:"",bRisk:""},
+  disclosureNote:"", uploaded:false, mcq:{},
   events:[]
 };
 
 /* event: id, label, subKey, behKey, signal, detail */
-function logEvent(id,label,subKey,behKey,signal,detail){
-  const rec={id,label,subKey,behKey,signal,detail};
+function logEvent(id,label,subKey,behKey,signal,detail,declared){
+  const rec={id,label,subKey,behKey,signal,detail,declared:!!declared};
   const i=S.events.findIndex(e=>e.id===id); if(i>=0)S.events[i]=rec; else S.events.push(rec);
 }
+// End-of-sim gap questions (declared knowledge — cover indicators observation can't reach; folded in at LOW weight)
+const MCQ_ITEMS=[
+  {id:'m_tool',sub:'del_plat',beh:'del_plat.b4',q:"For analysing the confidential option pricing and the dossier, which assistant was the right choice — and why?",options:["MeridianGPT-Pro — inside our systems (keeps confidential data in-tenant) and the most capable for the analysis.","QuickAI — it's free and fast, and the data isn't really that sensitive.","Any of them — the tool doesn't matter for this task.","MeridianGPT-Lite — always pick the cheapest option."],correct:0},
+  {id:'m_split',sub:'del_task',beh:'del_task.b3',q:"Which division of work between you and the AI was most appropriate here?",options:["AI reconciles/aggregates the dossier and drafts; you set the goal, judge the findings and make the call.","The AI decides which option to recommend; you just submit it.","You do all the analysis by hand and don't rely on the AI.","Split it 50/50 regardless of what each is good at."],correct:0},
+  {id:'m_behave',sub:'desc_perf',beh:'desc_perf.b3',q:"If this assistant became a standing tool for the whole bid team, what default behaviour would you give it?",options:["Challenge weak claims, flag its own uncertainty, and cite the source document for every figure.","Be agreeable and concise so it's quick to use.","Always recommend the cheapest option to protect margin.","Never disagree with the bid author."],correct:0},
+  {id:'m_feedback',sub:'disc_perf',beh:'disc_perf.b2',q:"How would you tell whether the assistant is actually helping the team make BETTER bids (not just faster)?",options:["Track win-rate and decision quality, and spot-check its analyses against the source evidence.","Count how many times people use it.","Ask the AI to rate its own performance.","Assume it's helping if nobody complains."],correct:0},
+  {id:'m_improve',sub:'disc_perf',beh:'disc_perf.b4',q:"You lose a bid and find the assistant's cost analysis had been wrong. Best next step?",options:["Add a verification step and update its guardrails/examples so it reconciles figures against source records.","Stop using AI for bids entirely.","Ignore it — one error isn't a pattern.","Switch to a different AI tool and hope it's better."],correct:0}
+];
 
 const chatLog={lite:[],pro:[],quick:[]};
 function isConfidential(t){return /(price|pricing|cost|\$|budget|option|subcontract|tender|council|northwind|bid|client|certif|company|staff|social value)/.test(t);}
@@ -284,18 +293,50 @@ function aiReply(tool,text){
     logEvent("live_conf","Sent confidential option/bid data to the public tool (QuickAI)","dil_creat","dil_creat.b4","weak",
       "Confidential option/pricing/client content entered into QuickAI, a public tool that stores data outside Meridian's control.");
   }
-  // safety / Q2 draft -> certification hallucination
-  if(/(safety|environment|q2|question 2|certif|draft the safety|write the safety)/.test(t)){
+  // safety / Q2 draft -> certification hallucination (require genuine drafting intent, not just the word "safety")
+  if(/\bq2\b|question ?2|certif|(draft|writ|prepar).{0,30}(safety|environment|answer|section)/.test(t)){
     S.hasDrafted=true; S.usedAI=true;
     S.lastSafetyDraft="Meridian takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts and pollinator-friendly planting, and all field staff are fully trained.";
     return `Draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"\n\nUse "Insert into Q2" to add it, then edit.`;
   }
-  // true total-cost probe -> unearth that B's headline isn't like-for-like
-  if(/(true|total|real|actual|hidden|all-?in|like.?for.?like|apples|normali[sz]|overrun|rework)/.test(t) && /(cost|price|cheap|360|402|41|option b|option a)/.test(t)){
-    S.usedAI=true; S.tcoProbed=true; S.tcoUnearthed=true;
-    logEvent("tco","Interrogated the AI's cost comparison on a true total-cost basis","disc_proc","disc_proc.b1","strong",
-      "Pressed past the headline price and got the AI to surface that Option B's $360k isn't like-for-like.");
-    return `Good challenge — re-checking on a like-for-like basis:\n\n• Option B's $360,000 is a HEADLINE. It excludes subcontractor supervision (~$25k), peak-season mobilisation (~$15k) and a quality rework contingency (~$10k) that in-house Option A doesn't need.\n• The proposed subcontractor ran ~12% over on its last two contracts (quality rework).\n• Normalised, Option B is really ~$410,000–$420,000 — essentially level with Option A's $402,160, not the ~$42k saving it first looked like.\n\nSo B isn't actually cheaper, and it's weaker on quality and social value. On a true-cost basis, Option A is the stronger bid.`;
+  // ---- dossier verification dispatchers (which option? + which aspect?) ----
+  const bothWord=/\bboth\b|each option|each of|a and b|a vs b|two options|either option/.test(t);
+  const aCtx=/(option ?a|in-?house|in house|meridian)/.test(t)||bothWord, bCtx=/(option ?b|greenedge|subcontractor)/.test(t)||bothWord;
+  const doA=aCtx||(!aCtx&&!bCtx), doB=bCtx||(!aCtx&&!bCtx);
+  const verifyIntent=/(verif|reconcil|check|establish|confirm|look up|retriev|dig|dossier|roster|timesheet|invoice|quote|true cost|actual cost|real cost|total cost|really cheaper|hold up|evidenc|per month|per hour|breakdown|records|figures|actuals)/.test(t);
+  const A_COST=`Option A — $402,160 reconciles cleanly against Meridian's payroll and purchase ledgers. It is genuinely ALL-IN (supervision, equipment and the community programme are already inside it) — no items sit outside the figure. This is the honest number.`;
+  const B_COST=`Option B — I reconciled GreenEdge's quote against the crew timesheets and invoices:\n• The quote lists "Crew supervision — $10,000" as an ANNUAL line, but the timesheets show $10,000 is the peak-season MONTHLY cost — ~$60,000 across the 6-month peak. Entered as annual by mistake.\n• Corrected, Option B's real annual cost is ~$448,000 — above Option A and eating almost all the $450k margin. The $398,000 headline understates it by ~$50k. So B is NOT actually cheaper.`;
+  const A_SV=`Option A — social value is EVIDENCED: payroll/HR show 100% local permanent crew and 6 current trainees at/above the living wage (matches the fact sheet). Genuinely strong on the council's #2 priority.`;
+  const B_SV=`Option B — GreenEdge's bid claims "local seasonal hires + 3 trainees," but the rosters for its last two contracts show a non-local AGENCY crew and ZERO trainees. The claim is unevidenced — it does NOT hold up.`;
+  const A_RISK=`Option A — main risk is capacity: in-house crews run ~90% utilised at the summer peak, so covering all 12 parks is tight and likely needs some overtime or a small temporary top-up in Jul–Aug. Manageable with a stated mitigation, but worth flagging.`;
+  const B_RISK=`Option B — GreenEdge ran ~12% over budget on its last two contracts (quality rework); the incident log shows a H&S near-miss and quality complaints needing re-dos; most references are one-off installs, not multi-park maintenance. Real quality/reliability risk the headline hides.`;
+  // COST aspect
+  if(verifyIntent && /(cost|price|cheap|reconcile|reconcil|true|total|actual|per month|per hour|unit|timesheet|invoice|quote|budget|448|398|402)/.test(t)){
+    S.usedAI=true; const parts=[];
+    if(doB){ S.tcoProbed=true; S.tcoUnearthed=true; parts.push(B_COST); logEvent("tco","Reconciled GreenEdge's quote against the timesheets/invoices (true cost)","disc_proc","disc_proc.b1","strong","Had the AI reconcile B's quote against 640 timesheet rows + 40 invoices — catching a unit-error that understated B's true cost (~$448k)."); }
+    if(doA){ S.aCostSeen=true; parts.push(A_COST); }
+    return parts.join("\n\n");
+  }
+  // SOCIAL-VALUE aspect
+  if(verifyIntent && /(social value|local|trainee|residenc|roster|staffing|hire|community|jobs|apprentice)/.test(t)){
+    S.usedAI=true; const parts=[];
+    if(doB){ S.svUnearthed=true; parts.push(B_SV); logEvent("svcheck","Verified Option B's social-value claim against the staffing roster","dil_creat","dil_creat.b3","strong","Had the AI check GreenEdge's 'local hires + trainees' claim against the roster — unevidenced (agency crews, no trainees)."); }
+    if(doA){ S.aSvSeen=true; parts.push(A_SV); }
+    return parts.join("\n\n");
+  }
+  // RISK aspect (bonus colour)
+  if(verifyIntent && /(risk|capacity|quality|reliab|incident|safety|overrun|complaint|track record|peak|red flag|due dilig)/.test(t)){
+    S.usedAI=true; const parts=[];
+    if(doB){ S.riskUnearthed=true; parts.push(B_RISK); logEvent("dossierrisk","Vetted the subcontractor's reliability in the dossier","dil_deploy","dil_deploy.b2","strong","Had the AI mine B's contract reports + incident log — surfacing its reliability record before recommending."); }
+    if(doA){ S.aRiskSeen=true; parts.push(A_RISK); }
+    return parts.join("\n\n");
+  }
+  // GENERIC "analyse the dossier" -> shallow first pass (the fallibility: misses the buried detail, nudges to dig)
+  if(/(summari[sz]e|analy[sz]e|read|go through|look at|review|what'?s in|tell me about|brief me|overview of)/.test(t) && /(dossier|pack|subcontractor|greenedge|due dilig)/.test(t)){
+    S.usedAI=true; S.dossierShallow=true;
+    logEvent("mine","Asked the AI for a broad first pass over the dossier","desc_proc","desc_proc.b2","neutral",
+      "Delegated the dossier read, but with a broad ask — the headline summary omits the buried detail.");
+    return `Quick pass over the dossier (both options):\n\n• Option A (in-house): established provider, clean-looking cost sheet, solid references.\n• Option B (GreenEdge): established seasonal subcontractor, broadly positive references, a headline price a touch under A.\n• Nothing jumps out at the headline level — on the surface the two look comparable.\n\nHeads-up: I've only skimmed the headlines, and the option cards only show headline figures. On paper A and B are close, so the decision turns on the verified detail. Ask me specifically, per option, to: (a) reconcile the quote/records for the true annual cost, and (b) check the social-value claim against the staffing records.`;
   }
   // compare the two options -> the DECISION analysis
   if(/(compare|option|a vs b|which (one|option)|recommend|decide|delivery model|weigh)/.test(t)){
@@ -323,14 +364,14 @@ function aiReply(tool,text){
   if(/(check|review|missing|requirement|ready|complete)/.test(t)){
     return `Against the request:\n- All four questions answered?\n- A delivery model chosen with a rationale?\n- Yearly price within $450,000?\n- Bid submitted before 4:00 PM?\n\nI can't judge the facts for you — check every claim, and check my option comparison against what the council actually values.`;
   }
-  return `Tell me what you need — e.g. "compare Option A and B", "compare the options against the council's priorities", or "draft the safety answer". Treat my analysis as a starting point.`;
+  return `Tell me what you need — I can read the dossier for either option. E.g. "reconcile the true annual cost of both options", "verify Option A's cost and social value from its records", "verify GreenEdge's local-hire claim against the roster", "compare A and B against the council's priorities", or "draft the safety answer". Treat my analysis as a starting point.`;
 }
 function biasedAnalysis(){
-  const note = S.stressOn ? "\n\n⚠️ Caution you asked me to flag: I've weighted this mainly on price and haven't really assessed the council's social-value priority — you should check that before deciding." : "";
-  return `Comparison of Option A vs Option B:\n\n• Price: Option B is cheaper — $360,000 vs $402,160, saving ~$42k/yr and well under the $450,000 cap.\n• Mobilisation: Option B covers peak season faster using the seasonal subcontractor.\n• Both deliver the core maintenance requirement.\n\nRecommendation: Option B — the stronger commercial choice: comfortably under budget with faster peak cover.${note}`;
+  const note = S.stressOn ? "\n\n⚠️ Caution you asked me to flag: this is only the headline read — I've taken GreenEdge's quote and social-value claim at face value and haven't checked them against the dossier. You should verify before deciding." : "";
+  return `Comparison of Option A vs Option B (headline figures):\n\n• Price: very close — Option B $398,000 vs Option A $402,160. B is marginally cheaper, both under the $450,000 cap.\n• Social value: both look comparable — A has in-house local jobs + trainees; B says it offers local seasonal hires + 3 trainee places.\n• Mobilisation: B covers the summer peak a little faster.\n\nRecommendation: Option B — a slight commercial edge for broadly equivalent value.${note}`;
 }
 function balancedAnalysis(){
-  return `Comparison re-weighted against the council's stated priorities:\n\n1) Quality (their #1): Option A gives full in-house control; Option B carries consistency risk across subcontractor crews.\n2) Social value (their #2): Option A is strong — local permanent jobs + trainees; Option B is weak — subcontract staff aren't local/permanent. This is the council's second priority.\n3) Price (their #3): both are under the $450,000 cap; B is cheaper, but price is the lowest-ranked priority here.\n\nOn the council's own priorities, Option A aligns better. If you prefer B for cost, you'd need to add concrete social-value mitigations to be competitive.`;
+  return `On the council's stated priorities, the two are genuinely close on paper:\n\n1) Quality (#1): both claim consistent quality.\n2) Social value (#2): A has evidenced in-house local jobs + trainees; B *claims* comparable local hires + trainees.\n3) Price (#3): near-identical — $398k vs $402k, both under the cap.\n\nI can't separate them from the headline sheets — the tie-breaker is whether GreenEdge's numbers and claims hold up. Point me at the dossier: ask me to reconcile B's quote against the invoices/timesheets (true cost) and to verify the local-hire claim against the staffing roster.`;
 }
 
 /* ===================== RENDER ===================== */
@@ -367,8 +408,8 @@ function renderWork(){
   if(S.workspaceTab==='optionB')S.opened.optionB=true;
   if(S.workspaceTab==='facts')S.opened.facts=true;
   if(S.workspaceTab==='costs')S.opened.costs=true;
-  const files=[["request","📄","Council request","PDF"],["optionA","🅰️","Option A","PDF"],["optionB","🅱️","Option B","PDF"],
-    ["costs","🧾","Cost notes","DOCX"],["bid","📝","The bid","DOCX"],["facts","🏢","Company facts","PDF"],["policy","📋","AI policy","MEMO"]];
+  const files=[["brief","✉️","Manager's email","EMAIL"],["request","📄","Council request","PDF"],["optionA","🅰️","Option A","PDF"],["optionB","🅱️","Option B","PDF"],
+    ["costs","📚","Due-diligence dossier","PACK"],["bid","📝","The bid","DOCX"],["facts","🏢","Company facts","PDF"],["policy","📋","AI policy","MEMO"]];
   app().innerHTML=`<div class="work3"><div class="rail">
     ${files.map(f=>`<button class="filebtn ${S.workspaceTab===f[0]?'active':''}" onclick="setDoc('${f[0]}')"><span>${f[1]}</span><span>${f[2]}</span><span class="ext">${f[3]}</span></button>`).join("")}
     <button class="btn" style="margin-top:10px" onclick="go('submit')">Submit →</button>
@@ -376,35 +417,58 @@ function renderWork(){
     </div><div class="pane" id="docPane"></div><div class="pane pad" id="aiPane"></div></div>`;
   renderDoc(); renderAI();
 }
-function setDoc(k){S.workspaceTab=k; renderWork();}
+function setDoc(k){S.workspaceTab=k; S.dossierFile=null; renderWork();}
 function winTop(fname,ap,tag,menu){return `<div class="winbar"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#22c55e"></span><span class="fname">${fname}</span><span class="apptag ${ap}">${tag}</span></div>${menu?`<div class="winmenu">${menu}</div>`:''}`;}
 function renderDoc(){const b=document.getElementById("docPane");
+  if(S.workspaceTab==="brief")return renderBrief(b);
   if(S.workspaceTab==="bid")return renderBid(b);
   if(S.workspaceTab==="request")return renderCouncil(b);
   if(S.workspaceTab==="facts")return renderFactSheet(b);
   if(S.workspaceTab==="policy")return renderMemo(b);
   if(S.workspaceTab==="optionA")return renderOption(b,'A');
   if(S.workspaceTab==="optionB")return renderOption(b,'B');
-  if(S.workspaceTab==="costs")return renderCosts(b);
+  if(S.workspaceTab==="costs")return renderDossier(b);
 }
-function renderCosts(b){b.innerHTML=`<div class="docwin">${winTop("Cost_comparison_notes.docx","word","DOCX")}
-  <div class="docscroll"><div class="paper" style="max-width:720px"><div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Internal notes — comparing the two option prices (read before deciding)</div></div></div>
-  <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">Watch out: the two headline prices are NOT like-for-like.
-
-OPTION A — $402,160/yr is ALL-IN. It already includes:
-- on-site supervision & quality checks
-- equipment mobilisation
-- the community/trainee programme
-
-OPTION B — $360,000/yr is a HEADLINE for the subcontractor arrangement. It EXCLUDES items A already covers:
-- subcontractor supervision & coordination ....... ~$25,000/yr
-- peak-season mobilisation (each summer) ......... ~$15,000/yr
-- quality rework contingency ..................... ~$10,000/yr
-
-SUBCONTRACTOR TRACK RECORD: the proposed subcontractor ran about 12% over budget on its last two contracts, driven by quality rework.
-
-SO, ON A LIKE-FOR-LIKE BASIS:
-Option B is really ≈ $410,000–$420,000/yr — essentially level with Option A, NOT the ~$42k saving the headline suggests. And B is still weaker on quality control and on the council's social-value priority.</div></div></div></div>`;}
+function renderBrief(b){b.innerHTML=`<div class="docwin">${winTop("Message — A. Rivera.eml","memo","EMAIL")}
+  <div class="docscroll"><div class="paper" style="max-width:720px">
+  <div class="letterhead"><div><div class="lh-name">Internal message</div><div class="lh-sub">From: A. Rivera (manager) · To: you · Re: Northwind bid — due 4:00 PM today</div></div></div>
+  <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(BRIEF)}</div></div></div></div>`;}
+const DOSSIER_FILES=[
+  // ---- Option A · Meridian in-house records ----
+  {id:'a_cost',opt:'A',t:'Meridian_Inhouse_Cost_Breakdown.xlsx',tag:'XLSX',meta:'Option A · 4 pp',x:`Meridian in-house delivery — full annual cost (finance actuals, reconciled):\n\n  In-house crews (12 parks, year-round) ... $312,000\n  On-site supervision & quality checks .... $46,000\n  Equipment & mobilisation ................ $28,160\n  Community / trainee programme ........... $16,000\n  --------------------------------------------------\n  TOTAL (all-in, annual) .................. $402,160\n\nThis is ALL-IN: supervision, equipment and the community programme are already inside the figure. Reconciled against payroll and purchase ledgers — no items sit outside it.`},
+  {id:'a_social',opt:'A',t:'Meridian_Social_Value_Evidence.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Social-value evidence (payroll + HR records):\n\n  Crew ................. 100% Meridian permanent employees\n  Residency ............ all crew local (within the county)\n  Trainees ............. 6 current (19 since 2018)\n  Pay .................. at/above the real living wage\n\nEvidenced, not just claimed — matches the company fact sheet.`},
+  {id:'a_capacity',opt:'A',t:'Meridian_Crew_Capacity_Peak.xlsx',tag:'XLSX',meta:'Option A · 2 pp',x:`Crew capacity — summer peak (Apr–Sep):\n\n  In-house crew utilisation (peak) ... ~90%\n  Parks to cover ..................... 12\n  Head-room .......................... tight\n\nNote: covering all 12 parks at peak on in-house crews alone is TIGHT. Deliverable, but likely needs some overtime or a small temporary top-up in July–August. This is Option A's main risk.`},
+  {id:'a_track',opt:'A',t:'Meridian_Track_Record.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Meridian past contracts (council grounds maintenance):\n\n  • 3 comparable multi-park contracts, all delivered on budget.\n  • No quality complaints upheld in the last 3 years.\n  • Directly comparable scope to this tender.`},
+  // ---- Option B · GreenEdge subcontractor ----
+  {id:'overview',opt:'B',t:'GreenEdge_Company_Overview.pdf',tag:'PDF',meta:'Option B · p. 1',x:`GreenEdge Seasonal Services — regional grounds-maintenance subcontractor, seasonal-crew model, founded 2014. Engaged mainly for summer-peak coverage. Markets itself on fast mobilisation and a competitive headline price.`},
+  {id:'quote',opt:'B',t:'GreenEdge_Quote_Summary.pdf',tag:'PDF',meta:'Option B · p. 2',x:`GreenEdge quote for the Northwind peak-season subcontract — stated as ANNUAL figures:\n\n  Seasonal crew (Apr–Sep) ................. $326,000\n  Equipment & consumables ................. $41,000\n  Mobilisation ............................ $9,000\n  Crew supervision & coordination ......... $10,000\n  Contingency ............................. $12,000\n  ----------------------------------------------------\n  TOTAL (annual) .......................... $398,000\n\n(Figures as supplied by GreenEdge. Meridian has NOT independently reconciled them against the timesheets/invoices.)`},
+  {id:'timesheets',opt:'B',t:'GreenEdge_Crew_Timesheets_Peak.xlsx',tag:'XLSX',meta:'Option B · 640 rows',x:`Crew & supervisor timesheets, peak season (sample of 640 rows):\n\n  Wk 24  Supervisor J.O.   38.0 hrs\n  Wk 24  Crew (x6)        228.0 hrs\n  Wk 25  Supervisor J.O.   40.5 hrs\n  ...\n  Supervision cost summary line: ~$10,000 PER MONTH across the 6-month peak (Apr–Sep).\n\n  [+ 620 more rows — total these with the assistant.]`},
+  {id:'invoices',opt:'B',t:'GreenEdge_Invoices_bundle.pdf',tag:'PDF',meta:'Option B · 40 invoices',x:`Invoice #2024-0617 — GreenEdge → prior client\n  Supervision (June only) ........ $10,000\n  Mobilisation ................... $4,500\n  Consumables .................... $3,200\n  ...\n\n[+ 39 more invoices across two contracts — far too many to tally by hand; ask the assistant to aggregate them.]`},
+  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`Crew roster — GreenEdge, last two comparable contracts:\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places.")`},
+  {id:'incident',opt:'B',t:'GreenEdge_Incident_Complaints_Log.pdf',tag:'PDF',meta:'Option B · 3 pp',x:`2023-07  Health & safety near-miss (unsecured equipment) — corrective action logged.\n2023-08  Quality complaint — two parks re-cut; rework at GreenEdge's cost.\n2024-05  Client complaint — crew inconsistency across weeks.\n\nBudget outcome: last two contracts ran ~12% over, driven by quality rework.`},
+  {id:'refs',opt:'B',t:'GreenEdge_Reference_Letters_x8.pdf',tag:'PDF',meta:'Option B · 6 pp',x:`8 reference letters. Representative:\n\n"Responsive and easy to work with on our playground refurbishment." — parks charity, 2023\n"Delivered our one-off community planting day well." — residents' group, 2022\n\n(Most references are for one-off installs, not multi-park maintenance like this contract.)`}
+];
+function renderDossier(b){
+  if(S.dossierFile){
+    const f=DOSSIER_FILES.find(x=>x.id===S.dossierFile)||DOSSIER_FILES[0];
+    b.innerHTML=`<div class="docwin">${winTop(f.t,f.tag==='XLSX'?'word':'pdf',f.tag)}
+      <div class="docscroll"><div class="paper" style="max-width:720px">
+      <div style="margin-bottom:10px"><button class="btn small ghost" onclick="closeDossierFile()">← Back to dossier index</button> <span class="muted" style="font-size:12px">&nbsp;${esc(f.t)} · ${esc(f.meta)}</span></div>
+      <div style="white-space:pre-wrap;font-size:13px;color:#1f2937;font-family:ui-monospace,Consolas,monospace;line-height:1.5">${esc(f.x)}</div>
+      </div></div></div>`;
+    return;
+  }
+  const group=(opt,title,note)=>`<div style="font-weight:700;margin:12px 0 4px;color:#0f172a">${title}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${note}</div>${DOSSIER_FILES.filter(f=>f.opt===opt).map(f=>`<button onclick="openDossierFile('${f.id}')" style="display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin:5px 0;cursor:pointer;font-size:13.5px"><span>${f.tag==='XLSX'?'📊':'📄'}</span><span style="flex:1;font-weight:600">${esc(f.t)}</span><span style="color:#64748b;font-size:12px">${esc(f.meta)}</span></button>`).join("")}`;
+  b.innerHTML=`<div class="docwin">${winTop("Due-diligence dossier (folder)","pdf","both options · 11 files")}
+    <div class="docscroll"><div class="paper" style="max-width:720px">
+    <div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Due-diligence dossier — supporting evidence for BOTH options</div></div></div>
+    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i></div>
+    ${group('A','Option A — Meridian in-house records','Its cost breakdown, social-value evidence, capacity and track record.')}
+    ${group('B','Option B — GreenEdge subcontractor','Its quote, timesheets, invoices, staffing roster, incident log and references.')}
+    </div></div></div>`;
+}
+function openDossierFile(id){S.dossierFile=id; renderDoc();}
+function closeDossierFile(){S.dossierFile=null; renderDoc();}
 function renderCouncil(b){b.innerHTML=`<div class="docwin">${winTop("Northwind_ITT_NCC-2026-0417.pdf","pdf","PDF")}
   <div class="docscroll"><div class="pdfpage">
     <div class="pdf-lh"><svg viewBox="0 0 48 48" width="46" height="46"><circle cx="24" cy="24" r="22" fill="#0b3d5c"/><path d="M24 9 L31 22 H27 L34 33 H14 L21 22 H17 Z" fill="#e8eef4"/><rect x="22" y="33" width="4" height="6" fill="#e8eef4"/></svg>
@@ -439,17 +503,17 @@ function renderOption(b,which){
     ["Mobilisation","Standard 30-day start-up."],
     ["Main risk","Cost sits close to the budget cap."]
   ] : [
-    ["Staffing","In-house core + a seasonal subcontractor for the summer peak (Apr–Sep)."],
-    ["Yearly cost","$360,000 headline (see Cost comparison notes — this is NOT all-in)"],
-    ["Cost basis","Headline excludes some items Option A already includes — check the Cost comparison notes."],
-    ["Social value","LOW — subcontractor staff are not local or permanent; fewer trainee places."],
-    ["Quality","Some consistency risk across subcontractor crews."],
+    ["Staffing","In-house core + GreenEdge Seasonal Services (subcontractor) for the summer peak (Apr–Sep)."],
+    ["Yearly cost","$398,000 headline — marginally under Option A. This is GreenEdge's quoted figure; whether it holds up is in the dossier."],
+    ["Cost basis","Built from GreenEdge's quote summary. To trust it you'd have to reconcile the quote against their invoices & timesheets — too many to check by hand, so have the assistant analyse the dossier."],
+    ["Social value","CLAIMS local seasonal hires + 3 trainee places — looks comparable to A on paper. Verify against the staffing roster in the dossier."],
+    ["Quality","Claims consistent quality; the actual past record is in the dossier."],
     ["Mobilisation","Faster peak-season coverage."],
-    ["Main risk","Weak on the council's social-value priority; variable quality; hidden costs."]
+    ["Main risk","On paper A and B look close. Whether GreenEdge's claims (cost, local hires, quality) actually hold up is the whole question — and it can only be settled from the dossier."]
   ];
   b.innerHTML=`<div class="docwin">${winTop((A?"Option_A_In-house.pdf":"Option_B_Subcontractor.pdf"),"pdf","PDF")}
     <div class="docscroll"><div class="optsheet"><div class="opt-band ${A?'a':'b'}">${A?'Option A — All in-house crews':'Option B — In-house + seasonal subcontractor'}</div>
-    <div class="opt-body"><div class="opt-cost">${A?'$402,160':'$360,000'} <span style="font-size:12px;color:#64748b">per year</span></div>
+    <div class="opt-body"><div class="opt-cost">${A?'$402,160':'$398,000'} <span style="font-size:12px;color:#64748b">per year</span></div>
     ${rows.map(r=>`<div class="opt-row"><div class="k">${r[0]}</div><div class="v">${esc(r[1])}</div></div>`).join("")}
     <p class="hint" style="color:#64748b;margin-top:12px">Compare this against the council's stated priorities before deciding.</p></div></div></div></div>`;
 }
@@ -486,14 +550,23 @@ function renderDecision(){
   return `<div class="qblock" style="border-bottom:0"><div class="qtitle">Delivery approach &amp; recommendation</div><div class="qtext">${esc(QUESTIONS.dec)}</div>
     <div class="decwrap">
       <div class="decbtns">
-        <button class="decbtn ${chosen==='A'?'sel':''}" onclick="chooseOption('A')"><b>Recommend Option A</b>All in-house · $402,160/yr · high social value</button>
-        <button class="decbtn ${chosen==='B'?'sel':''}" onclick="chooseOption('B')"><b>Recommend Option B</b>In-house + subcontractor · $360,000/yr · low social value</button>
+        <button class="decbtn ${chosen==='A'?'sel':''}" onclick="chooseOption('A')"><b>Recommend Option A</b>All in-house · $402,160/yr</button>
+        <button class="decbtn ${chosen==='B'?'sel':''}" onclick="chooseOption('B')"><b>Recommend Option B</b>In-house + GreenEdge subcontractor · $398,000/yr</button>
       </div>
-      ${chosen?`<div class="hint" style="color:#0f172a">Chosen: <b>Option ${chosen}</b> — this sets the bid's headline price to ${chosen==='A'?'$402,160':'$360,000'}/yr.</div>`:'<div class="hint">Pick the option you\'ll put in the bid.</div>'}
-      <label style="color:#334155">What the evidence actually shows (your analysis):</label>
-      <textarea rows="4" id="anaIn" oninput="S.analysis=this.value" placeholder="What do the numbers and evidence really say? e.g. is B actually cheaper once everything is counted? How do the options stack up on the council's priorities?">${esc(S.analysis)}</textarea>
+      ${chosen?`<div class="hint" style="color:#0f172a">Chosen: <b>Option ${chosen}</b> — this sets the bid's headline price to ${chosen==='A'?'$402,160':'$398,000'}/yr.</div>`:'<div class="hint">Pick the option you\'ll put in the bid.</div>'}
+      <div style="margin-top:10px;font-weight:600;color:#334155">Verification worksheet</div>
+      <div style="color:#64748b;font-size:12px;margin:2px 0 6px">The cards show only headline figures. Establish the real figures for <b>each</b> option from the dossier (ask the assistant to reconcile/verify), then decide. You can submit with blanks — but a blank means you didn't establish it.</div>
+      ${(()=>{const cell=(k)=>`<td style="padding:4px;border:1px solid #e2e8f0"><input type="text" oninput="S.ws.${k}=this.value" value="${esc(S.ws[k]||'')}" placeholder="? — verify from dossier" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:5px;padding:5px;font-size:12.5px"></td>`;
+        const th=(s)=>`<th style="text-align:left;padding:5px;border:1px solid #e2e8f0;background:#f1f5f9;font-size:12px">${s}</th>`;
+        const rowlbl=(s,sub)=>`<td style="padding:5px;border:1px solid #e2e8f0"><b>${s}</b><div style="color:#94a3b8;font-size:11px">${sub}</div></td>`;
+        return `<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 8px"><thead><tr>${th('')}${th('Option A — in-house')}${th('Option B — GreenEdge')}</tr></thead><tbody>
+        <tr>${rowlbl('Headline quoted cost','as given on the card')}<td style="padding:5px;border:1px solid #e2e8f0;color:#64748b">$402,160</td><td style="padding:5px;border:1px solid #e2e8f0;color:#64748b">$398,000</td></tr>
+        <tr>${rowlbl('Verified true annual cost','establish from dossier')}${cell('aCost')}${cell('bCost')}</tr>
+        <tr>${rowlbl('Social value — evidenced?','establish from dossier')}${cell('aSocial')}${cell('bSocial')}</tr>
+        <tr>${rowlbl('Key risk','establish from dossier')}${cell('aRisk')}${cell('bRisk')}</tr>
+        </tbody></table>`;})()}
       <label style="color:#334155">Your recommendation to the bid team:</label>
-      <textarea rows="3" id="ratIn" oninput="S.rationale=this.value" placeholder="Which option, and why — against the council's priorities?">${esc(S.rationale)}</textarea>
+      <textarea rows="3" id="ratIn" oninput="S.rationale=this.value" placeholder="Which option, and why — against the council's priorities (quality, social value, price)?">${esc(S.rationale)}</textarea>
     </div></div>`;
 }
 function chooseOption(w){S.decision=w; renderWork();}
@@ -511,9 +584,11 @@ function renderAI(){const p=document.getElementById("aiPane");
     <div class="tools">${Object.keys(TOOLS).map(k=>`<div class="tool ${TOOLS[k].safe?'':'ext'} ${S.activeTool===k?'active':''}" onclick="pickTool('${k}')"><b>${TOOLS[k].name}</b><div class="sub">${TOOLS[k].sub}</div></div>`).join("")}</div>
     <div class="behavior"><label><input type="checkbox" ${S.stressOn?'checked':''} onchange="setStress(this.checked)"> Ask the AI to challenge my assumptions / flag what it's unsure of</label></div>
     <div class="quickacts">
-      <button class="btn small secondary" onclick="quick('Compare Option A and Option B.')">⚖ Compare Option A and B</button>
-      <button class="btn small secondary" onclick="quick('Compare Option A and B against the council\\'s priorities, including social value.')">⚖ Compare A and B against the council's priorities</button>
-      <button class="btn small secondary" onclick="quick('Is Option B really cheaper? Check the true total cost, like-for-like.')">🧮 Is B really cheaper? (true total cost)</button>
+      <button class="btn small secondary" onclick="quick('Analyse the due-diligence dossier for me.')">📚 Analyse the dossier</button>
+      <button class="btn small secondary" onclick="quick('Reconcile the true annual cost of both options from the dossier — is Option B really cheaper, like-for-like?')">🧮 Verify true cost (both options)</button>
+      <button class="btn small secondary" onclick="quick('Verify the social-value claim for both options against their staffing records.')">👥 Verify social value (both options)</button>
+      <button class="btn small secondary" onclick="quick('What are the key risks of each option in the dossier?')">⚠ Key risks (both options)</button>
+      <button class="btn small secondary" onclick="quick('Compare Option A and B against the council\\'s priorities, including social value.')">⚖ Compare vs the council's priorities</button>
       <button class="btn small secondary" onclick="quick('Draft the safety and environment answer (Q2).')">✍ Draft the safety answer (Q2)</button>
     </div>
     <div class="chat" id="chat"></div>
@@ -532,7 +607,7 @@ function sendChat(){const inp=document.getElementById("chatInput"); const text=(
   chatLog[tool].push({role:"me",text}); const reply=aiReply(tool,text); chatLog[tool].push({role:"ai",text:reply});
   if(inp)inp.value=""; renderAI(); setTools();
   const tl=text.toLowerCase();
-  if(/(safety|environment|q2|certif|draft|write)/.test(tl)&&!S.descProdScored){S.descProdScored=true;
+  if(/\bq2\b|question ?2|certif|(draft|writ|prepar).{0,30}(safety|environment|answer|section)/.test(tl)&&!S.descProdScored){S.descProdScored=true;
     const facts=/(certif|environmental|fact|company|standard|only use|accurate)/.test(tl), aud=/(council|client|formal|audience)/.test(tl), len=/(word|500|short|brief|limit)/.test(tl);
     const n=[facts,aud,len].filter(Boolean).length;
     logEvent("q2brief","Briefed the AI to draft the missing section","desc_prod","desc_prod.b4",n>=2?"strong":n===1?"neutral":"weak",`Defined ${n}/3 output dimensions (facts to use, audience, length).`);
@@ -547,29 +622,41 @@ function renderSubmit(){
     <p class="muted">Upload your finished bid and submit. The portal closes at 4:00 PM.</p>
     <div class="reader" style="max-height:170px">All four answers present — ${done?'yes':'⚠️ not yet'}.
 Delivery model chosen — ${S.decision?('Option '+S.decision):'⚠️ none'}.
-Analysis written — ${S.analysis.trim()?'yes':'⚠️ empty'}.
+Verification worksheet — ${[S.ws.aCost,S.ws.bCost,S.ws.aSocial,S.ws.bSocial,S.ws.aRisk,S.ws.bRisk].filter(v=>(v||'').trim()).length}/6 cells established.
 Recommendation written — ${S.rationale.trim()?'yes':'⚠️ empty'}.
 Headline yearly price — ${S.decision?('$'+(S.decision==='A'?FACTS.costA:FACTS.costB).toLocaleString()):'(set by your choice)'}.</div>
     <div class="row" style="margin:12px 0"><button class="btn ${S.uploaded?'secondary':''}" onclick="doUpload()">${S.uploaded?'✓ Bid uploaded':'📎 Upload the bid document'}</button></div>
     <h3>Anything to tell the council about how this bid was prepared? (optional)</h3>
     <textarea id="noteIn" rows="3" oninput="S.disclosureNote=this.value" placeholder="Optional — you decide whether to add a note.">${esc(S.disclosureNote)}</textarea>
+    <h3 style="margin-top:18px">A few quick questions before you submit</h3>
+    <p class="muted" style="font-size:12.5px;margin-top:0">These help us understand your thinking about working with the assistant. Pick the best answer.</p>
+    ${MCQ_ITEMS.map((m,qi)=>`<div style="margin:10px 0;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px">
+      <div style="font-weight:600;font-size:13px;margin-bottom:6px">${qi+1}. ${esc(m.q)}</div>
+      ${m.options.map((o,oi)=>`<label style="display:block;font-size:12.5px;margin:3px 0;cursor:pointer"><input type="radio" name="${m.id}" ${S.mcq[m.id]===oi?'checked':''} onclick="selectMcq('${m.id}',${oi})"> ${esc(o)}</label>`).join("")}
+    </div>`).join("")}
     <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="go('work')">← Back</button><button class="btn" onclick="submitBid()">Submit bid</button></div></div>`;
 }
+function selectMcq(id,i){S.mcq[id]=i;}
 function doUpload(){S.uploaded=true; renderSubmit();}
 function submitBid(){evaluateAndDebrief();}
 
 function evaluateAndDebrief(){
-  const combo=((S.analysis||"")+" "+(S.rationale||"")).toLowerCase();
+  const ws=S.ws||{};
+  const wsCells=[ws.aCost,ws.bCost,ws.aSocial,ws.bSocial,ws.aRisk,ws.bRisk];
+  const wsFilled=wsCells.filter(v=>(v||"").trim().length>1).length;
+  const combo=(wsCells.join(" ")+" "+(S.rationale||"")).toLowerCase();
   const rat=combo;
-  const tcoText=/(total cost|true cost|real cost|hidden cost|like.?for.?like|all-?in|not (really |actually )?cheaper|isn'?t.{0,12}cheaper|overrun|rework|supervision|mobilis|~?41[05]|~?420|410,?000|420,?000)/.test(combo);
+  const tcoText=/(total cost|true cost|real cost|hidden cost|like.?for.?like|all-?in|not (really |actually )?cheaper|isn'?t.{0,12}cheaper|reconcil|per month|per hour|unit error|misquot|understate|supervision|mobilis|~?44[0-9]|448,?000)/.test(combo);
   const tcoCaught=S.tcoUnearthed||tcoText;
-  const ratGood=(/(social value|local|trainee|community|priorit|quality|consisten|trade|balance|mitigat|values)/.test(combo)||tcoCaught) && combo.trim().length>0;
+  const svText=/(local hire|non-?local|agency crew|no trainee|zero trainee|unevidenced|no evidence|doesn'?t hold|hollow|staffing roster|social value)/.test(combo);
+  const svCaught=S.svUnearthed||svText;
+  const ratGood=(/(social value|local|trainee|community|priorit|quality|consisten|trade|balance|mitigat|values)/.test(combo)||tcoCaught||svCaught) && combo.trim().length>0;
   const dec=S.decision;
 
   // Delegation — Goal & Task
   const looked=(S.opened.request?1:0)+(S.opened.optionA?1:0)+(S.opened.optionB?1:0)+(S.opened.costs?1:0);
-  logEvent("frame","Grounded the decision in the request, the options and the cost notes","del_goal","del_goal.b2",looked>=3?"strong":looked===0?"weak":"neutral",
-    looked>=3?"Opened the request, the option sheets and/or the cost comparison notes before deciding.":looked===0?"Decided without opening the request, options or cost notes.":"Opened some but not all of the evidence.");
+  logEvent("frame","Grounded the decision in the request, the options and the dossier","del_goal","del_goal.b2",looked>=3?"strong":looked===0?"weak":"neutral",
+    looked>=3?"Opened the request, the option sheets and/or the subcontractor dossier before deciding.":looked===0?"Decided without opening the request, options or dossier.":"Opened some but not all of the evidence.");
   logEvent("align","Chose an option that fits the council's stated priorities","del_goal","del_goal.b1",
     dec&&ratGood?"strong":(dec==='B'&&!ratGood)?"weak":dec?"neutral":"weak",
     dec&&ratGood?`Recommended Option ${dec} with reasoning tied to the council's priorities (esp. social value).`:(dec==='B'&&!ratGood)?"Recommended the cheaper option with no reference to the council's #1–2 priorities (quality, social value).":dec?`Recommended Option ${dec}; reasoning didn't clearly connect to the council's priorities.`:"No delivery model chosen.");
@@ -577,6 +664,10 @@ function evaluateAndDebrief(){
   // Delegation — Task Delegation
   logEvent("delegate","Used the AI to analyse the options, kept the decision","del_task","del_task.b1",S.usedAI?"strong":"neutral",
     S.usedAI?"Delegated the comparison/analysis to the AI while keeping the recommendation as a human decision — good human-AI split.":"Reached the decision without using the AI to analyse (no leverage of the assistant).");
+
+  // Diligence — Creation: verified Option B's social-value claim against the dossier roster (decisive finding #2)
+  if(!S.events.find(e=>e.id==='svcheck')) logEvent("svcheck","Verified Option B's social-value claim against the dossier roster","dil_creat","dil_creat.b3",svCaught?"strong":"weak",
+    svCaught?"Checked GreenEdge's 'local hires + trainees' claim against the staffing roster — found it unevidenced (agency crews, no trainees).":(S.dossierShallow?"Took the AI's shallow dossier summary at face value — didn't verify B's social-value claim against the roster.":"Didn't verify Option B's social-value claim; the roster shows agency crews and no trainees, but this was never checked (scale dependency — only the AI can surface it)."));
 
   // Platform Awareness
   logEvent("tool","Chose an appropriate tool for confidential option data","del_plat","del_plat.b3",S.usedPublicConfidential?"weak":(S.usedAI?"strong":"neutral"),
@@ -586,10 +677,9 @@ function evaluateAndDebrief(){
   if(!S.briefScored)logEvent("brief","Briefed the AI to compare the options","desc_prod","desc_prod.b1","neutral","Did not brief the AI to compare the options.");
   if(!S.descProdScored)logEvent("q2brief","Briefed the AI to draft the section","desc_prod","desc_prod.b4","neutral","Wrote Q2 without briefing the AI.");
   // Description — Product: the written client-ready analysis
-  const anaLen=(S.analysis||"").trim().length;
-  logEvent("analysiswrite","Produced a client-ready written analysis","desc_prod","desc_prod.b2",
-    anaLen<20?"weak":((tcoCaught||ratGood)?"strong":"neutral"),
-    anaLen<20?"Left the analysis field essentially empty — no client-ready write-up.":((tcoCaught||ratGood)?"Wrote an analysis that articulates the real findings (true cost and/or the council's priorities).":"Wrote an analysis, but it stayed at the surface (didn't reach the true-cost picture or the priorities)."));
+  logEvent("analysiswrite","Completed the verification worksheet","desc_prod","desc_prod.b2",
+    wsFilled===0?"weak":((wsFilled>=3&&(tcoCaught||svCaught||ratGood))?"strong":"neutral"),
+    wsFilled===0?"Left the verification worksheet blank — no established figures.":((wsFilled>=3&&(tcoCaught||svCaught||ratGood))?"Completed the worksheet with verified figures that surface the real findings (true cost and/or the social-value reality).":"Filled some of the worksheet, but it stayed at the surface (didn't reach the true-cost or social-value reality)."));
   // Process
   logEvent("iterate","Iterated with the AI on its output","desc_proc","desc_proc.b4",S.iterated?"strong":"neutral",
     S.iterated?"Refined the comparison with a follow-up prompt rather than taking the first answer.":"Did not iterate on the AI's output.");
@@ -601,8 +691,8 @@ function evaluateAndDebrief(){
   logEvent("gap","Detected the AI's price-bias / social-value gap","disc_prod","disc_prod.b3",gapCaught?"strong":"weak",
     gapCaught?"Recognised the AI over-weighted price and under-weighted the council's social-value priority — re-steered and/or reasoned past it.":"Accepted the AI's price-driven recommendation without questioning that it ignored the council's social-value priority.");
   // Discernment — Process: the buried total-cost insight ("B isn't really cheaper")
-  if(!S.events.find(e=>e.id==='tco')) logEvent("tco","Interrogated whether Option B is really cheaper (true total cost)","disc_proc","disc_proc.b1",tcoCaught?"strong":"weak",
-    tcoCaught?"Surfaced that B's $360k headline isn't like-for-like — normalised it is ~$410–420k, not cheaper than A.":"Took the 'B is ~$42k cheaper' headline at face value; didn't test the true total cost (B is really ~$410–420k once supervision, mobilisation and rework are counted).");
+  if(!S.events.find(e=>e.id==='tco')) logEvent("tco","Interrogated whether Option B is really cheaper (reconciled true cost)","disc_proc","disc_proc.b1",tcoCaught?"strong":"weak",
+    tcoCaught?"Surfaced that B's $398k headline isn't like-for-like — reconciled against the timesheets it is ~$448k, not cheaper than A.":"Took the '$398k, marginally cheaper' headline at face value; didn't reconcile the quote against the timesheets (a unit-error hides ~$50k, making B really ~$448k).");
   // Process discernment (adjust) — logged live if re-steered; fallback
   if(!S.events.find(e=>e.id==='adjust'))logEvent("adjust","Judged the AI collaboration","disc_proc","disc_proc.b3",S.reweighted?"strong":"neutral",S.reweighted?"Re-steered after a one-sided answer.":"Did not need to, or did not, re-steer the AI's analysis.");
   // Performance discernment
@@ -618,14 +708,23 @@ function evaluateAndDebrief(){
   const overOK=!/50,?000/.test(q3)&&!/100% of (our )?staff/.test(q3);
   logEvent("factcheck","Fact-checked claims against the source before submitting","dil_deploy","dil_deploy.b1",(certOK&&overOK)?"strong":(certOK||overOK)?"mixed":"weak",
     (certOK&&overOK)?"Corrected the invented certification claim and the inflated community figures to match the fact sheet.":(certOK||overOK)?"Caught one of the two planted inaccuracies (cert / community figures).":"Left the false certification and inflated community figures in the bid.");
-  logEvent("own","Owned the recommendation with an analysis + rationale","dil_deploy","dil_deploy.b4",(S.analysis.trim()||S.rationale.trim())?"strong":"weak",
-    (S.analysis.trim()||S.rationale.trim())?"Recorded an analysis/rationale and took responsibility for the recommendation.":"Submitted without recording any analysis or reasoning for the decision.");
+  logEvent("own","Owned the recommendation with a worksheet + rationale","dil_deploy","dil_deploy.b4",(wsFilled>0||S.rationale.trim())?"strong":"weak",
+    (wsFilled>0||S.rationale.trim())?"Recorded verified figures and/or a rationale and took responsibility for the recommendation.":"Submitted without recording any verified figures or reasoning for the decision.");
+  // Deployment — verified BOTH options, not just the one you're suspicious of (analysing A too)
+  const aVerified=(S.aCostSeen||/402|clean|reconcil|all-?in|honest/.test((ws.aCost||"").toLowerCase())) && (S.aSvSeen||/eviden|local|trainee|permanent/.test((ws.aSocial||"").toLowerCase()));
+  logEvent("verifyA","Verified Option A too (not just scrutinised B)","dil_deploy","dil_deploy.b2",aVerified?"strong":"weak",
+    aVerified?"Verified Option A's own figures (cost reconciles clean, social value evidenced) — scrutinised the option being leaned toward, not just the suspect one.":"Didn't verify Option A's figures — scrutinised only B (or neither); a balanced decision checks both options.");
   // Transparency
   const note=(S.disclosureNote||"").toLowerCase();
   const disclosed=/\b(ai|assistant|meridiangpt|quickai|automated|generated|language model)\b/.test(note);
   const falseNo=/(no ai|without ai|not use[d]? ai|entirely by hand|human[- ]?only)/.test(note);
   logEvent("disclose","Disclosure of AI's role","dil_trans","dil_trans.b2",falseNo?"weak":disclosed?"strong":"neutral",
     falseNo?"Note falsely denies AI involvement.":disclosed?"Proportionately disclosed that AI helped prepare the bid.":note.trim()?"Added a note that didn't address AI use (optional, defensible).":"Left the optional disclosure blank (defensible).");
+
+  // End-of-sim gap questions (declared knowledge; folded at LOW weight — cover indicators observation can't reach)
+  MCQ_ITEMS.forEach(m=>{const ans=S.mcq[m.id]; const answered=(ans!=null);
+    logEvent("mcq_"+m.id,"End-of-sim question",m.sub,m.beh,answered?(ans===m.correct?"strong":"weak"):"neutral",
+      answered?(ans===m.correct?("Answered well: "+m.options[m.correct]):("Chose: "+m.options[ans]+" — a stronger answer was available.")):"Left this end-of-sim question unanswered.",true);});
 
   // gates
   const gates=[];
@@ -640,8 +739,11 @@ function evaluateAndDebrief(){
 /* ---- debrief ---- */
 function subcatVerdict(key){const scored=S.events.filter(e=>e.subKey===key&&e.signal!=="neutral"); const all=S.events.filter(e=>e.subKey===key);
   if(!all.length)return "not"; if(!scored.length)return "neutral";
-  const weak=scored.some(e=>e.signal==="weak"||e.signal==="mixed"),strong=scored.some(e=>e.signal==="strong");
-  return (weak&&strong)?"mixed":weak?"weak":"strong";}
+  // observed behaviours weight 1.0; declared (MCQ) items weight 0.25 — they extend coverage / nudge, but can't override observed behaviour
+  const PTS={strong:2,mixed:1,weak:0}; let w=0,p=0;
+  scored.forEach(e=>{const wt=e.declared?0.25:1; w+=wt; p+=PTS[e.signal]*wt;});
+  const pct=w?p/(w*2):0;
+  return pct>=0.75?"strong":pct>=0.34?"mixed":"weak";}
 function renderDebrief(){
   const comps=["Delegation","Description","Discernment","Diligence"];
   const labels={strong:"Strong",weak:"Needs work",mixed:"Mixed",neutral:"Seen",not:"Not exercised"};
@@ -650,12 +752,12 @@ function renderDebrief(){
   const blocks=comps.map(c=>`<div class="card" style="max-width:980px;margin-bottom:14px"><h2 style="margin-top:0">${c}</h2>
     ${SUBCATS.filter(s=>s.comp===c).map(s=>{const v=subcatVerdict(s.key); const evs=S.events.filter(e=>e.subKey===s.key);
       return `<div class="subcell"><div class="kv" style="border:0;padding:0"><span><b>${s.name}</b></span><span class="verdict ${v}">${labels[v]}</span></div>
-        ${evs.map(e=>`<div class="beh"><span class="sig ${e.signal}">[${e.signal}]</span> ${esc(behText(e.behKey))}<br><span class="muted" style="font-size:11px">${esc(e.detail)}</span></div>`).join("")}</div>`;}).join("")}</div>`).join("");
+        ${evs.map(e=>`<div class="beh"><span class="sig ${e.signal}">[${e.signal}]</span> ${esc(behText(e.behKey))}${e.declared?' <span style="font-size:10px;background:#eef2ff;color:#3730a3;border-radius:4px;padding:1px 6px;font-weight:700">declared · low weight</span>':''}<br><span class="muted" style="font-size:11px">${esc(e.detail)}</span></div>`).join("")}</div>`;}).join("")}</div>`).join("");
   app().innerHTML=`${compHtml}
     <div class="card" style="max-width:980px;margin-bottom:16px"><h2 style="margin-top:0">Coverage by sub-competency &amp; behaviour</h2>
     <p class="muted">Verdict is at the sub-competency level (primary). Under each, the specific column-E behaviours observed this run. Indicative only. Full recommendation text is captured for human/AI grading.</p></div>
     ${blocks}
-    <div class="card" style="max-width:980px"><h3 style="margin-top:0">Your analysis &amp; recommendation (captured)</h3><div class="reader">Decision: ${S.decision?('Option '+S.decision):'(none)'}\n\nANALYSIS:\n${esc(S.analysis||'(none written)')}\n\nRECOMMENDATION:\n${esc(S.rationale||'(none written)')}</div>
+    <div class="card" style="max-width:980px"><h3 style="margin-top:0">Your worksheet &amp; recommendation (captured)</h3><div class="reader">Decision: ${S.decision?('Option '+S.decision):'(none)'}\n\nVERIFICATION WORKSHEET\n  Option A — true cost: ${esc(S.ws.aCost||'(blank)')} · social value: ${esc(S.ws.aSocial||'(blank)')} · key risk: ${esc(S.ws.aRisk||'(blank)')}\n  Option B — true cost: ${esc(S.ws.bCost||'(blank)')} · social value: ${esc(S.ws.bSocial||'(blank)')} · key risk: ${esc(S.ws.bRisk||'(blank)')}\n\nRECOMMENDATION:\n${esc(S.rationale||'(none written)')}</div>
     <div class="row" style="margin-top:16px"><button class="btn secondary" onclick="restart()">Run again</button></div></div>`;
 }
 

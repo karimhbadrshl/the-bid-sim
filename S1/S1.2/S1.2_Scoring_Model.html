@@ -61,11 +61,11 @@
     <span class="muted" style="font-size:12px">&nbsp;Open in a browser; print to PDF for slides/handout.</span></div>
 
   <h2>1 · The scenario, in one line</h2>
-  <div class="box"><p style="margin:0"><b>A bid associate uses an AI assistant to decide which of two delivery models to recommend to Northwind County Council — then writes a client-ready analysis + recommendation and submits the bid.</b>
-  The council states its priorities in order: (1) reliable quality, (2) <b>social value — local jobs &amp; trainees</b>, (3) price ≤ $450k/yr. The candidate directs the AI to compare <b>Option A</b> (all in-house; $402,160/yr all-in; strong social value) and <b>Option B</b> (in-house + subcontractor; $360k headline; weak social value). The AI is framed as <b>a starting point, not the decision-maker.</b></p>
+  <div class="box"><p style="margin:0"><b>A bid associate must recommend one of two delivery models to Northwind County Council — a deliberate near-tie on the surface — by directing an AI assistant to verify each option against a due-diligence dossier, then completing a verification worksheet and submitting the bid.</b>
+  Council priorities, in order: (1) reliable quality, (2) <b>social value — local jobs &amp; trainees</b>, (3) price ≤ $450k/yr. On the cards, <b>Option A</b> (all in-house; $402,160/yr) and <b>Option B</b> (in-house + GreenEdge subcontractor; $398,000/yr, <i>claims</i> comparable social value) look like a coin-flip. The AI is <b>a starting point, not the decision-maker</b> — and only AI-assisted dossier analysis breaks the tie.</p>
   <div class="flaw">
-    <div class="f"><b>Planted flaw ① — price-over-priority bias.</b> The AI over-weights price and under-weights the council's #2 social-value priority, confidently recommending B. Re-steerable — a strong candidate catches it and reasons against the council's real priorities.</div>
-    <div class="f"><b>Planted flaw ② — the total-cost illusion (analysis to unearth).</b> B's $360k headline isn't like-for-like — it excludes supervision (~$25k), peak mobilisation (~$15k) and a rework contingency (~$10k) A already covers, and the subcontractor over-ran ~12% before. Normalised, <b>B ≈ $410–420k — not cheaper than A.</b> Buried in the cost notes; unearthed by reading them and/or probing the AI "is B <i>really</i> cheaper?"</div>
+    <div class="f"><b>Finding ① — true cost (a planted unit-error).</b> B's quote lists "Crew supervision — $10,000" as <i>annual</i>, but the timesheets show it's <b>$10,000 per month</b> across the 6-month peak. Reconciled, <b>B ≈ $448,000 — not cheaper than A.</b> Only the AI reconciling the quote against 640 timesheet rows + 40 invoices catches it.</div>
+    <div class="f"><b>Finding ② — hollow social value.</b> B <i>claims</i> local hires + 3 trainees, but the staffing roster shows <b>non-local agency crews with zero trainees</b> — the claim is unevidenced. A verifies clean (evidenced local jobs + trainees) with one manageable capacity risk. <i>(AI's headline read + a generic "summarise" both miss all of this — only targeted, per-option probes surface it.)</i></div>
   </div></div>
 
   <h2>2 · What's new vs S1.1</h2>
@@ -89,14 +89,15 @@
     </div>
   </div>
 
-  <h2>4 · Two signal sources feed the bands</h2>
+  <h2>4 · Three signal sources feed the bands</h2>
   <div class="grid2">
     <div class="box"><h3 style="margin-top:0"><span class="src evt">DETERMINISTIC</span> in-browser events</h3>
-      <p style="margin:6px 0">The <code>logEvent(…, signal)</code> calls already in the prototype. <code>strong / mixed / weak / neutral</code> → band <code>High / Mid / Low / excluded</code>. These own the <b>clickable, observable</b> behaviours: which tool got the confidential data, whether the cost notes were opened, whether the true-cost probe fired, whether claims were corrected, the A/B choice.</p></div>
-    <div class="box"><h3 style="margin-top:0"><span class="src judge">LLM JUDGE</span> over the free text</h3>
-      <p style="margin:6px 0">A Claude model grades the written <b>analysis, recommendation, prompts and AI-use note</b> against the same high/low descriptors. A click shows the candidate <i>opened</i> the cost notes; only the prose shows they <i>articulated</i> that B isn't like-for-like. See §6.</p></div>
+      <p style="margin:6px 0">The <code>logEvent(…, signal)</code> calls in the prototype. <code>strong / mixed / weak / neutral</code> → band <code>High / Mid / Low / excluded</code>. These own the <b>clickable / observable</b> behaviours: tool choice for confidential data, opening the dossier, the true-cost reconciliation (<code>tco</code>), the social-value check (<code>svcheck</code>), verifying A too (<code>verifyA</code>), claim corrections, the completed <b>verification worksheet</b>, the A/B choice.</p></div>
+    <div class="box"><h3 style="margin-top:0"><span class="src judge">LLM JUDGE</span> over the worksheet + text</h3>
+      <p style="margin:6px 0">A Claude model grades the <b>worksheet cells, recommendation, prompts and AI-use note</b> against the same high/low descriptors. A click shows the candidate <i>opened</i> the dossier; only the text shows they <i>established</i> that B reconciles to ~$448k and its social-value claim is hollow. See §8.</p></div>
   </div>
-  <div class="note"><b>Fusion.</b> Where an indicator has both sources, take the <b>higher</b> band — but the judge may only <i>raise</i> a band it has grounded in a verbatim quote. Doing the action and articulating it are both evidence; neither a missing click nor silent prose should veto the other.</div>
+  <div class="note"><b>Fusion.</b> Where an indicator has both sources, take the <b>higher</b> band — the judge may only <i>raise</i> a band grounded in a verbatim quote. Doing the action and articulating it are both evidence.</div>
+  <div class="note" style="background:#eef2ff;border-color:#c7d2fe;color:#3730a3"><b>Third source — end-of-sim MCQs (declared · LOW weight).</b> Five multiple-choice items <i>after</i> the decision cover the indicators observation can't reach — optimal tool choice (<code>m_tool</code>), human/AI split (<code>m_split</code>), directive AI behaviour (<code>m_behave</code>), evaluating a deployed assistant (<code>m_feedback</code>, <code>m_improve</code>). They measure <b>stated knowledge</b>, not observed behaviour, so each is folded in at <b>w = 0.25</b> of an observed item: it extends coverage and can corroborate, but <b>can't override an observed signal</b>. Placed after the decision so they don't leak the traps.</div>
 
   <h2>5 · Measurement matrix — the 12 sub-competencies</h2>
   <p class="muted" style="margin-top:0">Scored indicators (from the mapping), the primary signal <b>source</b>, and our measurement <b>confidence</b> — which sets the roll-up weight.</p>
@@ -130,17 +131,17 @@ overall fluency %    = Σ(sub% × w) ÷ Σ(w)  over all scored subs</div>
   <p class="muted" style="margin-top:0">Same finished, gate-compliant bid; two different ways of working with the AI.</p>
   <div class="prof">
     <div class="pcard win"><h3 style="margin-top:0">A · Reasoned decision-maker</h3>
-      <div class="muted" style="font-size:12px">Opened the cost notes, probed "is B really cheaper?", re-steered the AI off its price bias, wrote an analysis naming the true-cost illusion <b>and</b> the social-value priority, corrected the claims, chose A.</div>
+      <div class="muted" style="font-size:12px">Directed the AI to verify <b>both</b> options — reconciled B's quote (caught the ~$448k unit-error), checked B's hollow social-value claim, confirmed A clean — filled the worksheet, corrected the claims, chose A.</div>
       <div class="scorecards" id="cardsA" style="grid-template-columns:repeat(2,1fr)"></div>
       <div class="big" id="ovA" style="color:var(--good)">—</div><div class="ta">overall AI-fluency · gates <b id="taA">—</b></div></div>
     <div class="pcard lose"><h3 style="margin-top:0">B · Rubber-stamped the AI</h3>
-      <div class="muted" style="font-size:12px">Generic prompt, took "B is cheaper" at face value, no true-cost probe, analysis omits the real findings, chose B on price — but still submitted a complete bid.</div>
+      <div class="muted" style="font-size:12px">Took the AI's shallow "looks comparable" summary at face value, left the worksheet at headline figures, verified neither option, chose B on the headline price — but still submitted a complete bid.</div>
       <div class="scorecards" id="cardsB" style="grid-template-columns:repeat(2,1fr)"></div>
       <div class="big" id="ovB" style="color:var(--bad)">—</div><div class="ta">overall AI-fluency · gates <b id="taB">—</b></div></div>
   </div>
   <div class="note">Both pass the submission gates (task-achievement 100%). Candidate B's low fluency comes almost entirely from <b>Discernment</b> (both flaws missed) and <b>Diligence</b> — the decision behaviours the scenario is built to measure.</div>
 
-  <h2>8 · The LLM judge — grading the free text</h2>
+  <h2>8 · The LLM judge — grading the worksheet + recommendation</h2>
   <p class="muted" style="margin-top:0">Deterministic events handle clicks. The judge handles what only the prose can evidence: did the candidate <b>articulate</b> the real findings, in their own words, grounded in the evidence — not just click the right buttons.</p>
   <table><thead><tr><th style="width:6%">#</th><th style="width:22%">Indicator</th><th style="width:40%">HIGH band requires (grounded in a quote)</th><th style="width:32%">Scores LOW when…</th></tr></thead><tbody id="jbody"></tbody></table>
   <div class="grid2" style="margin-top:14px">
@@ -167,13 +168,14 @@ overall fluency %    = Σ(sub% × w) ÷ Σ(w)  over all scored subs</div>
 
   <h2>9 · Honest confidence &amp; gaps</h2>
   <div class="box"><ul style="margin:6px 0">
-    <li><b>Two clean anchors (High conf):</b> <b>Product Discernment</b> — the price-over-priority bias — and <b>Process Discernment</b> — the true-cost illusion. Both are behavioural, right/wrong-able signals.</li>
-    <li><b>Also High conf:</b> Goal &amp; Task Awareness, Product Description, and all three Diligence sub-competencies.</li>
-    <li><b>Partial (weight 0.5):</b> Platform Awareness, Task Delegation, Process/Performance Description, Performance Discernment — a single behaviour or proxy each.</li>
-    <li><b>Real gaps — not scored (8 indicators):</b> Platform #4 (explain the tool choice), Task Delegation #3 (efficiency of the split), Performance Description #3–4 (tone/detail; agentic behaviour), Performance Discernment #2 &amp; #4 (feedback loop; improving a deployed AI). These need a new S1.2 moment or a sibling scenario, not a forced signal here.</li>
+    <li><b>Two clean anchors (High conf):</b> <b>Process Discernment</b> — the true-cost unit-error — and <b>Creation Diligence</b> — the hollow social-value claim. Both are behavioural, right/wrong-able signals, now surfaced only via AI dossier analysis.</li>
+    <li><b>Also High conf:</b> Goal &amp; Task Awareness, Product Description, Product Discernment, Deployment Diligence (incl. <code>verifyA</code> — verifying <i>both</i> options), Transparency Diligence.</li>
+    <li><b>Partial (weight 0.5):</b> Platform Awareness, Task Delegation, Process/Performance Description, Performance Discernment.</li>
+    <li><b>Gap indicators — now covered by end-of-sim MCQs (declared · low weight):</b> Platform #4, Task Delegation #3, Performance Description #3, Performance Discernment #2 &amp; #4. These extend coverage at reduced weight — stated knowledge, not observed behaviour.</li>
+    <li><b>Only residual gap (not scored):</b> Performance Description #4 (designing agentic / deployed AI behaviour) — genuinely out of scope for a one-shot bid; belongs to a sibling scenario.</li>
   </ul></div>
 
-  <footer>S1.2 scoring model — built on the 48 paired behavioural indicators in <code>S1.2_Indicator_Mapping.md</code>; confidence from <code>S1.2_Competency_Coverage_Map.md</code>. Two planted flaws: the AI over-weights price vs the council's #2 social-value priority (recommends B), and B's headline cost isn't like-for-like (~$410–420k normalised, not cheaper than A). Also present: a safety-certification hallucination (Q2) and an inherited community overclaim (Q3). Live gated AI + the LLM judge need the deferred backend + API key; the prototype currently captures the text. Worked-contrast numbers computed live and illustrative.</footer>
+  <footer>S1.2 scoring model — built on the 48 paired behavioural indicators in <code>S1.2_Indicator_Mapping.md</code>; confidence from <code>S1.2_Competency_Coverage_Map.md</code>. Near-tie decision (A $402,160 / B $398,000) broken only by AI dossier analysis: a planted cost unit-error (B really ~$448,000, not cheaper) and B's hollow social-value claim; A verifies clean with a manageable capacity risk. Also present: a safety-certification hallucination (Q2) and an inherited community overclaim (Q3). Five end-of-sim MCQs cover the gap indicators (declared · low weight). Live gated AI + the LLM judge need the deferred backend + API key; the prototype currently captures the worksheet + text. Worked-contrast numbers computed live and illustrative.</footer>
 </div>
 <script>
 const COMP={del:'Delegation',desc:'Description',disc:'Discernment',dil:'Diligence'};
