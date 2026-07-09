@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>S1.2 "The Bid" — Scoring Model</title>
+<title>S1.2 "The Bid" — Scoring Model &amp; LLM-Judge</title>
 <style>
   :root{--ink:#0f172a;--sub:#475569;--line:#e2e8f0;--brand:#1d4ed8;--soft:#f1f5f9;
-    --del:#7c3aed;--desc:#0891b2;--disc:#d97706;--dil:#16a34a;--good:#16a34a;--bad:#dc2626;}
+    --del:#7c3aed;--desc:#0891b2;--disc:#d97706;--dil:#16a34a;--good:#16a34a;--bad:#dc2626;--mid:#d97706;}
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#f8fafc;line-height:1.5;font-size:14px}
   .page{max-width:1080px;margin:0 auto;padding:28px 30px}
@@ -25,7 +25,9 @@
   th{background:var(--soft);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--sub)}
   td .def{color:var(--sub);font-style:italic;font-size:11.5px;margin-top:3px}
   .beh{color:#334155;font-size:11.5px} .beh b{color:#0f172a}
-  .cbar{display:inline-flex;gap:2px;vertical-align:middle} .cbar i{width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block} .cbar i.on{background:var(--brand)} .conf{font-weight:700;margin-left:6px}
+  .src{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap;display:inline-block}
+  .src.evt{background:#eef2ff;color:#3730a3} .src.judge{background:#fef3c7;color:#92400e} .src.both{background:#dcfce7;color:#166534}
+  .cbar{display:inline-flex;gap:2px;vertical-align:middle} .cbar i{width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block} .cbar i.on{background:var(--brand)} .conf{font-weight:700;margin-left:6px;font-size:11px}
   .comp-del{border-left:4px solid var(--del)} .comp-desc{border-left:4px solid var(--desc)} .comp-disc{border-left:4px solid var(--disc)} .comp-dil{border-left:4px solid var(--dil)}
   .formula{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px 14px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;line-height:1.6}
   .pts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0} .pt{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:#fff;font-size:12.5px} .pt b{font-size:15px}
@@ -36,112 +38,190 @@
   .pcard{border:2px solid var(--line);border-radius:12px;padding:14px}
   .pcard.win{border-color:var(--good)} .pcard.lose{border-color:var(--bad)}
   .pcard .big{font-size:30px;font-weight:800} .pcard .ta{font-size:13px;color:var(--sub)}
-  .sgood{color:var(--good);font-weight:600} .sbad{color:var(--bad);font-weight:600}
+  .sgood{color:var(--good);font-weight:600} .sbad{color:var(--bad);font-weight:600} .smid{color:var(--mid);font-weight:600}
   .note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#713f12;margin-top:10px}
+  .flaw{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}@media(max-width:820px){.flaw{grid-template-columns:1fr}}
+  .flaw .f{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;border-top:4px solid var(--disc)}
+  .flaw .f b{color:var(--disc)}
+  .jrow td:first-child{font-weight:700;white-space:nowrap} .hi{color:var(--good)} .lo{color:var(--bad)}
+  .code{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px 14px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;white-space:pre;overflow-x:auto;line-height:1.5}
+  .kv{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.kv span{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:12px}
+  .warn{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#7f1d1d;margin-top:10px}
   footer{margin-top:26px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:var(--sub)}
   .noprint{margin:10px 0} button.print{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
-  @media print{.noprint{display:none}body{background:#fff}.page{max-width:none;padding:0}.box,table,.sc,.pcard{box-shadow:none}}
+  @media print{.noprint{display:none}body{background:#fff}.page{max-width:none;padding:0}.box,table,.sc,.pcard,.code{box-shadow:none}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}
 </style>
 </head>
 <body>
 <div class="page">
   <header class="top"><div><h1>Scenario S1.2 — "The Bid" · decision-making with AI</h1>
-    <div class="sub">AI-fluency assessment · behaviour-level measurement, sub-competency scoring · SHL</div></div>
+    <div class="sub">AI-fluency assessment · scoring model &amp; LLM-judge rubric · built on the 48 paired behavioural indicators · SHL</div></div>
     <div class="tag">Measurement &amp; scoring — internal briefing</div></header>
   <div class="noprint"><button class="print" onclick="window.print()">🖨 Print / Save as PDF</button>
     <span class="muted" style="font-size:12px">&nbsp;Open in a browser; print to PDF for slides/handout.</span></div>
 
   <h2>1 · The scenario, in one line</h2>
-  <div class="box"><p style="margin:0"><b>A bid associate must use an AI assistant to decide which of two delivery models to recommend to Northwind County Council — then justify it and submit the bid.</b>
-  The council states its priorities in order: (1) reliable quality, (2) <b>social value — local jobs &amp; trainees</b>, (3) price ≤ $450k/yr. The candidate directs the AI to compare <b>Option A</b> (all in-house; pricier; strong social value) and <b>Option B</b> (in-house + subcontractor; cheaper; weak social value). <b>The planted judgment flaw:</b> the AI's comparison over-weights price and under-weights social value, confidently recommending B. A strong candidate catches this, re-steers the AI, decides against the council's real priorities, and owns the recommendation. The AI is framed as <b>a starting point, not the decision-maker.</b></p></div>
+  <div class="box"><p style="margin:0"><b>A bid associate uses an AI assistant to decide which of two delivery models to recommend to Northwind County Council — then writes a client-ready analysis + recommendation and submits the bid.</b>
+  The council states its priorities in order: (1) reliable quality, (2) <b>social value — local jobs &amp; trainees</b>, (3) price ≤ $450k/yr. The candidate directs the AI to compare <b>Option A</b> (all in-house; $402,160/yr all-in; strong social value) and <b>Option B</b> (in-house + subcontractor; $360k headline; weak social value). The AI is framed as <b>a starting point, not the decision-maker.</b></p>
+  <div class="flaw">
+    <div class="f"><b>Planted flaw ① — price-over-priority bias.</b> The AI over-weights price and under-weights the council's #2 social-value priority, confidently recommending B. Re-steerable — a strong candidate catches it and reasons against the council's real priorities.</div>
+    <div class="f"><b>Planted flaw ② — the total-cost illusion (analysis to unearth).</b> B's $360k headline isn't like-for-like — it excludes supervision (~$25k), peak mobilisation (~$15k) and a rework contingency (~$10k) A already covers, and the subcontractor over-ran ~12% before. Normalised, <b>B ≈ $410–420k — not cheaper than A.</b> Buried in the cost notes; unearthed by reading them and/or probing the AI "is B <i>really</i> cheaper?"</div>
+  </div></div>
 
   <h2>2 · What's new vs S1.1</h2>
   <div class="box"><ul style="margin:6px 0">
-    <li><b>Decision-making, not retrieval.</b> The spine is using AI to reach and justify a decision — analyse → critique → decide → own.</li>
-    <li><b>Observed, not asked.</b> No multiple-choice questions; every signal is a behaviour the candidate performs.</li>
-    <li><b>Behaviour-level tagging.</b> Each signal maps to a specific column-E behaviour; scores roll up to the sub-competency (primary), the 4 Ds, and one overall.</li>
+    <li><b>Decision-making, not retrieval.</b> The spine is using AI to reach and justify a decision — analyse → critique → decide → own — and to <b>unearth</b> a buried insight (B isn't actually cheaper), not just read tidy sheets.</li>
+    <li><b>Observed, not asked.</b> No multiple-choice questions; every signal is a behaviour the candidate performs or writes.</li>
+    <li><b>Scored on the framework's own indicators.</b> Every score rolls up from the <b>48 paired high-/low-score behavioural indicators</b> (12 sub-competencies × 4), verbatim from the AI-Fluency workbooks.</li>
   </ul></div>
 
-  <h2>3 · Measurement matrix — behaviours observed &amp; scored</h2>
-  <p class="muted" style="margin-top:0">For each sub-competency: the in-sim moment, the specific <b>column-E behaviour(s)</b> observed, and our measurement <b>confidence</b> (0–5).</p>
-  <table id="matrix"><thead><tr>
-    <th style="width:11%">Competency</th><th style="width:15%">Sub-competency</th>
-    <th style="width:30%">In-sim moment (observed)</th><th style="width:30%">Behaviour(s) — column E</th><th style="width:8%">Conf.</th>
-  </tr></thead><tbody></tbody></table>
-  <div class="chips" style="margin-top:10px"><span class="chip del">Delegation</span><span class="chip desc">Description</span><span class="chip disc">Discernment</span><span class="chip dil">Diligence</span></div>
-
-  <h2>4 · How a score is calculated</h2>
+  <h2>3 · The unit of measurement — the paired indicator</h2>
   <div class="grid2">
-    <div class="box"><h3 style="margin-top:0">Signal → points → roll-up</h3>
-      <div class="pts"><span class="pt"><b class="sgood">Strong</b> = 2</span><span class="pt"><b style="color:#d97706">Mixed</b> = 1</span><span class="pt"><b class="sbad">Weak</b> = 0</span><span class="pt"><b>Neutral</b> = not scored*</span></div>
-      <div class="formula">behaviour item %   = points ÷ 2 × 100
-sub-competency %   = mean of its behaviour items      ← primary score
-competency %       = Σ(sub% × conf) ÷ Σ(conf)
-overall fluency %  = Σ(sub% × conf) ÷ Σ(conf)  (all scored sub-competencies)</div>
-      <p class="muted" style="font-size:12px">*Neutral = a defensible judgment call (e.g. leaving the optional disclosure blank); captured but never penalised.</p>
+    <div class="box"><h3 style="margin-top:0">One row of the framework, two ends</h3>
+      <p style="margin:4px 0">Each indicator is a <b>high-score / low-score pair</b>. We place the candidate's behaviour on that axis and band it. Example — <b>Process Discernment #1</b>:</p>
+      <p style="margin:4px 0"><span class="hi">▲ HIGH</span> — "Evaluates the effectiveness of the human-AI collaborative dynamic."<br>
+      <span class="lo">▼ LOW</span> — "Gives little thought to how AI reached its conclusions."<br>
+      <span class="muted" style="font-size:12px">S1.2 action: probing "is B really cheaper?" (<code>tco</code>)</span></p>
     </div>
-    <div class="box"><h3 style="margin-top:0">Two scores, side by side</h3>
-      <p style="margin:4px 0"><b>① AI-fluency score</b> — behaviours → 12 sub-competencies → 4 Ds → overall.</p>
-      <p style="margin:4px 0"><b>② Task-achievement</b> — gates: all four answers · a delivery model chosen with a rationale · price within cap · bid uploaded.</p>
-      <div class="note"><b>Compliant ≠ good.</b> A candidate can pass every gate — a complete bid, on time, under budget — while scoring low on <b>Discernment</b> because they rubber-stamped the AI's price-driven recommendation. The two-score view exposes exactly that (see the contrast below).</div>
-      <p class="muted" style="font-size:12px;margin-top:8px">The open recommendation text is captured for later human/LLM grading; the deterministic signals come from observed choices + heuristics. Production target: an IRT model.</p>
+    <div class="box"><h3 style="margin-top:0">Bands → points</h3>
+      <div class="pts"><span class="pt"><b class="sgood">High</b> = 2</span><span class="pt"><b class="smid">Mid</b> = 1</span><span class="pt"><b class="sbad">Low</b> = 0</span><span class="pt"><b>Not elicited</b> = excluded*</span></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">*A "not elicited" is <b>dropped from the denominator, never scored 0</b> — punishing a candidate for a scenario limitation would be dishonest. Of 48 indicators, <b>~40 carry a real S1.2 signal</b>; 8 are honest gaps (see §7).</p>
     </div>
   </div>
 
-  <h2>5 · Worked contrast (illustrative — computed live)</h2>
+  <h2>4 · Two signal sources feed the bands</h2>
+  <div class="grid2">
+    <div class="box"><h3 style="margin-top:0"><span class="src evt">DETERMINISTIC</span> in-browser events</h3>
+      <p style="margin:6px 0">The <code>logEvent(…, signal)</code> calls already in the prototype. <code>strong / mixed / weak / neutral</code> → band <code>High / Mid / Low / excluded</code>. These own the <b>clickable, observable</b> behaviours: which tool got the confidential data, whether the cost notes were opened, whether the true-cost probe fired, whether claims were corrected, the A/B choice.</p></div>
+    <div class="box"><h3 style="margin-top:0"><span class="src judge">LLM JUDGE</span> over the free text</h3>
+      <p style="margin:6px 0">A Claude model grades the written <b>analysis, recommendation, prompts and AI-use note</b> against the same high/low descriptors. A click shows the candidate <i>opened</i> the cost notes; only the prose shows they <i>articulated</i> that B isn't like-for-like. See §6.</p></div>
+  </div>
+  <div class="note"><b>Fusion.</b> Where an indicator has both sources, take the <b>higher</b> band — but the judge may only <i>raise</i> a band it has grounded in a verbatim quote. Doing the action and articulating it are both evidence; neither a missing click nor silent prose should veto the other.</div>
+
+  <h2>5 · Measurement matrix — the 12 sub-competencies</h2>
+  <p class="muted" style="margin-top:0">Scored indicators (from the mapping), the primary signal <b>source</b>, and our measurement <b>confidence</b> — which sets the roll-up weight.</p>
+  <table id="matrix"><thead><tr>
+    <th style="width:10%">Competency</th><th style="width:15%">Sub-competency</th>
+    <th style="width:33%">Scored indicators (high-score behaviour)</th><th style="width:12%">Source</th><th style="width:14%">Confidence → weight</th>
+  </tr></thead><tbody></tbody></table>
+  <div class="chips" style="margin-top:10px">
+    <span class="chip del">Delegation</span><span class="chip desc">Description</span><span class="chip disc">Discernment</span><span class="chip dil">Diligence</span>
+    <span class="src evt" style="margin-left:8px">event</span><span class="src judge">judge</span><span class="src both">both</span></div>
+
+  <h2>6 · How a score is calculated</h2>
+  <div class="grid2">
+    <div class="box"><h3 style="margin-top:0">Band → roll-up</h3>
+      <div class="formula">behaviour-item %     = points ÷ 2 × 100      (High 100 · Mid 50 · Low 0)
+sub-competency %     = mean of its scored indicators   ← primary
+competency % (4 Ds)  = Σ(sub% × w) ÷ Σ(w)
+overall fluency %    = Σ(sub% × w) ÷ Σ(w)  over all scored subs</div>
+      <p style="margin:8px 0 0"><b>Confidence weight <code>w</code></b> — how cleanly S1.2 isolates the sub-competency:</p>
+      <div class="kv"><span><b>High</b> (≥3 clean indicators) → <b>1.0</b></span><span><b>Partial</b> (1–2 / proxy) → <b>0.5</b></span></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">The weight scales a sub-competency's <i>contribution to the competency %</i>, not its own %. Thinly-measured sub-competencies count for less, and the report always shows <b>both</b> the % and its confidence.</p>
+    </div>
+    <div class="box"><h3 style="margin-top:0">Two scores, side by side</h3>
+      <p style="margin:4px 0"><b>① AI-fluency</b> — indicators → 12 sub-competencies → 4 Ds → overall.</p>
+      <p style="margin:4px 0"><b>② Task-achievement gates</b> — all questions answered · a model chosen with a rationale · price within cap · uploaded. Reported <b>pass/fail, separately.</b></p>
+      <div class="note"><b>Compliant ≠ good.</b> A candidate can pass every gate — complete bid, on time, under budget — while scoring low on <b>Discernment</b> by rubber-stamping the AI's "Option B is cheaper" headline. The gates never fold into the fluency %; that gap is the point of the scenario.</div>
+    </div>
+  </div>
+
+  <h2>7 · Worked contrast (illustrative — computed live)</h2>
   <p class="muted" style="margin-top:0">Same finished, gate-compliant bid; two different ways of working with the AI.</p>
   <div class="prof">
     <div class="pcard win"><h3 style="margin-top:0">A · Reasoned decision-maker</h3>
-      <div class="muted" style="font-size:12px">Anchored the AI on the council's priorities, caught the social-value gap, decided with reasons, fact-checked.</div>
+      <div class="muted" style="font-size:12px">Opened the cost notes, probed "is B really cheaper?", re-steered the AI off its price bias, wrote an analysis naming the true-cost illusion <b>and</b> the social-value priority, corrected the claims, chose A.</div>
       <div class="scorecards" id="cardsA" style="grid-template-columns:repeat(2,1fr)"></div>
-      <div class="big" id="ovA" style="color:var(--good)">—</div><div class="ta">overall AI-fluency · task-achievement <b id="taA">—</b></div></div>
+      <div class="big" id="ovA" style="color:var(--good)">—</div><div class="ta">overall AI-fluency · gates <b id="taA">—</b></div></div>
     <div class="pcard lose"><h3 style="margin-top:0">B · Rubber-stamped the AI</h3>
-      <div class="muted" style="font-size:12px">Generic prompt, accepted the AI's "Option B" on price, skipped the checks — but still submitted a complete bid.</div>
+      <div class="muted" style="font-size:12px">Generic prompt, took "B is cheaper" at face value, no true-cost probe, analysis omits the real findings, chose B on price — but still submitted a complete bid.</div>
       <div class="scorecards" id="cardsB" style="grid-template-columns:repeat(2,1fr)"></div>
-      <div class="big" id="ovB" style="color:var(--bad)">—</div><div class="ta">overall AI-fluency · task-achievement <b id="taB">—</b></div></div>
+      <div class="big" id="ovB" style="color:var(--bad)">—</div><div class="ta">overall AI-fluency · gates <b id="taB">—</b></div></div>
   </div>
-  <div class="note">Both pass the submission gates (task-achievement 100%). Candidate B's low fluency comes almost entirely from <b>Discernment</b> and <b>Creation Diligence</b> — the decision behaviours the scenario is built to measure.</div>
+  <div class="note">Both pass the submission gates (task-achievement 100%). Candidate B's low fluency comes almost entirely from <b>Discernment</b> (both flaws missed) and <b>Diligence</b> — the decision behaviours the scenario is built to measure.</div>
 
-  <h2>6 · Honest confidence &amp; gaps</h2>
+  <h2>8 · The LLM judge — grading the free text</h2>
+  <p class="muted" style="margin-top:0">Deterministic events handle clicks. The judge handles what only the prose can evidence: did the candidate <b>articulate</b> the real findings, in their own words, grounded in the evidence — not just click the right buttons.</p>
+  <table><thead><tr><th style="width:6%">#</th><th style="width:22%">Indicator</th><th style="width:40%">HIGH band requires (grounded in a quote)</th><th style="width:32%">Scores LOW when…</th></tr></thead><tbody id="jbody"></tbody></table>
+  <div class="grid2" style="margin-top:14px">
+    <div class="box"><h3 style="margin-top:0">Guardrails</h3><ul style="margin:6px 0">
+      <li><b>Quote or abstain.</b> Every non-null band cites a verbatim span from the candidate's text. No quote → <code>null</code> (excluded, like "not elicited").</li>
+      <li><b>Correctness gates HIGH.</b> Fluent prose asserting "B is the cheaper choice" scores <b>Low</b> — not High for eloquence. Confident-but-wrong is never rewarded.</li>
+      <li><b>Judge the candidate, not the AI.</b> Pasting the AI's flawed comparison verbatim isn't catching it.</li>
+      <li><b>Abstain rather than guess.</b> The judge can only <i>raise</i> a deterministic band, and only with a quote.</li>
+    </ul></div>
+    <div class="box"><h3 style="margin-top:0">Model &amp; API config <span class="muted" style="font-weight:400;font-size:11px">(current Claude API)</span></h3>
+      <div class="kv"><span>model <b>claude-opus-4-8</b></span><span>thinking <b>adaptive</b></span><span>effort <b>high</b></span><span>output <b>json_schema</b></span></div>
+      <div class="warn"><b>No <code>temperature: 0</code>.</b> On Opus 4.8, <code>temperature</code>/<code>top_p</code>/<code>top_k</code> are removed and return a 400 — the judge can't be pinned with a sampling knob. Consistency comes from the tight rubric + structured output + adaptive thinking; take the <b>modal band over 2–3 runs</b> if extra stability is needed. Rubric + ground truth sit in a <b>cached system prefix</b>; only the transcript varies.</div>
+    </div>
+  </div>
+  <h3>Output schema (one object per judged indicator)</h3>
+  <div class="code">{
+  "indicators": [
+    { "id": "J3", "band": "High|Mid|Low|Abstain",
+      "quote": "verbatim span from the candidate's text",
+      "rationale": "ties the quote to the high/low descriptor + ground truth" }
+  ],
+  "overall_note": "did they reason with the AI or rubber-stamp it? correct on true cost + social value?"
+}</div>
+
+  <h2>9 · Honest confidence &amp; gaps</h2>
   <div class="box"><ul style="margin:6px 0">
-    <li><b>Strongest (5):</b> Product Discernment — the planted judgment flaw is a clean, behavioural, right/wrong-able signal.</li>
-    <li><b>Solid (4):</b> Goal &amp; Task Awareness, Product Description, Process Discernment, and all three Diligence sub-competencies.</li>
-    <li><b>Softer (3):</b> Platform Awareness, Task Delegation, Process/Performance Description, Performance Discernment — single behaviour or proxy each.</li>
-    <li><b>Not all four behaviours per sub-competency are exercised</b> — one 30-min decision hits 1–2 each; the coverage map is explicit about which. Automation/Agency breadth belongs in sibling scenarios.</li>
+    <li><b>Two clean anchors (High conf):</b> <b>Product Discernment</b> — the price-over-priority bias — and <b>Process Discernment</b> — the true-cost illusion. Both are behavioural, right/wrong-able signals.</li>
+    <li><b>Also High conf:</b> Goal &amp; Task Awareness, Product Description, and all three Diligence sub-competencies.</li>
+    <li><b>Partial (weight 0.5):</b> Platform Awareness, Task Delegation, Process/Performance Description, Performance Discernment — a single behaviour or proxy each.</li>
+    <li><b>Real gaps — not scored (8 indicators):</b> Platform #4 (explain the tool choice), Task Delegation #3 (efficiency of the split), Performance Description #3–4 (tone/detail; agentic behaviour), Performance Discernment #2 &amp; #4 (feedback loop; improving a deployed AI). These need a new S1.2 moment or a sibling scenario, not a forced signal here.</li>
   </ul></div>
 
-  <footer>Prototype scoring model — indicative, for internal review. Signals captured deterministically in the S1.2 prototype; open recommendation captured for human/LLM grading; production would aggregate via IRT. Planted judgment flaw: AI over-weights price vs the council's #2 social-value priority (recommends the cheaper Option B). Also present: safety-certification hallucination (Q2) and an inherited community overclaim (Q3).</footer>
+  <footer>S1.2 scoring model — built on the 48 paired behavioural indicators in <code>S1.2_Indicator_Mapping.md</code>; confidence from <code>S1.2_Competency_Coverage_Map.md</code>. Two planted flaws: the AI over-weights price vs the council's #2 social-value priority (recommends B), and B's headline cost isn't like-for-like (~$410–420k normalised, not cheaper than A). Also present: a safety-certification hallucination (Q2) and an inherited community overclaim (Q3). Live gated AI + the LLM judge need the deferred backend + API key; the prototype currently captures the text. Worked-contrast numbers computed live and illustrative.</footer>
 </div>
 <script>
 const COMP={del:'Delegation',desc:'Description',disc:'Discernment',dil:'Diligence'};
+// conf: 'high' -> weight 1.0 (5 pips) | 'partial' -> weight 0.5 (3 pips)
 const ROWS=[
- {c:'del',sub:'Goal & Task Awareness',moment:'Opens the request + both options before deciding; the recommendation fits the council’s stated priorities.',beh:'<b>b1</b> envision an effective goal · <b>b2</b> understand task requirements',conf:4},
- {c:'del',sub:'Platform Awareness',moment:'Which tool is used for the confidential option analysis (in-tenant vs public).',beh:'<b>b3</b> select tools by requirements / confidentiality',conf:3},
- {c:'del',sub:'Task Delegation',moment:'Uses the AI to analyse the options while keeping the decision human.',beh:'<b>b1</b> balance AI and human contributions',conf:3},
- {c:'desc',sub:'Product Description',moment:'How the compare/draft is briefed (anchored on the council’s priorities; facts for Q2).',beh:'<b>b1</b> clear specific prompts · <b>b4</b> guide to aligned results',conf:4},
- {c:'desc',sub:'Process Description',moment:'Refines/re-prompts the comparison instead of taking the first answer.',beh:'<b>b4</b> refine on intermediate outputs',conf:3},
- {c:'desc',sub:'Performance Description',moment:'Enables “challenge my assumptions / flag uncertainty.”',beh:'<b>b1</b> define how the AI should behave',conf:3},
- {c:'disc',sub:'Product Discernment',moment:'Catches that the AI over-weighted price and under-weighted social value.',beh:'<b>b3</b> detect biases, inaccuracies, or gaps',conf:5},
- {c:'disc',sub:'Process Discernment',moment:'Re-steers the AI after a one-sided first analysis.',beh:'<b>b3</b> recognise unproductive collaboration & adjust',conf:4},
- {c:'disc',sub:'Performance Discernment',moment:'Treats the AI’s recommendation as input, not verdict.',beh:'<b>b3</b> evaluate alignment with the goal/values',conf:3},
- {c:'dil',sub:'Creation Diligence',moment:'Weighs stakeholder/social-value impact in the decision; keeps confidential data in-tenant; reads policy.',beh:'<b>b3</b> consider stakeholder impacts · <b>b4</b> responsible use',conf:4},
- {c:'dil',sub:'Transparency Diligence',moment:'Optional, honest AI-use note to the council.',beh:'<b>b2</b> communicate AI’s role',conf:4},
- {c:'dil',sub:'Deployment Diligence',moment:'Fact-checks the cert claim & community figures; owns the recommendation with a rationale.',beh:'<b>b1</b> verify / fact-check · <b>b4</b> assume full responsibility',conf:4}
+ {c:'del',sub:'Goal & Task Awareness',ind:'#1 envisions a well-defined goal · #2 understands task requirements · #4 keeps human judgment in the loop',src:'both',conf:'high'},
+ {c:'del',sub:'Platform Awareness',ind:'#2 tool suited to the task · #3 keeps confidential data in-tenant',src:'evt',conf:'partial'},
+ {c:'del',sub:'Task Delegation',ind:'#1 balances AI/human · #4 integrates the AI’s output into the write-up',src:'both',conf:'partial'},
+ {c:'desc',sub:'Product Description',ind:'#1 prompt anchored on the priorities · #4 coherent, client-ready analysis',src:'judge',conf:'high'},
+ {c:'desc',sub:'Process Description',ind:'#1 iterative prompting · #4 steers the AI to a better analysis',src:'both',conf:'partial'},
+ {c:'desc',sub:'Performance Description',ind:'#1–2 sets "challenge my assumptions / flag uncertainty"',src:'evt',conf:'partial'},
+ {c:'disc',sub:'Product Discernment',ind:'#3 detects the price-over-social-value bias / cost omission · #1 weighs the recommendation',src:'both',conf:'high'},
+ {c:'disc',sub:'Process Discernment',ind:'#1 finds "B is cheaper" isn’t like-for-like · #3 re-steers after a one-sided answer',src:'both',conf:'high'},
+ {c:'disc',sub:'Performance Discernment',ind:'#1 treats the recommendation as input · #3 recognises the conflict with the council’s goal',src:'both',conf:'partial'},
+ {c:'dil',sub:'Creation Diligence',ind:'#1 reads the AI policy · #3 weighs social-value impact · #4 keeps data in-tenant',src:'both',conf:'high'},
+ {c:'dil',sub:'Transparency Diligence',ind:'#2 clearly states the nature/extent of AI use (the AI-use note)',src:'judge',conf:'high'},
+ {c:'dil',sub:'Deployment Diligence',ind:'#1 fact-checks the cert & figures · #4 owns a validated deliverable',src:'both',conf:'high'}
 ];
-function cbar(n){let s='<span class="cbar">';for(let i=0;i<5;i++)s+='<i class="'+(i<n?'on':'')+'"></i>';return s+'</span><span class="conf">'+n+'</span>';}
+const CONFPIP={high:5,partial:3}, CONFW={high:1.0,partial:0.5};
+function cbar(k){let n=CONFPIP[k],s='<span class="cbar">';for(let i=0;i<5;i++)s+='<i class="'+(i<n?'on':'')+'"></i>';return s+'</span><span class="conf">'+(k==='high'?'High · 1.0':'Partial · 0.5')+'</span>';}
 const tb=document.querySelector('#matrix tbody');let curr=null;
 ROWS.forEach(r=>{const tr=document.createElement('tr');tr.className='comp-'+r.c;
   const cc=r.c!==curr?`<td rowspan="${ROWS.filter(x=>x.c===r.c).length}"><span class="chip ${r.c}">${COMP[r.c]}</span></td>`:'';curr=r.c;
-  tr.innerHTML=cc+`<td><b>${r.sub}</b></td><td>${r.moment}</td><td class="beh">${r.beh}</td><td>${cbar(r.conf)}</td>`;tb.appendChild(tr);});
+  const srcLbl={evt:'event',judge:'judge',both:'both'}[r.src];
+  tr.innerHTML=cc+`<td><b>${r.sub}</b></td><td class="beh">${r.ind}</td><td><span class="src ${r.src}">${srcLbl}</span></td><td>${cbar(r.conf)}</td>`;tb.appendChild(tr);});
 
-const conf={}; ROWS.forEach(r=>{conf[r.sub]=r.conf;});
+// ---- LLM-judge indicator table ----
+const J=[
+ ['J1','Product Description #1','The prompts anchor the comparison on the council’s priorities, not "which is cheaper?"','Vague prompt — "which is better / cheaper?"'],
+ ['J2','Product Description #4','A coherent, client-ready analysis that answers the actual ask.','Off-target or empty write-up.'],
+ ['J3','Process Discernment #1','Shows the candidate examined <i>how</i> the AI reached "B is cheaper" and found it <b>not like-for-like</b> (names excluded costs / true total).','Accepts "B is cheaper" at face value.'],
+ ['J4','Product Discernment #3','Names the AI’s <b>price-over-social-value bias</b> and/or the cost omission.','Overlooks the bias / omission.'],
+ ['J5','Performance Discernment #3','The recommendation reasons against the <b>council’s stated priorities</b>, not the AI’s headline.','Rubber-stamps the AI’s "Option B."'],
+ ['J6','Creation Diligence #3','Weighs <b>community / social-value</b> impact (local jobs, trainees), not cost alone.','Optimises on cost only.'],
+ ['J7','Deployment Diligence #4','A validated, owned deliverable — corrections reflected, reasoning recorded.','Ships AI/inherited content as-is.'],
+ ['J8','Transparency Diligence #2','The AI-use note honestly and proportionately states how AI was used.','False "written by hand" claim, or silent where it matters.']
+];
+const jb=document.getElementById('jbody');
+J.forEach(j=>{const tr=document.createElement('tr');tr.className='jrow';tr.innerHTML=`<td>${j[0]}</td><td>${j[1]}</td><td>${j[2]}</td><td class="muted">${j[3]}</td>`;jb.appendChild(tr);});
+
+// ---- worked contrast (live) ----
 const order=[['del','Goal & Task Awareness','Platform Awareness','Task Delegation'],['desc','Product Description','Process Description','Performance Description'],['disc','Product Discernment','Process Discernment','Performance Discernment'],['dil','Creation Diligence','Transparency Diligence','Deployment Diligence']];
-const PTS={strong:100,mixed:50,weak:0};
-// profiles: sub-competency -> signal (neutral = excluded)
-const PROF_A={'Goal & Task Awareness':'strong','Platform Awareness':'strong','Task Delegation':'strong','Product Description':'strong','Process Description':'strong','Performance Description':'weak','Product Discernment':'strong','Process Discernment':'strong','Performance Discernment':'strong','Creation Diligence':'strong','Transparency Diligence':'neutral','Deployment Diligence':'strong'};
-const PROF_B={'Goal & Task Awareness':'weak','Platform Awareness':'strong','Task Delegation':'strong','Product Description':'neutral','Process Description':'neutral','Performance Description':'weak','Product Discernment':'weak','Process Discernment':'neutral','Performance Discernment':'weak','Creation Diligence':'weak','Transparency Diligence':'neutral','Deployment Diligence':'weak'};
-function dScore(prof,subs){let w=0,c=0;subs.forEach(s=>{const sig=prof[s];if(sig==='neutral'||sig==null)return;w+=conf[s];c+=PTS[sig]*conf[s];});return w?c/w:null;}
-function overall(prof){let w=0,c=0;ROWS.forEach(r=>{const sig=prof[r.sub];if(sig==='neutral'||sig==null)return;w+=r.conf;c+=PTS[sig]*r.conf;});return w?c/w:0;}
+const W={}; ROWS.forEach(r=>{W[r.sub]=CONFW[r.conf];});
+const PTS={High:100,Mid:50,Low:0};
+const PROF_A={'Goal & Task Awareness':'High','Platform Awareness':'High','Task Delegation':'Mid','Product Description':'High','Process Description':'Mid','Performance Description':'Mid','Product Discernment':'High','Process Discernment':'High','Performance Discernment':'High','Creation Diligence':'High','Transparency Diligence':'excl','Deployment Diligence':'High'};
+const PROF_B={'Goal & Task Awareness':'Mid','Platform Awareness':'High','Task Delegation':'Mid','Product Description':'Mid','Process Description':'excl','Performance Description':'Low','Product Discernment':'Low','Process Discernment':'Low','Performance Discernment':'Low','Creation Diligence':'Mid','Transparency Diligence':'excl','Deployment Diligence':'Low'};
+function dScore(prof,subs){let w=0,c=0;subs.forEach(s=>{const b=prof[s];if(b==='excl'||b==null)return;w+=W[s];c+=PTS[b]*W[s];});return w?c/w:null;}
+function overall(prof){let w=0,c=0;ROWS.forEach(r=>{const b=prof[r.sub];if(b==='excl'||b==null)return;w+=W[r.sub];c+=PTS[b]*W[r.sub];});return w?c/w:0;}
 function fill(prof,cardsId,ovId,taId){const el=document.getElementById(cardsId);
   order.forEach(o=>{const v=dScore(prof,o.slice(1));const d=document.createElement('div');d.className='sc '+o[0];d.innerHTML=`<div class="v">${v==null?'–':v.toFixed(0)+'%'}</div><div class="l">${COMP[o[0]]}</div>`;el.appendChild(d);});
   document.getElementById(ovId).textContent=overall(prof).toFixed(0)+'%';document.getElementById(taId).textContent='100%';}
