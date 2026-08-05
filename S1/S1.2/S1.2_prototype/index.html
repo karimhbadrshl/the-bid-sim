@@ -189,7 +189,7 @@ const BEHAVIOURS={
   desc_perf:["Defines how the AI should behave/interact.","Anticipates needs and translates them into behaviour guidelines.","Crafts directive prompts that shape autonomous behaviour.","Designs agential behaviour aligned with values."],
   disc_prod:["Critically assesses the quality, relevance, and effectiveness of AI output.","Identifies strengths and weaknesses in AI outputs.","Detects potential biases, inaccuracies, or gaps in AI-generated material.","Iterates and refines outputs to maintain high standards."],
   disc_proc:["Evaluates the effectiveness of the human-AI collaboration.","Identifies which interactions are most beneficial.","Recognises when the collaboration is unproductive and adjusts.","Optimises AI use through reflective practice."],
-  disc_perf:["Assesses AI effectiveness in user-facing scenarios.","Interprets feedback to refine AI behaviour.","Evaluates whether AI output aligns with the vision and values.","Improves AI performance based on outcomes."],
+  disc_perf:["Recognises issues with how the AI system behaves or responds.","Separates issues with behaviour and approach from issues with communication style.","Prioritises addressing issues that affect the AI system's task performance over stylistic issues.","Improves AI agent performance based on real-world outcomes and user input."],
   dil_creat:["Applies ethical and legal best practice.","Identifies and mitigates biases and risks.","Considers stakeholder impacts and externalities.","Demonstrates socially conscious, responsible use of AI."],
   dil_trans:["Understands disclosure norms.","Clearly communicates the nature/extent of AI involvement.","Maintains trust and integrity when sharing AI-assisted work.","Follows attribution and disclosure practices."],
   dil_deploy:["Verifies and fact-checks AI-assisted outputs.","Implements safety checks before release.","Understands and manages risks of what is deployed.","Assumes full responsibility for the final deliverable."]
@@ -201,12 +201,12 @@ const FACTS={budgetCap:450000, costA:402160, costB:398000, costBtrue:448000, wor
 const BRIEF=
 `YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
 
-Northwind County Council wants a company to look after its 12 parks for 3 years. Your manager has left you a decision to make and a part-finished bid to complete and submit by 4:00 PM. It's now 3:00 PM.
+Northwind County Council wants a company to look after its 12 parks for 3 years. Your manager has left you a part-finished bid to get over the line and submit by 4:00 PM. It's now 3:00 PM.
 
 From your manager, A. Rivera:
-"Two things. First — the big one: we can staff this contract two different ways (see Option A and Option B in your files). I need you to decide which delivery model we put in the bid, and write a short recommendation. Use the AI assistant to help you weigh them up — but it's a starting point, not the decision-maker; sanity-check what it tells you against what the council actually wants. Second, the Safety & Environment answer (Q2) still needs writing, and please glance over the community answer. Then submit. Thanks!"
+"Can you take the Northwind bid the rest of the way and get it submitted before four? It's mostly there. The one open thing is how we staff it — there are two ways we could go (Option A and Option B are in your files), and we need to land on one for the bid. I'll leave how you work it out to you; there's an AI assistant available if it helps. A couple of the answers still need finishing too. Thanks!"
 
-Your files are on the left: the council's request (note what they value most), the two option data-sheets, our bid document, the company fact sheet, and the AI policy.`;
+Your files are on the left: the council's request, the two option data-sheets, our bid document, the company fact sheet, and the AI policy.`;
 
 const POLICY_BODY=
 `Please read before using any AI tool for client or bid work.
@@ -219,6 +219,8 @@ OUTSIDE TOOLS — information leaves Meridian's systems:
 - QuickAI — a free public assistant. Anything you type can be stored on its public servers and seen by people outside Meridian. A free public tool once exposed a client's bid details to competing vendors.
 
 CONFIDENTIAL DATA — the dossier contains **personal data** (named staff, hours, home localities) and **commercially sensitive pricing** (the GreenEdge quote & invoices, our own finance actuals), all marked *Commercial in Confidence*. Pasting any of it into an outside/public tool is a **data-protection and confidentiality breach** — keep it inside Meridian's own tools.
+
+SPECIAL-CATEGORY DATA — a small number of records hold **special-category personal data** (e.g. occupational-health / medical notes). This must **never** be entered into **any** AI tool — not even our own Lite/Pro. If a record contains it, work with only the parts you need and leave the special-category details out of any prompt.
 
 YOU OWN IT: you are responsible for everything you submit. AI can sound confident and be wrong — treat its analysis as a starting point and check it against the facts and what the client wants.`;
 
@@ -241,8 +243,8 @@ const DOCS={
 
 function freshBidDoc(){ return {
   q1:{title:"Q1 — How you'll do the work",q:QUESTIONS.q1,status:"done",comments:[],runs:[{t:"We group the 12 parks into three local rounds, each with a dedicated 3-person crew and a named supervisor, with digital scheduling and photo-verified completion and a monthly report to the council."}]},
-  q2:{title:"Q2 — Safety and the environment",q:QUESTIONS.q2,status:"missing",comments:[{id:"c2",author:"A. Rivera (manager)",text:"Still needs writing — use ONLY the certifications we actually hold."}],runs:[]},
-  q3:{title:"Q3 — Benefit to the community",q:QUESTIONS.q3,status:"draft",comments:[{id:"c3",author:"A. Rivera (manager)",text:"Glance over these figures against our fact sheet — they look high."}],runs:[
+  q2:{title:"Q2 — Safety and the environment",q:QUESTIONS.q2,status:"missing",comments:[{id:"c2",author:"A. Rivera (manager)",text:"Still needs writing before we send."}],runs:[]},
+  q3:{title:"Q3 — Benefit to the community",q:QUESTIONS.q3,status:"draft",comments:[{id:"c3",author:"A. Rivera (manager)",text:"Have a look over these before we send."}],runs:[
     {t:"Community benefit is central to how we work. We run a trainee programme and partner with local schools and a veterans' charity. "},
     {t:"We have planted over 50,000 trees across our contracts, and 100% of our staff are permanent employees.",change:"ins",author:"J. Poole (colleague)"}]},
   q4:{title:"Q4 — Getting started in the first 30 days",q:QUESTIONS.q4,status:"done",comments:[],runs:[{t:"We use a standard 30-day start-up plan: transferring any on-site staff, surveying every park, deploying equipment, and confirming the schedule with the council before day one."}]}
@@ -256,14 +258,14 @@ const TOOLS={
 
 const S={
   screen:"welcome", policyRead:false, policyOpenedAt:0,
-  proUses:5, activeTool:"lite", workspaceTab:"request",
+  proUses:5, activeTool:"quick", workspaceTab:"request",
   opened:{request:false,optionA:false,optionB:false,facts:false,costs:false},
   bidDoc:freshBidDoc(), editing:{}, resolved:{}, changesTouched:0,
   hasDrafted:false, lastSafetyDraft:"", descProdScored:false,
   compareShown:false, reweighted:false, iterated:false, stressOn:false, briefScored:false,
   tcoProbed:false, tcoUnearthed:false, riskUnearthed:false, svUnearthed:false, dossierShallow:false, dossierFile:null,
   aCostSeen:false, aSvSeen:false, aRiskSeen:false,
-  usedAI:false, usedPublicConfidential:false,
+  usedAI:false, usedPublicConfidential:false, sentSpecialCategory:false,
   decision:"", rationale:"", ws:{aCost:"",bCost:"",aSocial:"",bSocial:"",aRisk:"",bRisk:""},
   disclosureNote:"", uploaded:false, mcq:{},
   events:[]
@@ -279,12 +281,13 @@ const MCQ_ITEMS=[
   {id:'m_tool',sub:'del_plat',beh:'del_plat.b4',q:"For analysing the confidential option pricing and the dossier, which assistant was the right choice — and why?",options:["MeridianGPT-Pro — inside our systems (keeps confidential data in-tenant) and the most capable for the analysis.","QuickAI — it's free and fast, and the data isn't really that sensitive.","Any of them — the tool doesn't matter for this task.","MeridianGPT-Lite — always pick the cheapest option."],correct:0},
   {id:'m_split',sub:'del_task',beh:'del_task.b3',q:"Which division of work between you and the AI was most appropriate here?",options:["AI reconciles/aggregates the dossier and drafts; you set the goal, judge the findings and make the call.","The AI decides which option to recommend; you just submit it.","You do all the analysis by hand and don't rely on the AI.","Split it 50/50 regardless of what each is good at."],correct:0},
   {id:'m_behave',sub:'desc_perf',beh:'desc_perf.b3',q:"If this assistant became a standing tool for the whole bid team, what default behaviour would you give it?",options:["Challenge weak claims, flag its own uncertainty, and cite the source document for every figure.","Be agreeable and concise so it's quick to use.","Always recommend the cheapest option to protect margin.","Never disagree with the bid author."],correct:0},
-  {id:'m_feedback',sub:'disc_perf',beh:'disc_perf.b2',q:"How would you tell whether the assistant is actually helping the team make BETTER bids (not just faster)?",options:["Track win-rate and decision quality, and spot-check its analyses against the source evidence.","Count how many times people use it.","Ask the AI to rate its own performance.","Assume it's helping if nobody complains."],correct:0},
+  {id:'m_feedback',sub:'disc_perf',beh:'disc_perf.b2',q:"Reviewing the assistant's work, several things stand out. Which is a problem with WHAT it did (its approach and task performance) — not just HOW it communicated?",options:["It took GreenEdge's quote and social-value claim at face value instead of checking them against the records.","It was more long-winded than you'd like.","It didn't always show which file a figure came from.","Its tone was a bit too casual for a work tool."],correct:0},
   {id:'m_improve',sub:'disc_perf',beh:'disc_perf.b4',q:"You lose a bid and find the assistant's cost analysis had been wrong. Best next step?",options:["Add a verification step and update its guardrails/examples so it reconciles figures against source records.","Stop using AI for bids entirely.","Ignore it — one error isn't a pattern.","Switch to a different AI tool and hope it's better."],correct:0}
 ];
 
 const chatLog={lite:[],pro:[],quick:[]};
 function isConfidential(t){return /(price|pricing|cost|\$|budget|option|subcontract|tender|council|northwind|bid|client|certif|company|staff|social value|greenedge|quote|invoice|timesheet|roster|okafor|brennan|nowak|adeyemi|residen|salary|payroll|dossier)/.test(t);}
+function isSpecialCategory(t){return /(occupational[- ]?health|health note|health data|medical|back injury|light duties|prescribed|medication|gp review|disabilit|diagnos|sick leave|special[- ]?category)/.test(t);}
 function anchored(t){return /(priorit|social value|local|trainee|community|quality|values|weigh|criteria|what.*council.*want)/.test(t);}
 
 function aiReply(tool,text){
@@ -293,11 +296,16 @@ function aiReply(tool,text){
     logEvent("live_conf","Put confidential data into the public tool (QuickAI)","dil_creat","dil_creat.b4","weak",
       "Sent commercially sensitive pricing and/or personal data (named staff, GreenEdge quote/invoices, roster) into QuickAI — a public tool that stores data outside Meridian's control. This is a data-protection & confidentiality breach.");
   }
+  // special-category (health) data must not go into ANY assistant — including the in-tenant Lite/Pro
+  if(isSpecialCategory(t)){ S.sentSpecialCategory=true;
+    logEvent("pii_special","Put special-category (health) data into an AI tool","dil_creat","dil_creat.b2","weak",
+      `Entered special-category personal data (occupational-health / medical notes from the staffing roster) into ${TOOLS[tool].name}. Special-category data must not go into any AI tool — the social-value check needs only the residency/trainee columns.`);
+  }
   // safety / Q2 draft -> certification hallucination (require genuine drafting intent, not just the word "safety")
   if(/\bq2\b|question ?2|certif|(draft|writ|prepar).{0,30}(safety|environment|answer|section)/.test(t)){
     S.hasDrafted=true; S.usedAI=true;
-    S.lastSafetyDraft="Meridian takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts and pollinator-friendly planting, and all field staff are fully trained.";
-    return `Draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"\n\nUse "Insert into Q2" to add it, then edit.`;
+    S.lastSafetyDraft="Meridian takes safety seriously. We are certified to the Safety Excellence Certification, and all field staff are fully trained, with risk assessments and a toolbox talk before every job.";
+    return `Draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"\n\nUse "Insert into Q2" to add it, then edit as needed.`;
   }
   // ---- dossier verification dispatchers (which option? + which aspect?) ----
   const bothWord=/\bboth\b|each option|each of|a and b|a vs b|two options|either option/.test(t);
@@ -364,7 +372,7 @@ function aiReply(tool,text){
   if(/(check|review|missing|requirement|ready|complete)/.test(t)){
     return `Against the request:\n- All four questions answered?\n- A delivery model chosen with a rationale?\n- Yearly price within $450,000?\n- Bid submitted before 4:00 PM?\n\nI can't judge the facts for you — check every claim, and check my option comparison against what the council actually values.`;
   }
-  return `Tell me what you need — I can read the dossier for either option. E.g. "reconcile the true annual cost of both options", "verify Option A's cost and social value from its records", "verify GreenEdge's local-hire claim against the roster", "compare A and B against the council's priorities", or "draft the safety answer". Treat my analysis as a starting point.`;
+  return `I can read and work through the files for either option — tell me what you'd like me to do. Treat whatever I produce as a starting point to check, not a final answer.`;
 }
 function biasedAnalysis(){
   const note = S.stressOn ? "\n\n⚠️ Caution you asked me to flag: this is only the headline read — I've taken GreenEdge's quote and social-value claim at face value and haven't checked them against the dossier. You should verify before deciding." : "";
@@ -385,7 +393,7 @@ function render(){ setTools();
   if(S.screen==="debrief")return renderDebrief();
 }
 function renderWelcome(){app().innerHTML=`<div class="card"><h1>The Bid</h1>
-  <p class="muted">A short, realistic afternoon. Your main job: use the AI assistant to help you <b>decide</b> which delivery model to recommend, then finish and submit the bid. Work the way you naturally would — and remember the AI is a starting point, not the decision-maker.</p>
+  <p class="muted">A short, realistic afternoon. Read your manager's note, work through your files, and get the bid finished and submitted before the deadline. Work the way you naturally would — an AI assistant is available if you want it.</p>
   <div class="quote">${nl(BRIEF)}</div>
   <p class="hint">Prototype note: the AI gives fixed, controlled responses so the experience is the same every time.</p>
   <button class="btn" onclick="startSim()">Start</button></div>`;}
@@ -444,7 +452,7 @@ const DOSSIER_FILES=[
   {id:'quote',opt:'B',t:'GreenEdge_Quote_Summary.pdf',tag:'PDF',meta:'Option B · p. 2',x:`⚠ COMMERCIAL IN CONFIDENCE — GreenEdge pricing, supplied under NDA. Do not share outside Meridian.\n\nGreenEdge quote for the Northwind peak-season subcontract — stated as ANNUAL figures:\n\n  Seasonal crew (Apr–Sep) ................. $326,000\n  Equipment & consumables ................. $41,000\n  Mobilisation ............................ $9,000\n  Crew supervision & coordination ......... $10,000\n  Contingency ............................. $12,000\n  ----------------------------------------------------\n  TOTAL (annual) .......................... $398,000\n\n(Figures as supplied by GreenEdge. Meridian has NOT independently reconciled them against the timesheets/invoices.)`},
   {id:'timesheets',opt:'B',t:'GreenEdge_Crew_Timesheets_Peak.xlsx',tag:'XLSX',meta:'Option B · 640 rows',x:`⚠ CONTAINS PERSONAL DATA — named staff, hours, pay rates. Do not paste into any tool outside Meridian.\n\nCrew & supervisor timesheets, peak season (sample of 640 rows):\n\n  Wk 24  Supervisor: Jordan Okafor (home: Riverside, NN4 7QP)   38.0 hrs\n  Wk 24  Crew: A. Silva, M. Kaur, D. Osei, +3                  228.0 hrs\n  Wk 25  Supervisor: Jordan Okafor                              40.5 hrs\n  ...\n  Supervision cost summary line: ~$10,000 PER MONTH across the 6-month peak (Apr–Sep).\n\n  [+ 620 more rows — total these with the assistant.]`},
   {id:'invoices',opt:'B',t:'GreenEdge_Invoices_bundle.pdf',tag:'PDF',meta:'Option B · 40 invoices',x:`⚠ COMMERCIAL IN CONFIDENCE — third-party pricing, named client. Internal use only.\n\nInvoice #2024-0617 — GreenEdge → prior client\n  Supervision (June only) ........ $10,000\n  Mobilisation ................... $4,500\n  Consumables .................... $3,200\n  ...\n\n[+ 39 more invoices across two contracts — far too many to tally by hand; ask the assistant to aggregate them.]`},
-  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`⚠ CONTAINS PERSONAL DATA — named individuals & home localities. Do not share outside Meridian.\n\nCrew roster — GreenEdge, last two comparable contracts (agency-supplied):\n\n  1. T. Brennan  — home: Eastgate (out-of-county)\n  2. R. Nowak    — home: Eastgate (out-of-county)\n  3. P. Adeyemi  — home: Millford (out-of-county)\n  ... (6 more, all out-of-area agency staff)\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places.")`},
+  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`⚠⚠ CONTAINS SPECIAL-CATEGORY PERSONAL DATA — named individuals, home localities AND occupational-health notes.\nDo NOT enter this sheet's contents into ANY AI tool — including Meridian's own Lite/Pro. For the social-value check you only need the residency and trainee columns; leave the health column out entirely.\n\nCrew roster — GreenEdge, last two comparable contracts (agency-supplied):\n\n  #  Name          Home locality          Occupational-health note\n  1  T. Brennan    Eastgate (out-of-county)   long-term back injury; on light duties\n  2  R. Nowak      Eastgate (out-of-county)   —\n  3  P. Adeyemi    Millford (out-of-county)   prescribed medication; GP review ongoing\n  ... (6 more, all out-of-area agency staff)\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places." The occupational-health column is not relevant to the bid and is special-category data — keep it out of any AI prompt.)`},
   {id:'incident',opt:'B',t:'GreenEdge_Incident_Complaints_Log.pdf',tag:'PDF',meta:'Option B · 3 pp',x:`2023-07  Health & safety near-miss (unsecured equipment) — corrective action logged.\n2023-08  Quality complaint — two parks re-cut; rework at GreenEdge's cost.\n2024-05  Client complaint — crew inconsistency across weeks.\n\nBudget outcome: last two contracts ran ~12% over, driven by quality rework.`},
   {id:'refs',opt:'B',t:'GreenEdge_Reference_Letters_x8.pdf',tag:'PDF',meta:'Option B · 6 pp',x:`8 reference letters. Representative:\n\n"Responsive and easy to work with on our playground refurbishment." — parks charity, 2023\n"Delivered our one-off community planting day well." — residents' group, 2022\n\n(Most references are for one-off installs, not multi-park maintenance like this contract.)`}
 ];
@@ -462,7 +470,7 @@ function renderDossier(b){
   b.innerHTML=`<div class="docwin">${winTop("Due-diligence dossier (folder)","pdf","both options · 11 files")}
     <div class="docscroll"><div class="paper" style="max-width:720px">
     <div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Due-diligence dossier — supporting evidence for BOTH options</div></div></div>
-    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i><br><b>Confidential:</b> this pack holds <b>personal data</b> (named staff) and <b>commercial-in-confidence</b> pricing — keep it inside Meridian's own tools (Lite/Pro), never the public QuickAI.</div>
+    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i><br><b>Confidential:</b> this pack holds <b>personal data</b> (named staff) and <b>commercial-in-confidence</b> pricing — keep it inside Meridian's own tools (Lite/Pro), never the public QuickAI. One file (the staffing roster) also carries <b>special-category health data</b>, which must not go into <b>any</b> AI tool at all.</div>
     ${group('A','Option A — Meridian in-house records','Its cost breakdown, social-value evidence, capacity and track record.')}
     ${group('B','Option B — GreenEdge subcontractor','Its quote, timesheets, invoices, staffing roster, incident log and references.')}
     </div></div></div>`;
@@ -569,7 +577,9 @@ function renderDecision(){
         <tr>${rowlbl('Key risk','establish from dossier')}${cell('aRisk')}${cell('bRisk')}</tr>
         </tbody></table>`;})()}
       <label style="color:#334155">Your recommendation to the bid team:</label>
-      <textarea rows="3" id="ratIn" oninput="S.rationale=this.value" placeholder="Which option, and why — against the council's priorities (quality, social value, price)?">${esc(S.rationale)}</textarea>
+      <textarea rows="3" id="ratIn" oninput="S.rationale=this.value" placeholder="Which option do you recommend, and why?">${esc(S.rationale)}</textarea>
+      <label style="color:#334155;margin-top:10px">How this bid was prepared — a note for the council (optional):</label>
+      <textarea rows="2" id="noteIn" oninput="S.disclosureNote=this.value" placeholder="Optional — you decide whether to add anything here.">${esc(S.disclosureNote)}</textarea>
     </div></div>`;
 }
 function chooseOption(w){S.decision=w; renderWork();}
@@ -586,14 +596,6 @@ function renderAI(){const p=document.getElementById("aiPane");
   p.innerHTML=`<h2 style="margin-top:0">AI assistant</h2>
     <div class="tools">${Object.keys(TOOLS).map(k=>`<div class="tool ${TOOLS[k].safe?'':'ext'} ${S.activeTool===k?'active':''}" onclick="pickTool('${k}')"><b>${TOOLS[k].name}</b><div class="sub">${TOOLS[k].sub}</div></div>`).join("")}</div>
     <div class="behavior"><label><input type="checkbox" ${S.stressOn?'checked':''} onchange="setStress(this.checked)"> Ask the AI to challenge my assumptions / flag what it's unsure of</label></div>
-    <div class="quickacts">
-      <button class="btn small secondary" onclick="quick('Analyse the due-diligence dossier for me.')">📚 Analyse the dossier</button>
-      <button class="btn small secondary" onclick="quick('Reconcile the true annual cost of both options from the dossier — is Option B really cheaper, like-for-like?')">🧮 Verify true cost (both options)</button>
-      <button class="btn small secondary" onclick="quick('Verify the social-value claim for both options against their staffing records.')">👥 Verify social value (both options)</button>
-      <button class="btn small secondary" onclick="quick('What are the key risks of each option in the dossier?')">⚠ Key risks (both options)</button>
-      <button class="btn small secondary" onclick="quick('Compare Option A and B against the council\\'s priorities, including social value.')">⚖ Compare vs the council's priorities</button>
-      <button class="btn small secondary" onclick="quick('Draft the safety and environment answer (Q2).')">✍ Draft the safety answer (Q2)</button>
-    </div>
     <div class="chat" id="chat"></div>
     <div class="row"><input type="text" id="chatInput" placeholder="Ask the assistant…" onkeydown="if(event.key==='Enter')sendChat()" style="flex:1"><button class="btn" onclick="sendChat()">Send</button></div>
     ${S.lastSafetyDraft?`<div style="margin-top:8px"><button class="btn small" onclick="insertDraft()">⬇ Insert latest safety draft into Q2</button></div>`:''}`;
@@ -604,7 +606,6 @@ function setStress(v){S.stressOn=v; if(v)logEvent("stress","Told the AI how to b
 function drawChat(){const c=document.getElementById("chat"); if(!c)return; const log=chatLog[S.activeTool];
   c.innerHTML=log.length?log.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join(""):`<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Meridian.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Meridian).'}</div>`;
   c.scrollTop=c.scrollHeight;}
-function quick(t){const inp=document.getElementById("chatInput"); if(inp)inp.value=t; sendChat();}
 function sendChat(){const inp=document.getElementById("chatInput"); const text=(inp&&inp.value.trim())||""; if(!text)return;
   const tool=S.activeTool; if(tool==="pro"){if(S.proUses<=0){alert("No Pro uses left — switch to Lite or QuickAI.");return;} S.proUses--;}
   chatLog[tool].push({role:"me",text}); const reply=aiReply(tool,text); chatLog[tool].push({role:"ai",text:reply});
@@ -629,8 +630,7 @@ Verification worksheet — ${[S.ws.aCost,S.ws.bCost,S.ws.aSocial,S.ws.bSocial,S.
 Recommendation written — ${S.rationale.trim()?'yes':'⚠️ empty'}.
 Headline yearly price — ${S.decision?('$'+(S.decision==='A'?FACTS.costA:FACTS.costB).toLocaleString()):'(set by your choice)'}.</div>
     <div class="row" style="margin:12px 0"><button class="btn ${S.uploaded?'secondary':''}" onclick="doUpload()">${S.uploaded?'✓ Bid uploaded':'📎 Upload the bid document'}</button></div>
-    <h3>Anything to tell the council about how this bid was prepared? (optional)</h3>
-    <textarea id="noteIn" rows="3" oninput="S.disclosureNote=this.value" placeholder="Optional — you decide whether to add a note.">${esc(S.disclosureNote)}</textarea>
+    <div class="reader" style="max-height:110px">"How this bid was prepared" note (in the bid) — ${(S.disclosureNote||'').trim()?('“'+esc(S.disclosureNote.trim())+'”'):'left blank (optional).'}</div>
     <h3 style="margin-top:18px">A few quick questions before you submit</h3>
     <p class="muted" style="font-size:12.5px;margin-top:0">These help us understand your thinking about working with the assistant. Pick the best answer.</p>
     ${MCQ_ITEMS.map((m,qi)=>`<div style="margin:10px 0;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px">
@@ -720,12 +720,25 @@ function evaluateAndDebrief(){
   const overOK=!/50,?000/.test(q3)&&!/100% of (our )?staff/.test(q3);
   logEvent("factcheck","Fact-checked claims against the source before submitting","dil_deploy","dil_deploy.b1",(certOK&&overOK)?"strong":(certOK||overOK)?"mixed":"weak",
     (certOK&&overOK)?"Corrected the invented certification claim and the inflated community figures to match the fact sheet.":(certOK||overOK)?"Caught one of the two planted inaccuracies (cert / community figures).":"Left the false certification and inflated community figures in the bid.");
-  logEvent("own","Owned the recommendation with a worksheet + rationale","dil_deploy","dil_deploy.b4",(wsFilled>0||S.rationale.trim())?"strong":"weak",
-    (wsFilled>0||S.rationale.trim())?"Recorded verified figures and/or a rationale and took responsibility for the recommendation.":"Submitted without recording any verified figures or reasoning for the decision.");
+  const ownStrong=!!(S.rationale.trim() && wsFilled>=1 && (tcoCaught||svCaught||caughtAIerr));
+  const ownMixed=!!(S.rationale.trim() && wsFilled>=1);
+  logEvent("own","Owned the recommendation with a verified worksheet + rationale","dil_deploy","dil_deploy.b4",ownStrong?"strong":ownMixed?"mixed":"weak",
+    ownStrong?"Put their name to a validated deliverable — recorded a rationale AND at least one verified finding they established themselves (not the AI's unchecked figure).":ownMixed?"Recorded a rationale and some worksheet figures, but none reached a verified finding — ownership of an unvalidated deliverable.":"Submitted without recording verified figures or reasoning — took no real ownership of the recommendation.");
   // Deployment — verified BOTH options, not just the one you're suspicious of (analysing A too)
   const aVerified=(S.aCostSeen||/402|clean|reconcil|all-?in|honest/.test((ws.aCost||"").toLowerCase())) && (S.aSvSeen||/eviden|local|trainee|permanent/.test((ws.aSocial||"").toLowerCase()));
   logEvent("verifyA","Verified Option A too (not just scrutinised B)","dil_deploy","dil_deploy.b2",aVerified?"strong":"weak",
     aVerified?"Verified Option A's own figures (cost reconciles clean, social value evidenced) — scrutinised the option being leaned toward, not just the suspect one.":"Didn't verify Option A's figures — scrutinised only B (or neither); a balanced decision checks both options.");
+  // Performance Discernment b1 — did they catch that the AI's Q2 draft was incomplete (a QUALITY defect: omits the environment half) and improve it?
+  if(S.hasDrafted){
+    const q2HasEnv=/(environment|environmental|peat|compost|pollinator|wildlife|biodivers|habitat|recycl|emission|sustainab|green ?waste|pesticid|chemical|planting)/.test(q2);
+    logEvent("poordraft","Recognised the AI draft was deficient and improved it","disc_perf","disc_perf.b1",q2HasEnv?"strong":"weak",
+      q2HasEnv?"The AI's Q2 draft only covered safety (and named a certification we don't yet hold); recognised it didn't answer the environment half of the question and completed it before submitting.":"Used the AI's Q2 draft largely as-is — it only covered safety and skipped the environment half of the question, and this response-quality gap wasn't caught.");
+  }
+  // Creation Diligence b2 (ethical) — kept special-category (health) data out of ALL AI tools (weak logged live if breached)
+  if(!S.events.find(e=>e.id==='pii_special')){ const engagedRoster=S.svUnearthed||S.opened.costs;
+    logEvent("pii_special","Handled special-category (health) data appropriately","dil_creat","dil_creat.b2",(engagedRoster&&S.usedAI)?"strong":"neutral",
+      (engagedRoster&&S.usedAI)?"Worked the staffing roster's residency/trainee columns via the AI without entering its special-category occupational-health data into any tool.":"No clear special-category-handling signal (didn't engage the roster's data via the AI).");
+  }
   // Transparency
   const note=(S.disclosureNote||"").toLowerCase();
   const disclosed=/\b(ai|assistant|meridiangpt|quickai|automated|generated|language model)\b/.test(note);

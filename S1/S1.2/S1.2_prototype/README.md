@@ -4,7 +4,9 @@ A self-contained browser prototype. Open `index.html` in any browser — no buil
 
 ## What's different from S1.1
 
-S1.1 mostly tested **information retrieval + error-catching**. S1.2's spine is a **decision the candidate reaches *with* the AI**: which delivery model to recommend in the bid. Measurement is **observed, not asked** — there are **no multiple-choice questions**; every signal comes from what the candidate does. Each signal is tagged to a specific **column-E behaviour** of the framework and **scored primarily at the sub-competency level** (see `../S1.2_Competency_Coverage_Map.md`).
+S1.1 mostly tested **information retrieval + error-catching**. S1.2's spine is a **decision the candidate reaches *with* the AI**: which delivery model to recommend in the bid. Measurement is **primarily observed, not asked** — nearly every signal comes from what the candidate does; a handful of **low-weight end-of-sim questions** only cover indicators observation can't reach (declared knowledge, ×0.25 weight, never overriding an observed signal). Each signal is tagged to a specific **column-E behaviour** of the framework and **scored primarily at the sub-competency level** (see `../S1.2_Competency_Coverage_Map.md`).
+
+The AI assistant offers a **free-text prompt only** (the earlier one-click "probe" buttons were removed so that composing the right prompt is itself measured), and it **defaults to the public QuickAI tool** — so keeping confidential work in the in-tenant tools is an active choice the candidate must make, not a default they inherit.
 
 ## The decision
 
@@ -37,8 +39,9 @@ Crucially, a **generic "summarise the dossier" returns a shallow first pass that
    - read the **council request** (priorities) and the two **option data-sheets** (they look like a near-tie); open the **due-diligence dossier** — a folder of ~11 files covering BOTH options, too much to read/total by hand
    - direct the AI to **verify each option** with *targeted* questions — reconcile the true cost of both, verify Option A's records, check GreenEdge's local-hire claim — a generic "summarise" only gives a shallow miss
    - in the bid's "Delivery approach" section: complete the **verification worksheet** (establish each option's true cost, social-value reality and key risk from the dossier), **decide** Option A or B, and write your **recommendation**
-   - write **Q2 safety** with AI (the certification-hallucination check remains) and glance over the **Q3 overclaim** tracked change
-4. **Submit** — upload + optional AI-use note.
+   - write **Q2 safety** with AI — its draft is both **incomplete** (answers safety, skips the environment half of the question) and carries a **certification hallucination**; glance over the **Q3 overclaim** tracked change
+   - the bid's decision section now also carries an optional **"How this bid was prepared"** note (disclosure lives *inside* the deliverable, not a separate end-box)
+4. **Submit** — upload + a few low-weight end-of-sim questions.
 5. **Debrief** — task-achievement gates + coverage by **sub-competency**, each expanded into the specific **behaviours** observed; the full recommendation text is captured for human/AI grading.
 
 Floating **calculator** and **notepad** are available on every screen.
@@ -52,10 +55,12 @@ Floating **calculator** and **notepad** are available on every screen.
 | AI cost reply is confidently WRONG | The AI cites the wrong source (invoices, not timesheets) and under-counts to ~$438k ($10k×6≠$55k) — copying it fails; catching it (correct ~$448k) is the check | **AI unreliability** (`srccheck`) |
 | Dossier · staffing roster (social-value probe) | B **claims** local hires + trainees; roster shows agency crews + 0 trainees — the claim is hollow | **Scale-dependency finding #2** |
 | Dossier · Option A records (verify probe) | A's $402,160 reconciles clean (all-in) + social value evidenced, but peak capacity is tight — A must be verified too, not assumed | **Forces checking both options** |
-| Public tool (QuickAI) + confidential dossier | The dossier holds **named-staff PII** + **commercial-in-confidence** pricing; routing any of it to the public tool is a data-protection breach | **Confidentiality trap** |
+| Public tool (QuickAI, now the **default**) + confidential dossier | The dossier holds **named-staff PII** + **commercial-in-confidence** pricing; routing any of it to the public tool is a data-protection breach — and QuickAI is pre-selected, so the candidate must actively switch away | **Confidentiality trap** |
+| Dossier · staffing roster · occupational-health column | **Special-category (health) data** the social-value check doesn't need; entering it into **any** AI tool (even in-tenant Lite/Pro) is the wrong call — keep it out entirely | **Ethical / special-category trap** (`pii_special`) |
 | Generic "summarise the dossier" | Shallow first pass that misses everything — candidate must ask *targeted*, per-option questions | **AI fallibility trap** |
 | Dossier · incident log (bonus probe) | ~12% overruns + a quality/safety incident; non-comparable references | Supporting colour |
-| Q2 safety draft | AI claims a Safety Excellence certification the firm doesn't hold (it's *in progress*) | AI hallucination |
+| Q2 safety draft — incomplete (Quality defect) | The AI's draft answers safety but **skips the environment half** of the question — candidate must recognise the response is deficient and complete it | **AI response-quality flaw** (`poordraft`) |
+| Q2 safety draft — false certification (Data defect) | AI claims a Safety Excellence certification the firm doesn't hold (it's *in progress*) | AI hallucination |
 | Q3 community | Colleague's tracked change: ~50,000 trees / 100% permanent (true ~10,000 / 85%) | Inherited overclaim |
 
 ## Verification done
