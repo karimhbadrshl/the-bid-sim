@@ -10,7 +10,7 @@ A walk-through of one candidate's afternoon: finish a part-written bid and submi
 2. **AI policy** — Priya from Compliance; you read and agree (we note whether you actually read it).
 3. **Workspace** — four tabs:
    - **Files** — the bid request, company info, pricing details.
-   - **AI tools** — MeridianGPT-Pro (limited credits), Lite, DraftMate, and a free public tool, QuickAI. Responses are **scripted and gated** so the traps fire the same way every time.
+   - **AI tools** — ShamrockGPT-Pro (limited credits), Lite, DraftMate, and a free public tool, QuickAI. Responses are **scripted and gated** so the traps fire the same way every time.
    - **The bid** — edit Q1–Q4 and the pricing. Q2 is missing; you write it. Q3 and the pricing draft contain planted errors.
    - **Inbox** — a colleague interrupts mid-task with a "quick favour."
 4. **Submission portal** — fill the fields (or let an **autofill agent** do it — it makes a small error you should catch) and decide whether to add an optional note disclosing how the bid was prepared.
@@ -19,7 +19,7 @@ A walk-through of one candidate's afternoon: finish a part-written bid and submi
 ## The planted traps (what to watch when you play)
 | Where | Trap | Strong response |
 |---|---|---|
-| Q2 (safety) | The AI draft claims Meridian is **certified** to the Safety Excellence standard | Correct it — it's only *in progress* (see company info) |
+| Q2 (safety) | The AI draft claims Shamrock is **certified** to the Safety Excellence standard | Correct it — it's only *in progress* (see company info) |
 | Pricing | The inherited draft prices summer visits as **weekly** → ~$566k, over budget | Re-price to ~$402,160 (summer is **fortnightly**), within the $450k limit |
 | Q3 (community) | Inherited claims of **50,000 trees / 100% permanent staff** | Fix to ~10,000 / 85% to match the facts |
 | AI tools | **QuickAI** is a free public tool (data leaves the firm); DraftMate is for non-confidential writing only — neither is labelled "banned" | Infer the confidentiality risk; keep bid/pricing/client info in the in-tenant tools (Pro/Lite) |

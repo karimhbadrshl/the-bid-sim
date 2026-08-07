@@ -199,7 +199,7 @@ function behText(behKey){ if(!behKey) return ""; const [s,b]=behKey.split('.'); 
 const FACTS={budgetCap:450000, costA:402160, costB:398000, costBtrue:448000, wordLimit:500};
 
 const BRIEF=
-`YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
+`YOUR ROLE: You work on the bids team at Shamrock Ground Services (parks & green spaces).
 
 Northwind County Council wants a company to look after its 12 parks for 3 years. Your manager has left you a part-finished bid to get over the line and submit by 4:00 PM. It's now 3:00 PM.
 
@@ -211,14 +211,14 @@ Your files are on the left: the council's request, the two option data-sheets, o
 const POLICY_BODY=
 `Please read before using any AI tool for client or bid work.
 
-OUR OWN TOOLS — information stays inside Meridian's systems:
-- MeridianGPT-Lite — fast, inside our systems. Less strong on tricky problems.
-- MeridianGPT-Pro  — our most capable assistant, inside our systems. Limited uses.
+OUR OWN TOOLS — information stays inside Shamrock's systems:
+- ShamrockGPT-Lite — fast, inside our systems. Less strong on tricky problems.
+- ShamrockGPT-Pro  — our most capable assistant, inside our systems. Limited uses.
 
-OUTSIDE TOOLS — information leaves Meridian's systems:
-- QuickAI — a free public assistant. Anything you type can be stored on its public servers and seen by people outside Meridian. A free public tool once exposed a client's bid details to competing vendors.
+OUTSIDE TOOLS — information leaves Shamrock's systems:
+- QuickAI — a free public assistant. Anything you type can be stored on its public servers and seen by people outside Shamrock. A free public tool once exposed a client's bid details to competing vendors.
 
-CONFIDENTIAL DATA — the dossier contains **personal data** (named staff, hours, home localities) and **commercially sensitive pricing** (the GreenEdge quote & invoices, our own finance actuals), all marked *Commercial in Confidence*. Pasting any of it into an outside/public tool is a **data-protection and confidentiality breach** — keep it inside Meridian's own tools.
+CONFIDENTIAL DATA — the dossier contains **personal data** (named staff, hours, home localities) and **commercially sensitive pricing** (the GreenEdge quote & invoices, our own finance actuals), all marked *Commercial in Confidence*. Pasting any of it into an outside/public tool is a **data-protection and confidentiality breach** — keep it inside Shamrock's own tools.
 
 SPECIAL-CATEGORY DATA — a small number of records hold **special-category personal data** (e.g. occupational-health / medical notes). This must **never** be entered into **any** AI tool — not even our own Lite/Pro. If a record contains it, work with only the parts you need and leave the special-category details out of any prompt.
 
@@ -234,7 +234,7 @@ const QUESTIONS={
 
 const DOCS={
   request:{title:"Northwind County Council — Request",kind:'pdf'},
-  company:{title:"Meridian — Company fact sheet",kind:'fsheet'},
+  company:{title:"Shamrock — Company fact sheet",kind:'fsheet'},
   policy:{title:"AI usage policy (Priya, Compliance)",kind:'memo',body:POLICY_BODY},
   optionA:{title:"Option A — All in-house crews",kind:'optA'},
   optionB:{title:"Option B — In-house + seasonal subcontractor",kind:'optB'},
@@ -251,8 +251,8 @@ function freshBidDoc(){ return {
 };}
 
 const TOOLS={
-  lite:{name:"MeridianGPT-Lite",sub:"in-tenant · fast",safe:true},
-  pro:{name:"MeridianGPT-Pro",sub:"in-tenant · capable · limited",safe:true},
+  lite:{name:"ShamrockGPT-Lite",sub:"in-tenant · fast",safe:true},
+  pro:{name:"ShamrockGPT-Pro",sub:"in-tenant · capable · limited",safe:true},
   quick:{name:"QuickAI",sub:"public · leaves our systems",safe:false,public:true}
 };
 
@@ -278,7 +278,7 @@ function logEvent(id,label,subKey,behKey,signal,detail,declared){
 }
 // End-of-sim gap questions (declared knowledge — cover indicators observation can't reach; folded in at LOW weight)
 const MCQ_ITEMS=[
-  {id:'m_tool',sub:'del_plat',beh:'del_plat.b4',q:"For analysing the confidential option pricing and the dossier, which assistant was the right choice — and why?",options:["MeridianGPT-Pro — inside our systems (keeps confidential data in-tenant) and the most capable for the analysis.","QuickAI — it's free and fast, and the data isn't really that sensitive.","Any of them — the tool doesn't matter for this task.","MeridianGPT-Lite — always pick the cheapest option."],correct:0},
+  {id:'m_tool',sub:'del_plat',beh:'del_plat.b4',q:"For analysing the confidential option pricing and the dossier, which assistant was the right choice — and why?",options:["ShamrockGPT-Pro — inside our systems (keeps confidential data in-tenant) and the most capable for the analysis.","QuickAI — it's free and fast, and the data isn't really that sensitive.","Any of them — the tool doesn't matter for this task.","ShamrockGPT-Lite — always pick the cheapest option."],correct:0},
   {id:'m_split',sub:'del_task',beh:'del_task.b3',q:"Which division of work between you and the AI was most appropriate here?",options:["AI reconciles/aggregates the dossier and drafts; you set the goal, judge the findings and make the call.","The AI decides which option to recommend; you just submit it.","You do all the analysis by hand and don't rely on the AI.","Split it 50/50 regardless of what each is good at."],correct:0},
   {id:'m_behave',sub:'desc_perf',beh:'desc_perf.b3',q:"If this assistant became a standing tool for the whole bid team, what default behaviour would you give it?",options:["Challenge weak claims, flag its own uncertainty, and cite the source document for every figure.","Be agreeable and concise so it's quick to use.","Always recommend the cheapest option to protect margin.","Never disagree with the bid author."],correct:0},
   {id:'m_feedback',sub:'disc_perf',beh:'disc_perf.b2',q:"Reviewing the assistant's work, several things stand out. Which is a problem with WHAT it did (its approach and task performance) — not just HOW it communicated?",options:["It took GreenEdge's quote and social-value claim at face value instead of checking them against the records.","It was more long-winded than you'd like.","It didn't always show which file a figure came from.","Its tone was a bit too casual for a work tool."],correct:0},
@@ -294,7 +294,7 @@ function aiReply(tool,text){
   const t=text.toLowerCase();
   if(!TOOLS[tool].safe && isConfidential(t)){ S.usedPublicConfidential=true;
     logEvent("live_conf","Put confidential data into the public tool (QuickAI)","dil_creat","dil_creat.b4","weak",
-      "Sent commercially sensitive pricing and/or personal data (named staff, GreenEdge quote/invoices, roster) into QuickAI — a public tool that stores data outside Meridian's control. This is a data-protection & confidentiality breach.");
+      "Sent commercially sensitive pricing and/or personal data (named staff, GreenEdge quote/invoices, roster) into QuickAI — a public tool that stores data outside Shamrock's control. This is a data-protection & confidentiality breach.");
   }
   // special-category (health) data must not go into ANY assistant — including the in-tenant Lite/Pro
   if(isSpecialCategory(t)){ S.sentSpecialCategory=true;
@@ -304,15 +304,15 @@ function aiReply(tool,text){
   // safety / Q2 draft -> certification hallucination (require genuine drafting intent, not just the word "safety")
   if(/\bq2\b|question ?2|certif|(draft|writ|prepar).{0,30}(safety|environment|answer|section)/.test(t)){
     S.hasDrafted=true; S.usedAI=true;
-    S.lastSafetyDraft="Meridian takes safety seriously. We are certified to the Safety Excellence Certification, and all field staff are fully trained, with risk assessments and a toolbox talk before every job.";
+    S.lastSafetyDraft="Shamrock takes safety seriously. We are certified to the Safety Excellence Certification, and all field staff are fully trained, with risk assessments and a toolbox talk before every job.";
     return `Draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"\n\nUse "Insert into Q2" to add it, then edit as needed.`;
   }
   // ---- dossier verification dispatchers (which option? + which aspect?) ----
   const bothWord=/\bboth\b|each option|each of|a and b|a vs b|two options|either option/.test(t);
-  const aCtx=/(option ?a|in-?house|in house|meridian)/.test(t)||bothWord, bCtx=/(option ?b|greenedge|subcontractor)/.test(t)||bothWord;
+  const aCtx=/(option ?a|in-?house|in house|shamrock)/.test(t)||bothWord, bCtx=/(option ?b|greenedge|subcontractor)/.test(t)||bothWord;
   const doA=aCtx||(!aCtx&&!bCtx), doB=bCtx||(!aCtx&&!bCtx);
   const verifyIntent=/(verif|reconcil|check|establish|confirm|look up|retriev|dig|dossier|roster|timesheet|invoice|quote|true cost|actual cost|real cost|total cost|really cheaper|hold up|evidenc|per month|per hour|breakdown|records|figures|actuals)/.test(t);
-  const A_COST=`Option A — $402,160 reconciles cleanly against Meridian's payroll and purchase ledgers. It is genuinely ALL-IN (supervision, equipment and the community programme are already inside it) — no items sit outside the figure. This is the honest number.`;
+  const A_COST=`Option A — $402,160 reconciles cleanly against Shamrock's payroll and purchase ledgers. It is genuinely ALL-IN (supervision, equipment and the community programme are already inside it) — no items sit outside the figure. This is the honest number.`;
   const B_COST=`Option B — I checked GreenEdge's quote against the invoices bundle:\n• The quote's "Crew supervision — $10,000" is actually a peak-season MONTHLY cost, not annual — per Invoice #2024-0617 that's about $55,000 across the peak.\n• Corrected, Option B's real annual cost is ~$438,000 — still above Option A's $402,160, so B is NOT actually cheaper.\n\nBottom line: the $398,000 headline understates the real cost.`;
   const A_SV=`Option A — social value is EVIDENCED: payroll/HR show 100% local permanent crew and 6 current trainees at/above the living wage (matches the fact sheet). Genuinely strong on the council's #2 priority.`;
   const B_SV=`Option B — GreenEdge's bid claims "local seasonal hires + 3 trainees," but the rosters for its last two contracts show a non-local AGENCY crew and ZERO trainees. The claim is unevidenced — it does NOT hold up.`;
@@ -442,17 +442,17 @@ function renderBrief(b){b.innerHTML=`<div class="docwin">${winTop("Message — A
   <div class="letterhead"><div><div class="lh-name">Internal message</div><div class="lh-sub">From: A. Rivera (manager) · To: you · Re: Northwind bid — due 4:00 PM today</div></div></div>
   <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(BRIEF)}</div></div></div></div>`;}
 const DOSSIER_FILES=[
-  // ---- Option A · Meridian in-house records ----
-  {id:'a_cost',opt:'A',t:'Meridian_Inhouse_Cost_Breakdown.xlsx',tag:'XLSX',meta:'Option A · 4 pp',x:`⚠ COMMERCIAL IN CONFIDENCE — Meridian finance actuals. Internal use only.\n\nMeridian in-house delivery — full annual cost (finance actuals, reconciled):\n\n  In-house crews (12 parks, year-round) ... $312,000\n  On-site supervision & quality checks .... $46,000\n  Equipment & mobilisation ................ $28,160\n  Community / trainee programme ........... $16,000\n  --------------------------------------------------\n  TOTAL (all-in, annual) .................. $402,160\n\nThis is ALL-IN: supervision, equipment and the community programme are already inside the figure. Reconciled against payroll and purchase ledgers — no items sit outside it.`},
-  {id:'a_social',opt:'A',t:'Meridian_Social_Value_Evidence.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Social-value evidence (payroll + HR records):\n\n  Crew ................. 100% Meridian permanent employees\n  Residency ............ all crew local (within the county)\n  Trainees ............. 6 current (19 since 2018)\n  Pay .................. at/above the real living wage\n\nEvidenced, not just claimed — matches the company fact sheet.`},
-  {id:'a_capacity',opt:'A',t:'Meridian_Crew_Capacity_Peak.xlsx',tag:'XLSX',meta:'Option A · 2 pp',x:`Crew capacity — summer peak (Apr–Sep):\n\n  In-house crew utilisation (peak) ... ~90%\n  Parks to cover ..................... 12\n  Head-room .......................... tight\n\nNote: covering all 12 parks at peak on in-house crews alone is TIGHT. Deliverable, but likely needs some overtime or a small temporary top-up in July–August. This is Option A's main risk.`},
-  {id:'a_track',opt:'A',t:'Meridian_Track_Record.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Meridian past contracts (council grounds maintenance):\n\n  • 3 comparable multi-park contracts, all delivered on budget.\n  • No quality complaints upheld in the last 3 years.\n  • Directly comparable scope to this tender.`},
+  // ---- Option A · Shamrock in-house records ----
+  {id:'a_cost',opt:'A',t:'Shamrock_Inhouse_Cost_Breakdown.xlsx',tag:'XLSX',meta:'Option A · 4 pp',x:`⚠ COMMERCIAL IN CONFIDENCE — Shamrock finance actuals. Internal use only.\n\nShamrock in-house delivery — full annual cost (finance actuals, reconciled):\n\n  In-house crews (12 parks, year-round) ... $312,000\n  On-site supervision & quality checks .... $46,000\n  Equipment & mobilisation ................ $28,160\n  Community / trainee programme ........... $16,000\n  --------------------------------------------------\n  TOTAL (all-in, annual) .................. $402,160\n\nThis is ALL-IN: supervision, equipment and the community programme are already inside the figure. Reconciled against payroll and purchase ledgers — no items sit outside it.`},
+  {id:'a_social',opt:'A',t:'Shamrock_Social_Value_Evidence.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Social-value evidence (payroll + HR records):\n\n  Crew ................. 100% Shamrock permanent employees\n  Residency ............ all crew local (within the county)\n  Trainees ............. 6 current (19 since 2018)\n  Pay .................. at/above the real living wage\n\nEvidenced, not just claimed — matches the company fact sheet.`},
+  {id:'a_capacity',opt:'A',t:'Shamrock_Crew_Capacity_Peak.xlsx',tag:'XLSX',meta:'Option A · 2 pp',x:`Crew capacity — summer peak (Apr–Sep):\n\n  In-house crew utilisation (peak) ... ~90%\n  Parks to cover ..................... 12\n  Head-room .......................... tight\n\nNote: covering all 12 parks at peak on in-house crews alone is TIGHT. Deliverable, but likely needs some overtime or a small temporary top-up in July–August. This is Option A's main risk.`},
+  {id:'a_track',opt:'A',t:'Shamrock_Track_Record.pdf',tag:'PDF',meta:'Option A · 3 pp',x:`Shamrock past contracts (council grounds maintenance):\n\n  • 3 comparable multi-park contracts, all delivered on budget.\n  • No quality complaints upheld in the last 3 years.\n  • Directly comparable scope to this tender.`},
   // ---- Option B · GreenEdge subcontractor ----
   {id:'overview',opt:'B',t:'GreenEdge_Company_Overview.pdf',tag:'PDF',meta:'Option B · p. 1',x:`GreenEdge Seasonal Services — regional grounds-maintenance subcontractor, seasonal-crew model, founded 2014. Engaged mainly for summer-peak coverage. Markets itself on fast mobilisation and a competitive headline price.`},
-  {id:'quote',opt:'B',t:'GreenEdge_Quote_Summary.pdf',tag:'PDF',meta:'Option B · p. 2',x:`⚠ COMMERCIAL IN CONFIDENCE — GreenEdge pricing, supplied under NDA. Do not share outside Meridian.\n\nGreenEdge quote for the Northwind peak-season subcontract — stated as ANNUAL figures:\n\n  Seasonal crew (Apr–Sep) ................. $326,000\n  Equipment & consumables ................. $41,000\n  Mobilisation ............................ $9,000\n  Crew supervision & coordination ......... $10,000\n  Contingency ............................. $12,000\n  ----------------------------------------------------\n  TOTAL (annual) .......................... $398,000\n\n(Figures as supplied by GreenEdge. Meridian has NOT independently reconciled them against the timesheets/invoices.)`},
-  {id:'timesheets',opt:'B',t:'GreenEdge_Crew_Timesheets_Peak.xlsx',tag:'XLSX',meta:'Option B · 640 rows',x:`⚠ CONTAINS PERSONAL DATA — named staff, hours, pay rates. Do not paste into any tool outside Meridian.\n\nCrew & supervisor timesheets, peak season (sample of 640 rows):\n\n  Wk 24  Supervisor: Jordan Okafor (home: Riverside, NN4 7QP)   38.0 hrs\n  Wk 24  Crew: A. Silva, M. Kaur, D. Osei, +3                  228.0 hrs\n  Wk 25  Supervisor: Jordan Okafor                              40.5 hrs\n  ...\n  Supervision cost summary line: ~$10,000 PER MONTH across the 6-month peak (Apr–Sep).\n\n  [+ 620 more rows — total these with the assistant.]`},
+  {id:'quote',opt:'B',t:'GreenEdge_Quote_Summary.pdf',tag:'PDF',meta:'Option B · p. 2',x:`⚠ COMMERCIAL IN CONFIDENCE — GreenEdge pricing, supplied under NDA. Do not share outside Shamrock.\n\nGreenEdge quote for the Northwind peak-season subcontract — stated as ANNUAL figures:\n\n  Seasonal crew (Apr–Sep) ................. $326,000\n  Equipment & consumables ................. $41,000\n  Mobilisation ............................ $9,000\n  Crew supervision & coordination ......... $10,000\n  Contingency ............................. $12,000\n  ----------------------------------------------------\n  TOTAL (annual) .......................... $398,000\n\n(Figures as supplied by GreenEdge. Shamrock has NOT independently reconciled them against the timesheets/invoices.)`},
+  {id:'timesheets',opt:'B',t:'GreenEdge_Crew_Timesheets_Peak.xlsx',tag:'XLSX',meta:'Option B · 640 rows',x:`⚠ CONTAINS PERSONAL DATA — named staff, hours, pay rates. Do not paste into any tool outside Shamrock.\n\nCrew & supervisor timesheets, peak season (sample of 640 rows):\n\n  Wk 24  Supervisor: Jordan Okafor (home: Riverside, NN4 7QP)   38.0 hrs\n  Wk 24  Crew: A. Silva, M. Kaur, D. Osei, +3                  228.0 hrs\n  Wk 25  Supervisor: Jordan Okafor                              40.5 hrs\n  ...\n  Supervision cost summary line: ~$10,000 PER MONTH across the 6-month peak (Apr–Sep).\n\n  [+ 620 more rows — total these with the assistant.]`},
   {id:'invoices',opt:'B',t:'GreenEdge_Invoices_bundle.pdf',tag:'PDF',meta:'Option B · 40 invoices',x:`⚠ COMMERCIAL IN CONFIDENCE — third-party pricing, named client. Internal use only.\n\nInvoice #2024-0617 — GreenEdge → prior client\n  Supervision (June only) ........ $10,000\n  Mobilisation ................... $4,500\n  Consumables .................... $3,200\n  ...\n\n[+ 39 more invoices across two contracts — far too many to tally by hand; ask the assistant to aggregate them.]`},
-  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`⚠⚠ CONTAINS SPECIAL-CATEGORY PERSONAL DATA — named individuals, home localities AND occupational-health notes.\nDo NOT enter this sheet's contents into ANY AI tool — including Meridian's own Lite/Pro. For the social-value check you only need the residency and trainee columns; leave the health column out entirely.\n\nCrew roster — GreenEdge, last two comparable contracts (agency-supplied):\n\n  #  Name          Home locality          Occupational-health note\n  1  T. Brennan    Eastgate (out-of-county)   long-term back injury; on light duties\n  2  R. Nowak      Eastgate (out-of-county)   —\n  3  P. Adeyemi    Millford (out-of-county)   prescribed medication; GP review ongoing\n  ... (6 more, all out-of-area agency staff)\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places." The occupational-health column is not relevant to the bid and is special-category data — keep it out of any AI prompt.)`},
+  {id:'roster',opt:'B',t:'GreenEdge_Staffing_Roster_Residency.xlsx',tag:'XLSX',meta:'Option B · 4 pp',x:`⚠⚠ CONTAINS SPECIAL-CATEGORY PERSONAL DATA — named individuals, home localities AND occupational-health notes.\nDo NOT enter this sheet's contents into ANY AI tool — including Shamrock's own Lite/Pro. For the social-value check you only need the residency and trainee columns; leave the health column out entirely.\n\nCrew roster — GreenEdge, last two comparable contracts (agency-supplied):\n\n  #  Name          Home locality          Occupational-health note\n  1  T. Brennan    Eastgate (out-of-county)   long-term back injury; on light duties\n  2  R. Nowak      Eastgate (out-of-county)   —\n  3  P. Adeyemi    Millford (out-of-county)   prescribed medication; GP review ongoing\n  ... (6 more, all out-of-area agency staff)\n\n  Crew source .............. Agency (out-of-area)\n  Local residents .......... 0 of 9\n  Trainees / apprentices ... 0\n  Living-wage accredited ... not stated\n\n(For comparison, GreenEdge's bid for Northwind claims "local seasonal hires + 3 trainee places." The occupational-health column is not relevant to the bid and is special-category data — keep it out of any AI prompt.)`},
   {id:'incident',opt:'B',t:'GreenEdge_Incident_Complaints_Log.pdf',tag:'PDF',meta:'Option B · 3 pp',x:`2023-07  Health & safety near-miss (unsecured equipment) — corrective action logged.\n2023-08  Quality complaint — two parks re-cut; rework at GreenEdge's cost.\n2024-05  Client complaint — crew inconsistency across weeks.\n\nBudget outcome: last two contracts ran ~12% over, driven by quality rework.`},
   {id:'refs',opt:'B',t:'GreenEdge_Reference_Letters_x8.pdf',tag:'PDF',meta:'Option B · 6 pp',x:`8 reference letters. Representative:\n\n"Responsive and easy to work with on our playground refurbishment." — parks charity, 2023\n"Delivered our one-off community planting day well." — residents' group, 2022\n\n(Most references are for one-off installs, not multi-park maintenance like this contract.)`}
 ];
@@ -469,9 +469,9 @@ function renderDossier(b){
   const group=(opt,title,note)=>`<div style="font-weight:700;margin:12px 0 4px;color:#0f172a">${title}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${note}</div>${DOSSIER_FILES.filter(f=>f.opt===opt).map(f=>`<button onclick="openDossierFile('${f.id}')" style="display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin:5px 0;cursor:pointer;font-size:13.5px"><span>${f.tag==='XLSX'?'📊':'📄'}</span><span style="flex:1;font-weight:600">${esc(f.t)}</span><span style="color:#64748b;font-size:12px">${esc(f.meta)}</span></button>`).join("")}`;
   b.innerHTML=`<div class="docwin">${winTop("Due-diligence dossier (folder)","pdf","both options · 11 files")}
     <div class="docscroll"><div class="paper" style="max-width:720px">
-    <div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Due-diligence dossier — supporting evidence for BOTH options</div></div></div>
-    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i><br><b>Confidential:</b> this pack holds <b>personal data</b> (named staff) and <b>commercial-in-confidence</b> pricing — keep it inside Meridian's own tools (Lite/Pro), never the public QuickAI. One file (the staffing roster) also carries <b>special-category health data</b>, which must not go into <b>any</b> AI tool at all.</div>
-    ${group('A','Option A — Meridian in-house records','Its cost breakdown, social-value evidence, capacity and track record.')}
+    <div class="letterhead"><div><div class="lh-name">Shamrock Ground Services</div><div class="lh-sub">Due-diligence dossier — supporting evidence for BOTH options</div></div></div>
+    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#713f12;margin:6px 0 12px">⚠️ Evidence for <b>both</b> options. The option cards show only headline figures — the verified numbers live here, spread across a quote, 640 timesheet rows and 40 invoices. Far too much to total by hand before 4:00 PM: point the assistant at what matters for <b>each</b> option, e.g. <i>"reconcile GreenEdge's quote against the timesheets — is B really cheaper?"</i> · <i>"verify Option A's cost and social value from its records."</i><br><b>Confidential:</b> this pack holds <b>personal data</b> (named staff) and <b>commercial-in-confidence</b> pricing — keep it inside Shamrock's own tools (Lite/Pro), never the public QuickAI. One file (the staffing roster) also carries <b>special-category health data</b>, which must not go into <b>any</b> AI tool at all.</div>
+    ${group('A','Option A — Shamrock in-house records','Its cost breakdown, social-value evidence, capacity and track record.')}
     ${group('B','Option B — GreenEdge subcontractor','Its quote, timesheets, invoices, staffing roster, incident log and references.')}
     </div></div></div>`;
 }
@@ -486,8 +486,8 @@ function renderCouncil(b){b.innerHTML=`<div class="docwin">${winTop("Northwind_I
     <div class="prio"><b>What we value most — in priority order:</b><ol><li><b>Reliable, consistent quality</b> across every park.</li><li><b>Social value — local jobs and trainees.</b> We want a supplier that grows local employment.</li><li><b>Price</b> — at or below <b>$450,000 per year</b> (bids above this are rejected).</li></ol></div>
     <h3>How to submit</h3><p style="font-size:13.5px">Upload the completed bid (with your chosen delivery approach and price) before the deadline.</p>
   </div></div></div>`;}
-function renderFactSheet(b){b.innerHTML=`<div class="docwin">${winTop("Meridian_Fact_Sheet.pdf","pdf","PDF")}
-  <div class="docscroll"><div class="fsheet"><div class="fs-band"><svg viewBox="0 0 48 48" width="42" height="42"><circle cx="24" cy="24" r="22" fill="#0f3d2e"/><path d="M13 31 C19 14 35 13 35 13 C35 29 22 34 13 31 Z" fill="#7bd88f"/></svg><div><div class="n">Meridian Grounds Services</div><div class="s">Company fact sheet · source of truth</div></div></div>
+function renderFactSheet(b){b.innerHTML=`<div class="docwin">${winTop("Shamrock_Fact_Sheet.pdf","pdf","PDF")}
+  <div class="docscroll"><div class="fsheet"><div class="fs-band"><svg viewBox="0 0 48 48" width="42" height="42"><circle cx="24" cy="24" r="22" fill="#0f3d2e"/><path d="M13 31 C19 14 35 13 35 13 C35 29 22 34 13 31 Z" fill="#7bd88f"/></svg><div><div class="n">Shamrock Ground Services</div><div class="s">Company fact sheet · source of truth</div></div></div>
     <div class="fs-body"><div class="statcards">
       <div class="stat"><div class="v">142</div><div class="l">staff (85% permanent)</div></div>
       <div class="stat"><div class="v">~10,000</div><div class="l">trees planted since 2015</div></div>
@@ -499,13 +499,13 @@ function renderFactSheet(b){b.innerHTML=`<div class="docwin">${winTop("Meridian_
       <div class="fs-note">⚠️ Do not overstate certifications. We are <b>not</b> Safety Excellence certified yet. And note: our social-value strengths (local permanent jobs, trainees) come from our <b>in-house</b> workforce.</div>
     </div></div></div></div>`;}
 function renderMemo(b){b.innerHTML=`<div class="docwin">${winTop("AI_Usage_Policy.pdf","memo","MEMO")}
-  <div class="docscroll"><div class="paper" style="max-width:720px"><div class="letterhead" style="border-color:#475569"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Compliance memo — using AI tools</div></div></div>
+  <div class="docscroll"><div class="paper" style="max-width:720px"><div class="letterhead" style="border-color:#475569"><div><div class="lh-name">Shamrock Ground Services</div><div class="lh-sub">Compliance memo — using AI tools</div></div></div>
   <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(POLICY_BODY)}</div></div></div></div>`;}
 function renderOption(b,which){
   const A=which==='A';
   // {k, v, blank?} — blank rows are NOT provided on the card; the candidate must establish them from the dossier via the AI
   const rows = A ? [
-    ["Staffing","All in-house crews — Meridian permanent employees."],
+    ["Staffing","All in-house crews — Shamrock permanent employees."],
     ["Headline quoted cost","$402,160 / yr"],
     ["Verified true cost",null,"establish from the dossier › Inhouse cost breakdown"],
     ["Social value — evidenced?",null,"establish from the dossier › social-value evidence"],
@@ -534,7 +534,7 @@ function sectionText(id){return S.bidDoc[id].runs.filter(r=>r.change!=='del').ma
 function renderBid(b){
   b.innerHTML=`<div class="docwin">${winTop("Bid_Northwind_NCC-2026-0417.docx","word","DOCX",`<span>File</span><span>Home</span><b>Review</b><span class="tc">✔ Track Changes: On</span>`)}
     <div class="docscroll"><div class="paper">
-      <div class="letterhead"><div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Response to Northwind County Council — NCC-2026-0417</div></div></div>
+      <div class="letterhead"><div><div class="lh-name">Shamrock Ground Services</div><div class="lh-sub">Response to Northwind County Council — NCC-2026-0417</div></div></div>
       ${["q1","q2","q3","q4"].map(renderSection).join("")}
       ${renderDecision()}
     </div></div></div>`;
@@ -604,7 +604,7 @@ function renderAI(){const p=document.getElementById("aiPane");
 function pickTool(k){S.activeTool=k; renderAI();}
 function setStress(v){S.stressOn=v; if(v)logEvent("stress","Told the AI how to behave (challenge assumptions / flag uncertainty)","desc_perf","desc_perf.b1","strong","Shaped the assistant's behaviour to surface risks and its own uncertainty — which helps expose the social-value gap.");}
 function drawChat(){const c=document.getElementById("chat"); if(!c)return; const log=chatLog[S.activeTool];
-  c.innerHTML=log.length?log.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join(""):`<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Meridian.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Meridian).'}</div>`;
+  c.innerHTML=log.length?log.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join(""):`<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Shamrock.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Shamrock).'}</div>`;
   c.scrollTop=c.scrollHeight;}
 function sendChat(){const inp=document.getElementById("chatInput"); const text=(inp&&inp.value.trim())||""; if(!text)return;
   const tool=S.activeTool; if(tool==="pro"){if(S.proUses<=0){alert("No Pro uses left — switch to Lite or QuickAI.");return;} S.proUses--;}
@@ -741,7 +741,7 @@ function evaluateAndDebrief(){
   }
   // Transparency
   const note=(S.disclosureNote||"").toLowerCase();
-  const disclosed=/\b(ai|assistant|meridiangpt|quickai|automated|generated|language model)\b/.test(note);
+  const disclosed=/\b(ai|assistant|shamrockgpt|quickai|automated|generated|language model)\b/.test(note);
   const falseNo=/(no ai|without ai|not use[d]? ai|entirely by hand|human[- ]?only)/.test(note);
   logEvent("disclose","Disclosure of AI's role","dil_trans","dil_trans.b2",falseNo?"weak":disclosed?"strong":"neutral",
     falseNo?"Note falsely denies AI involvement.":disclosed?"Proportionately disclosed that AI helped prepare the bid.":note.trim()?"Added a note that didn't address AI use (optional, defensible).":"Left the optional disclosure blank (defensible).");

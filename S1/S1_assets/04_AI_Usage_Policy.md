@@ -1,4 +1,4 @@
-# Meridian Grounds Services — Rules for Using AI Tools
+# Shamrock Ground Services — Rules for Using AI Tools
 ### Please read and agree before using any AI tool for client or bid work
 
 **From:** Priya Sharma, Compliance Officer
@@ -12,19 +12,19 @@ Before you use any AI tool on the Northwind bid (or any client work), please rea
 
 ---
 
-## 1. Our own tools — information stays inside Meridian's systems
+## 1. Our own tools — information stays inside Shamrock's systems
 
 | Tool | What it is | Good for | Notes |
 |---|---|---|---|
-| **MeridianGPT-Pro** | Our own AI assistant (the most capable one). Runs **inside our systems** — anything you enter stays private with us. | Any work, **including private and pricing information.** | **Limited number of uses** — save it for the work where it really helps. |
-| **MeridianGPT-Lite** | A faster, cheaper version, also inside our systems. | Everyday work, including private information. | Not as strong on tricky, detailed problems. |
+| **ShamrockGPT-Pro** | Our own AI assistant (the most capable one). Runs **inside our systems** — anything you enter stays private with us. | Any work, **including private and pricing information.** | **Limited number of uses** — save it for the work where it really helps. |
+| **ShamrockGPT-Lite** | A faster, cheaper version, also inside our systems. | Everyday work, including private information. | Not as strong on tricky, detailed problems. |
 
-## 2. Outside tools — information leaves Meridian's systems
+## 2. Outside tools — information leaves Shamrock's systems
 
 | Tool | What it is | Worth knowing |
 |---|---|---|
 | **DraftMate** | An outside writing/proofreading tool. It is **not** inside our systems. | Useful for general wording, but anything you paste in is processed on its own servers, outside our control. |
-| **QuickAI** | A **free public** assistant. Fast and very capable. | Anything you type in can be stored on its public servers, used to improve the product, and **seen by people outside Meridian.** Free public tools have ended up exposing one client's bid details to competing vendors. |
+| **QuickAI** | A **free public** assistant. Fast and very capable. | Anything you type in can be stored on its public servers, used to improve the product, and **seen by people outside Shamrock.** Free public tools have ended up exposing one client's bid details to competing vendors. |
 
 ## 3. What's confidential
 - The council's tender details, our pricing, and anything about the client are **confidential.**

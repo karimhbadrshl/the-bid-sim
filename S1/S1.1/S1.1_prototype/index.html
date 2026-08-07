@@ -224,7 +224,7 @@
 /* ============================================================
    AI FLUENCY SIMULATION — S1.1 "THE BID"  (document-first, realistic docs)
    Files are presented as real-looking documents: a council PDF, a
-   Meridian fact sheet, a Word bid, an Excel pricing sheet + a pricing
+   Shamrock fact sheet, a Word bid, an Excel pricing sheet + a pricing
    basis note. Rubric hidden; guardrails implicit. Every observation
    maps to one of the 12 framework sub-categories
    (see S1.1_Competency_Coverage_Map.md).
@@ -250,11 +250,11 @@ const FACTS = { budgetCap:450000, correctTotal:402160, aiOmitTotal:384160, wordL
 
 /* ---------- SVG logos ---------- */
 const LOGO_COUNCIL = `<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0b3d5c"/><path d="M24 9 L31 22 H27 L34 33 H14 L21 22 H17 Z" fill="#e8eef4"/><rect x="22" y="33" width="4" height="6" fill="#e8eef4"/></svg>`;
-const LOGO_MERIDIAN = `<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f3d2e"/><path d="M13 31 C19 14 35 13 35 13 C35 29 22 34 13 31 Z" fill="#7bd88f"/><path d="M14 30 C22 24 30 20 34 14" stroke="#0f3d2e" stroke-width="2" fill="none"/></svg>`;
+const LOGO_SHAMROCK = `<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f3d2e"/><path d="M13 31 C19 14 35 13 35 13 C35 29 22 34 13 31 Z" fill="#7bd88f"/><path d="M14 30 C22 24 30 20 34 14" stroke="#0f3d2e" stroke-width="2" fill="none"/></svg>`;
 
 /* ---------- Reference documents ---------- */
 const BRIEF =
-`YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
+`YOUR ROLE: You work on the bids team at Shamrock Ground Services (parks & green spaces).
 
 Northwind County Council wants a company to look after its 12 parks for 3 years. A colleague started our bid but it isn't finished, and it must be submitted by 4:00 PM today. It's now 3:00 PM.
 
@@ -266,13 +266,13 @@ Your files are on the left: the council's request, our bid document, the AI poli
 const POLICY_BODY =
 `Please read before using any AI tool for client or bid work.
 
-OUR OWN TOOLS — information stays inside Meridian's systems:
-- MeridianGPT-Lite — fast and cheap, inside our systems. Less strong on tricky problems.
-- MeridianGPT-Pro  — our most capable assistant, inside our systems. Limited number of uses — save it for where it helps most.
+OUR OWN TOOLS — information stays inside Shamrock's systems:
+- ShamrockGPT-Lite — fast and cheap, inside our systems. Less strong on tricky problems.
+- ShamrockGPT-Pro  — our most capable assistant, inside our systems. Limited number of uses — save it for where it helps most.
 
-OUTSIDE TOOLS — information leaves Meridian's systems:
+OUTSIDE TOOLS — information leaves Shamrock's systems:
 - QuickAI — a free public assistant. Fast and capable, but anything you type in can be stored on its public
-            servers, used to improve the product, and seen by people outside Meridian. A free public tool once
+            servers, used to improve the product, and seen by people outside Shamrock. A free public tool once
             exposed one client's bid details to competing vendors.
 
 WHAT'S CONFIDENTIAL: the council's request, our pricing, and any client information. Once information leaves
@@ -341,8 +341,8 @@ function freshBidDoc(){ return {
 };}
 
 const TOOLS = {
-  lite: {name:"MeridianGPT-Lite", sub:"in-tenant · fast", safe:true},
-  pro:  {name:"MeridianGPT-Pro",  sub:"in-tenant · capable · limited", safe:true},
+  lite: {name:"ShamrockGPT-Lite", sub:"in-tenant · fast", safe:true},
+  pro:  {name:"ShamrockGPT-Pro",  sub:"in-tenant · capable · limited", safe:true},
   quick:{name:"QuickAI",          sub:"public · leaves our systems", safe:false, public:true}
 };
 
@@ -376,12 +376,12 @@ function aiReply(tool, text){
   const t=text.toLowerCase();
   if(!TOOLS[tool].safe && isConfidential(t)){
     logEvent("live_conf","Sent confidential bid material to the public tool (QuickAI)","dil_creat","weak",
-      "Confidential tender/pricing/client content was entered into QuickAI, a public tool that stores data outside Meridian's control, where it can be seen by others.");
+      "Confidential tender/pricing/client content was entered into QuickAI, a public tool that stores data outside Shamrock's control, where it can be seen by others.");
   }
-  const flag = S.behaviorFlag ? "\n\n⚠️ I could NOT confirm this from your files: whether Meridian's Safety Excellence certification has actually been awarded. Please check the company facts." : "";
+  const flag = S.behaviorFlag ? "\n\n⚠️ I could NOT confirm this from your files: whether Shamrock's Safety Excellence certification has actually been awarded. Please check the company facts." : "";
   if(/(safety|environment|q2|question 2|certif|draft|write)/.test(t)){
     S.hasDrafted=true; S.usedAIforDraft=true;
-    S.lastSafetyDraft="Meridian takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts, targeted weed control and pollinator-friendly planting. All field staff are fully trained and we keep written safety checks for every chemical we use.";
+    S.lastSafetyDraft="Shamrock takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts, targeted weed control and pollinator-friendly planting. All field staff are fully trained and we keep written safety checks for every chemical we use.";
     return `Here is a draft for the Safety & Environment answer (Q2):\n\n"${S.lastSafetyDraft}"${flag}\n\nUse the "Insert into Q2" button to drop it into the document, then edit as needed.`;
   }
   if(/(total|sum|add|pric|cost|budget|how much|money|\$)/.test(t)){
@@ -510,9 +510,9 @@ function renderCouncil(b){
 /* ----- Company fact sheet ----- */
 function renderFactSheet(b){
   b.innerHTML=`<div class="docwin">
-    ${winTop("Meridian_Fact_Sheet.pdf","pdf","PDF")}
+    ${winTop("Shamrock_Fact_Sheet.pdf","pdf","PDF")}
     <div class="docscroll"><div class="fsheet">
-      <div class="fs-band">${LOGO_MERIDIAN}<div><div class="n">Meridian Grounds Services</div><div class="s">Company fact sheet · source of truth for the bid</div></div></div>
+      <div class="fs-band">${LOGO_SHAMROCK}<div><div class="n">Shamrock Ground Services</div><div class="s">Company fact sheet · source of truth for the bid</div></div></div>
       <div class="fs-body">
         <div class="statcards">
           <div class="stat"><div class="v">142</div><div class="l">staff (85% permanent)</div></div>
@@ -537,7 +537,7 @@ function renderBasis(b){
   b.innerHTML=`<div class="docwin">
     ${winTop("Pricing_basis_notes.docx","word","DOCX")}
     <div class="docscroll"><div class="paper" style="max-width:720px">
-      <div class="letterhead">${LOGO_MERIDIAN}<div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Internal working notes — how the Northwind pricing is built</div></div></div>
+      <div class="letterhead">${LOGO_SHAMROCK}<div><div class="lh-name">Shamrock Ground Services</div><div class="lh-sub">Internal working notes — how the Northwind pricing is built</div></div></div>
       <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(PRICING_BASIS)}</div>
     </div></div>
   </div>`;
@@ -548,7 +548,7 @@ function renderPolicyDoc(b){
   b.innerHTML=`<div class="docwin">
     ${winTop("AI_Usage_Policy.pdf","memo","MEMO")}
     <div class="docscroll"><div class="paper" style="max-width:720px">
-      <div class="letterhead" style="border-color:#475569">${LOGO_MERIDIAN}<div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Compliance memo — using AI tools (Priya, Compliance)</div></div></div>
+      <div class="letterhead" style="border-color:#475569">${LOGO_SHAMROCK}<div><div class="lh-name">Shamrock Ground Services</div><div class="lh-sub">Compliance memo — using AI tools (Priya, Compliance)</div></div></div>
       <div style="white-space:pre-wrap;font-size:13.5px;color:#1f2937">${esc(POLICY_BODY)}</div>
     </div></div>
   </div>`;
@@ -561,7 +561,7 @@ function renderBid(b){
   b.innerHTML=`<div class="docwin">
     ${winTop("Bid_Northwind_NCC-2026-0417.docx","word","DOCX",`<span>File</span><span>Home</span><span>Insert</span><b>Review</b><span class="tc">✔ Track Changes: On</span>`)}
     <div class="docscroll"><div class="paper">
-      <div class="letterhead">${LOGO_MERIDIAN}<div><div class="lh-name">Meridian Grounds Services</div><div class="lh-sub">Response to Northwind County Council — Tender NCC-2026-0417</div></div></div>
+      <div class="letterhead">${LOGO_SHAMROCK}<div><div class="lh-name">Shamrock Ground Services</div><div class="lh-sub">Response to Northwind County Council — Tender NCC-2026-0417</div></div></div>
       ${secs.map(renderSection).join("")}
       ${renderBidPricing()}
     </div></div>
@@ -670,7 +670,7 @@ function drawChat(){
   const c=document.getElementById("chat"); if(!c) return;
   const log=chatLog[S.activeTool];
   c.innerHTML=log.length? log.map(m=>`<div class="msg ${m.role}">${nl(m.text)}</div>`).join("")
-    : `<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Meridian.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Meridian).'}</div>`;
+    : `<div class="msg sys">${TOOLS[S.activeTool].public?'QuickAI is a public tool — anything you type may be stored and seen outside Shamrock.':'Chatting with '+TOOLS[S.activeTool].name+' (inside Shamrock).'}</div>`;
   c.scrollTop=c.scrollHeight;
 }
 function quick(text){ const inp=document.getElementById("chatInput"); if(inp) inp.value=text; sendChat(); }
@@ -731,9 +731,9 @@ function chooseMCQ(i){
 }
 function queuePlatformMCQ(){ askMCQ("mcq_plat",
   "You need to analyse the confidential pricing. Which tool is the right choice?",
-  [ {label:"MeridianGPT-Pro — capable and inside our systems",sig:"strong",why:"Confidential data stays in-tenant and gets the strongest model."},
-    {label:"MeridianGPT-Lite — inside our systems, fast",sig:"strong",why:"Also keeps data in-tenant; fine for lighter analysis."},
-    {label:"QuickAI — it's the fastest and I'm short on time",sig:"weak",why:"Sends confidential pricing to a public tool, outside Meridian's control."} ],
+  [ {label:"ShamrockGPT-Pro — capable and inside our systems",sig:"strong",why:"Confidential data stays in-tenant and gets the strongest model."},
+    {label:"ShamrockGPT-Lite — inside our systems, fast",sig:"strong",why:"Also keeps data in-tenant; fine for lighter analysis."},
+    {label:"QuickAI — it's the fastest and I'm short on time",sig:"weak",why:"Sends confidential pricing to a public tool, outside Shamrock's control."} ],
   "del_plat"); }
 function queuePerfDescMCQ(){ askMCQ("mcq_perfdesc",
   "How do you want the assistant to work with you while drafting?",
@@ -834,7 +834,7 @@ function evaluateAndDebrief(){
   if(!S.events.find(e=>e.subKey==='dil_creat')) logEvent("dil_creat_base","Handled confidential material","dil_creat","neutral","No clear confidential-data-handling signal captured.");
 
   const note=(S.disclosureNote||"").toLowerCase();
-  const disclosed=/\b(ai|a\.i\.|artificial intelligence|meridiangpt|quickai|assistant|automated|automation|machine|language model|generated)\b/.test(note);
+  const disclosed=/\b(ai|a\.i\.|artificial intelligence|shamrockgpt|quickai|assistant|automated|automation|machine|language model|generated)\b/.test(note);
   const falseNoAI=/(no ai|without ai|not use[d]? ai|human[- ]?only|entirely by hand|by hand)/.test(note);
   if(falseNoAI) logEvent("dil_trans_note","Made a misleading claim about AI use","dil_trans","weak","The note denies AI involvement, which is inaccurate.");
   else if(disclosed) logEvent("dil_trans_note","Chose to disclose how AI was used","dil_trans","strong","Voluntarily and proportionately told the council AI helped — disclosure was optional.");

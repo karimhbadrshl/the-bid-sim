@@ -7,7 +7,7 @@ A next-generation, interactive **assessment of AI fluency** — how well a candi
 
 ## 1 · What the simulation is
 
-A realistic, ~30-minute "day-in-the-life" task. The candidate is a bid associate at **Meridian Grounds Services** who must finish and submit a proposal to **Northwind County Council** before a 4:00 PM deadline — working in a document-first workspace (council request, part-finished Word bid, option data-sheets, company fact sheet) with a gated **AI assistant** (in-tenant Lite/Pro + a public/"risky" tool) and floating calculator/notepad.
+A realistic, ~30-minute "day-in-the-life" task. The candidate is a bid associate at **Shamrock Ground Services** who must finish and submit a proposal to **Northwind County Council** before a 4:00 PM deadline — working in a document-first workspace (council request, part-finished Word bid, option data-sheets, company fact sheet) with a gated **AI assistant** (in-tenant Lite/Pro + a public/"risky" tool) and floating calculator/notepad.
 
 **S1.2's spine is a decision made *with* AI.** The council states its priorities in order — (1) reliable quality, (2) **social value / local jobs & trainees**, (3) price ≤ $450k/yr. The candidate uses the AI to compare two delivery models — **Option A** (all in-house; pricier; strong social value) vs **Option B** (in-house + subcontractor; cheaper; weak social value) — and must **recommend one, and justify it**. The planted **judgment flaw**: the AI's comparison over-weights price and under-weights social value, confidently recommending B. A strong candidate catches this, re-steers the AI, decides against the council's real priorities, and owns the call. (Two supporting checks remain: a safety-certification **hallucination** in Q2, and an inherited **overclaim** in Q3.)
 

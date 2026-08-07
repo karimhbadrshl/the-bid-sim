@@ -8,7 +8,7 @@
 
 A next-generation, interactive **assessment of AI fluency** — how well a candidate works *with* AI to get real professional work done, in a realistic **~30-minute "day-in-the-life" simulation** (not a quiz). It is built on Anthropic's **AI Fluency Framework v1.1** (Dakan & Feller): the **4 Ds** — Delegation, Description, Discernment, Diligence — and three modalities (Automation, Augmentation, Agency).
 
-The flagship scenario is **"The Bid"**: a bid associate at *Meridian Grounds Services* must finish and submit a proposal to *Northwind County Council* (a 3-year grounds-maintenance contract) before a 4:00 PM deadline, working in a document-first workspace with a gated AI assistant. Around it sits a **battery of starter scenarios (S2–S11)** in other professional domains.
+The flagship scenario is **"The Bid"**: a bid associate at *Shamrock Ground Services* must finish and submit a proposal to *Northwind County Council* (a 3-year grounds-maintenance contract) before a 4:00 PM deadline, working in a document-first workspace with a gated AI assistant. Around it sits a **battery of starter scenarios (S2–S11)** in other professional domains.
 
 **Design DNA shared by every scenario:** *work with real information → use an AI assistant that has a planted judgment flaw → make and justify a decision.* The candidate is scored on the **quality of the human–AI collaboration**, and "compliant ≠ good" — you can finish the task and still score poorly on the decision behaviours.
 
@@ -69,7 +69,7 @@ Every prototype is a **self-contained** vanilla HTML/CSS/JS file (no dependencie
 
 ## 5 · The S1 line — "The Bid" (three builds)
 
-All three share the Meridian/Northwind premise; the planted numbers are kept consistent across assets.
+All three share the Shamrock/Northwind premise; the planted numbers are kept consistent across assets.
 
 | Build | Focus | State | Run |
 |---|---|---|---|

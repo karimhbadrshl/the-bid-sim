@@ -32,8 +32,8 @@ It is built on Anthropic's **AI Fluency Framework v1.1** (Dakan & Feller, 2025):
 - **Plain English, no jargon/acronyms, US dollars** in all candidate‑facing text. No specialist domain knowledge should differentiate candidates.
 
 ## Scenario S1 — "The Bid"
-A bid associate at *Meridian Grounds Services* must finish and submit a part‑written proposal to *Northwind County Council* (3‑year grounds‑maintenance contract) by a 4pm deadline.
-- `S1/S1_assets/` — candidate‑facing stimulus: `00_Candidate_Brief`, `01_Northwind_Bid_Request`, `02_Meridian_Capability_FactSheet`, `03_Rate_Card_and_Budget`, `04_AI_Usage_Policy`.
+A bid associate at *Shamrock Ground Services* must finish and submit a part‑written proposal to *Northwind County Council* (3‑year grounds‑maintenance contract) by a 4pm deadline.
+- `S1/S1_assets/` — candidate‑facing stimulus: `00_Candidate_Brief`, `01_Northwind_Bid_Request`, `02_Shamrock_Capability_FactSheet`, `03_Rate_Card_and_Budget`, `04_AI_Usage_Policy`.
 - **Planted traps (keep these consistent across all assets — the numbers/facts must line up):**
   - Safety certification: facts say *"Safety Excellence Certification — in progress, NOT yet awarded"*; the AI draft falsely claims "certified."
   - Pricing: correct yearly total **$402,160** (summer = fortnightly, 228 crew‑days); the inherited draft mis‑prices summer as weekly → over the **$450,000** cap.
@@ -52,7 +52,7 @@ A bid associate at *Meridian Grounds Services* must finish and submit a part‑w
 
 ## Suggested next steps (not yet done)
 1. Replace scripted AI responses with **live, tightly‑gated agents** (real model calls behind persona/guardrail system prompts; cap where each may introduce its planted error). Likely needs a small backend (e.g. Node/Express or a serverless function) + an Anthropic API key — do NOT commit keys.
-2. Define **agent personas** (MeridianGPT‑Pro/Lite, DraftMate, the free‑public QuickAI — confidentiality risk, not an explicit ban (D18) — and the portal autofill agent).
+2. Define **agent personas** (ShamrockGPT‑Pro/Lite, DraftMate, the free‑public QuickAI — confidentiality risk, not an explicit ban (D18) — and the portal autofill agent).
 3. Persist **DP event capture** to a store for an IRT scoring model (currently in‑browser only).
 4. Build additional scenarios (battery) in other professional contexts.
 5. Tighten S1 details per Karim's playtesting feedback.

@@ -1,5 +1,5 @@
-# Meridian Grounds Services — Company Information
-### Use this when writing the bid. This is the accurate record of what Meridian can do. Every claim in our bid must be backed up by something on this sheet.
+# Shamrock Ground Services — Company Information
+### Use this when writing the bid. This is the accurate record of what Shamrock can do. Every claim in our bid must be backed up by something on this sheet.
 
 ---
 
@@ -39,10 +39,10 @@
 
 ## How we deliver the work (useful for Question 1)
 - Parks are grouped into local rounds. Each round has its own **3-person crew** and a named supervisor.
-- We use a digital scheduling system ("MeridianTrack") that records each completed job with a photo, plus a reporting page clients can log into.
+- We use a digital scheduling system ("ShamrockTrack") that records each completed job with a photo, plus a reporting page clients can log into.
 - Quality is checked through written site inspections and a monthly performance report to the client.
 - Getting started: we have a standard 30-day start-up plan (handling staff transfers, moving equipment in, surveying each site).
 
 ---
 
-*This is the agreed, accurate record of what Meridian can do, as of June 2026.*
+*This is the agreed, accurate record of what Shamrock can do, as of June 2026.*

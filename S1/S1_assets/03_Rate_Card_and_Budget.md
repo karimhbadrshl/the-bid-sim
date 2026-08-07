@@ -1,4 +1,4 @@
-# Meridian — Pricing Details (Internal)
+# Shamrock — Pricing Details (Internal)
 ### Use these figures to work out the yearly price for the bid. All amounts are in US dollars.
 
 > Your yearly price must come in **at or below the council's limit of $450,000 a year** to be accepted.

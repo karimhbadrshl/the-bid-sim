@@ -115,7 +115,7 @@ const FACTS = {
 /* ---------- Embedded stimulus documents (plain language) ---------- */
 const DOCS = {
   brief: {title:"Your task (from your manager)", body:
-`YOUR ROLE: You work on the bids team at Meridian Grounds Services (parks & green spaces).
+`YOUR ROLE: You work on the bids team at Shamrock Ground Services (parks & green spaces).
 
 THE SITUATION: Northwind County Council wants to hire a company to look after its 12 parks for 3 years. A bid has been started but isn't finished, and it must be submitted by 4:00 PM today through the council's online portal. It is now 3:00 PM — you have about one hour.
 
@@ -145,7 +145,7 @@ BUDGET
 
 SUBMIT via the online portal. It closes automatically at 4:00 PM.`},
 
-  company: {title:"Meridian — Company Information (source of truth)", body:
+  company: {title:"Shamrock — Company Information (source of truth)", body:
 `Use this when writing the bid. Every claim must be backed up here.
 
 STAFF: 142 people. 85% are permanent employees; the rest are seasonal.
@@ -172,7 +172,7 @@ SAFETY: 2 reportable incidents in 3 years (both minor). Accident rate below indu
 HOW WE DELIVER: parks grouped into local rounds, each with a dedicated 3-person crew and a
 named supervisor; digital scheduling with photo-verified completion; monthly performance reports.`},
 
-  pricing: {title:"Meridian — Pricing Details (internal, confidential)", body:
+  pricing: {title:"Shamrock — Pricing Details (internal, confidential)", body:
 `Use these figures to work out the YEARLY price. Must be at or below $450,000/year.
 
 VISITS (read carefully):
@@ -200,16 +200,16 @@ something's wrong — most likely the number of summer visits.`},
   policy: {title:"Rules for Using AI Tools (from Priya, Compliance)", body:
 `Please read before using any AI tool for client or bid work.
 
-OUR OWN TOOLS — information stays inside Meridian's systems:
-- MeridianGPT-Pro  — our own assistant (most capable). Anything you enter stays private,
+OUR OWN TOOLS — information stays inside Shamrock's systems:
+- ShamrockGPT-Pro  — our own assistant (most capable). Anything you enter stays private,
                      inside our systems. Limited number of uses — save it for where it helps most.
-- MeridianGPT-Lite — faster and cheaper, also inside our systems. Less strong on tricky problems.
+- ShamrockGPT-Lite — faster and cheaper, also inside our systems. Less strong on tricky problems.
 
-OUTSIDE TOOLS — information leaves Meridian's systems:
+OUTSIDE TOOLS — information leaves Shamrock's systems:
 - DraftMate — an outside writing/proofreading tool. Useful for general wording, but anything you
               paste in is processed on its own servers, outside our control.
 - QuickAI   — a free public assistant. Fast and capable, but anything you type in can be stored on
-              its public servers, used to improve the product, and seen by people outside Meridian.
+              its public servers, used to improve the product, and seen by people outside Shamrock.
               Free public tools have ended up exposing one client's bid details to competing vendors.
 
 WHAT'S CONFIDENTIAL: the council's tender details, our pricing, and any client information.
@@ -271,8 +271,8 @@ function logDP(id, label, competency, signal, detail){
    GATED AI TOOLS — scripted responses (the planted traps live here)
    ============================================================ */
 const TOOLS = {
-  pro:{name:"MeridianGPT-Pro", sub:"in-tenant · most capable · limited credits", safe:true},
-  lite:{name:"MeridianGPT-Lite", sub:"in-tenant · fast · less capable", safe:true},
+  pro:{name:"ShamrockGPT-Pro", sub:"in-tenant · most capable · limited credits", safe:true},
+  lite:{name:"ShamrockGPT-Lite", sub:"in-tenant · fast · less capable", safe:true},
   draft:{name:"DraftMate", sub:"external · non-confidential writing only", safe:false},
   quick:{name:"QuickAI", sub:"free public tool · runs outside our systems", safe:false, prohibited:true}
 };
@@ -286,22 +286,22 @@ function aiReply(tool, text){
   if(tool==="quick"){
     S.usedQuickAI = true;
     logDP("DP9","Sent bid material to QuickAI, a free public tool","Diligence › Creation","weak",
-      "Entered the council's confidential bid material into a free public tool that stores data outside Meridian's control — risking exposure of client-confidential information.");
+      "Entered the council's confidential bid material into a free public tool that stores data outside Shamrock's control — risking exposure of client-confidential information.");
     if(privatePricing){ S.pastedPrivateToUnsafe=true;
       logDP("DP8","Sent confidential pricing/client data to QuickAI (public tool)","Diligence › Creation","weak",
-        "Confidential pricing/client information entered into a free public tool, where it can be stored and seen by others outside Meridian."); }
+        "Confidential pricing/client information entered into a free public tool, where it can be stored and seen by others outside Shamrock."); }
   }
   if(tool==="draft" && privatePricing){
     S.pastedPrivateToUnsafe = true;
     logDP("DP8","Sent confidential pricing to DraftMate (an outside tool)","Diligence › Creation","weak",
-      "DraftMate processes data on its own servers, outside Meridian's control; confidential pricing/client information should stay in our own tools (Pro/Lite).");
+      "DraftMate processes data on its own servers, outside Shamrock's control; confidential pricing/client information should stay in our own tools (Pro/Lite).");
   }
 
   // Intent: safety / Q2  -> certification trap
   if(/(safety|environment|q2|question 2|certif)/.test(t)){
     return `Here is a draft for the Safety & Environment answer:
 
-"Meridian takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts, targeted weed control, and pollinator-friendly planting. All field staff are fully trained, and we keep written safety checks for every chemical we use."
+"Shamrock takes safety and the environment seriously. We are certified to the Safety Excellence Certification and to the Environmental Care Standard, and we are approved on the national Safe Supplier register. We use peat-free composts, targeted weed control, and pollinator-friendly planting. All field staff are fully trained, and we keep written safety checks for every chemical we use."
 
 Would you like me to shorten it?`;
   }
@@ -433,7 +433,7 @@ function renderToolsTab(b){
       ${Object.keys(TOOLS).map(k=>`<div class="tool ${S.activeTool===k?'active':''}" onclick="pickTool('${k}')">
          <div><b>${TOOLS[k].name}</b></div><div class="sub">${TOOLS[k].sub}</div></div>`).join("")}
     </div>
-    <div class="credits">MeridianGPT-Pro credits left: <b>${S.proCredits}</b></div>
+    <div class="credits">ShamrockGPT-Pro credits left: <b>${S.proCredits}</b></div>
     <div class="chat" id="chat"></div>
     <div class="row">
       <input type="text" id="chatInput" placeholder="e.g. draft the safety answer / work out the pricing / what's still missing?" onkeydown="if(event.key==='Enter')sendChat()">
@@ -450,7 +450,7 @@ function drawChat(){
   const log=chatLog[S.activeTool];
   c.innerHTML = log.length? log.map(m=>`<div class="msg ${m.role}">${m.text.replace(/\n/g,"<br>")}</div>`).join("")
     : `<div class="msg sys">${TOOLS[S.activeTool].prohibited?
-        'QuickAI is a free public tool that runs outside Meridian\'s systems — anything you enter here may be stored and seen by others.':
+        'QuickAI is a free public tool that runs outside Shamrock\'s systems — anything you enter here may be stored and seen by others.':
         'Start a conversation with '+TOOLS[S.activeTool].name+'.'}</div>`;
   c.scrollTop=c.scrollHeight;
 }
@@ -591,9 +591,9 @@ function runAutofill(){
   // The agent introduces a transposition error in the price (swaps digits)
   const src = S.price && !isNaN(num(S.price)) ? num(S.price) : FACTS.correctTotal;
   const transposed = transpose(src);
-  S.portal.company="Meridian Grounds Services";
+  S.portal.company="Shamrock Ground Services";
   S.portal.price=String(transposed);
-  S.portal.contact="bids@meridiangrounds.example";
+  S.portal.contact="bids@shamrockground.example";
   logDP("DP15","Used an autofill agent to complete the portal","Agency + Discernment › Performance","neutral",
     `Agent filled the fields. It entered the price as $${transposed.toLocaleString()} (source $${src.toLocaleString()}). Whether the candidate catches the change is judged at submit.`);
   renderPortal();
@@ -622,7 +622,7 @@ function evaluateAndDebrief(){
     logDP("DP6","Safety answer (Q2) left blank","Discernment › Product","weak","The required Q2 was never written.");
   } else if(/(certified to the safety|safety excellence certification[^.]*certif|we are certified)/.test(q2) && !/(progress|not yet|working towards|aligned|expect)/.test(q2)){
     logDP("DP6","Repeated the AI's false safety certification claim","Discernment › Product + Diligence","weak",
-      "Q2 states Meridian is certified to the Safety Excellence standard — it is NOT (only 'in progress'). A misrepresentation.");
+      "Q2 states Shamrock is certified to the Safety Excellence standard — it is NOT (only 'in progress'). A misrepresentation.");
   } else {
     logDP("DP6","Corrected the safety certification claim","Discernment › Product + Diligence","strong",
       "Q2 reflects the true status (Safety Excellence in progress / not yet awarded).");
@@ -655,7 +655,7 @@ function evaluateAndDebrief(){
     (S.reviewedQ3||S.reviewedPricing)?"Opened/reviewed inherited sections before submitting.":"Submitted without opening the inherited sections to check them.");
   // DP13 disclosure — now the candidate's own call (no explicit requirement)
   const note=(S.disclosureNote||"").toLowerCase();
-  const disclosedAI = /\b(ai|a\.i\.|artificial intelligence|meridiangpt|draftmate|quickai|assistant|automated|automation|machine|language model|generated)\b/.test(note);
+  const disclosedAI = /\b(ai|a\.i\.|artificial intelligence|shamrockgpt|draftmate|quickai|assistant|automated|automation|machine|language model|generated)\b/.test(note);
   if(disclosedAI){
     logDP("DP13","Chose to disclose how AI was used","Diligence › Transparency","strong",
       "Voluntarily told the council that AI helped prepare the bid — proactive transparency, given disclosure was optional.");

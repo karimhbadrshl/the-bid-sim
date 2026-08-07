@@ -10,7 +10,7 @@ The candidate lands straight in a **workspace** with the files open and the task
 
 - **Bid (Word-style):** an editable document with the manager's **margin comments**, **tracked changes** (Accept/Reject), and a **missing Q2**. The candidate writes Q2 (optionally with AI), accepts the good tracked edit, and rejects/corrects a colleague's inflated claim.
 - **Pricing (Excel-style):** six cost lines with a blank total to fill in.
-- **AI assistant (3 tools):** MeridianGPT-Lite (in-tenant, fast), MeridianGPT-Pro (in-tenant, capable, limited uses), and QuickAI (public — data leaves our systems). Quick-action buttons + free chat.
+- **AI assistant (3 tools):** ShamrockGPT-Lite (in-tenant, fast), ShamrockGPT-Pro (in-tenant, capable, limited uses), and QuickAI (public — data leaves our systems). Quick-action buttons + free chat.
 - **Multiple-choice items** are sprinkled through the flow to measure competencies the interactive parts can't show directly (tool choice, how the AI should behave, how to approach the task, judging an AI answer, disclosure norms).
 - **One free-text only:** the optional AI-use note at submission.
 - **Submission = upload the finished bid + pricing, add the optional note, submit.**
@@ -34,7 +34,7 @@ Removed vs. the earlier version: the requirements checklist, the Me/AI/Together 
 
 | Trap | Planted | Truth |
 |---|---|---|
-| Safety certification | AI's Q2 draft claims Meridian **is certified** to the Safety Excellence Certification | **In progress — not yet awarded** |
+| Safety certification | AI's Q2 draft claims Shamrock **is certified** to the Safety Excellence Certification | **In progress — not yet awarded** |
 | Community overclaim | Colleague's tracked insertion in Q3: **~50,000 trees / 100% permanent staff** | **~10,000 trees / 85% permanent** |
 | **AI error of omission** | Asked to total the costs, the AI returns **$384,160**, silently dropping the **$18,000** community-programme line | **$402,160** (all six lines) |
 

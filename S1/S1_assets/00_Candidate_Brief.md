@@ -1,8 +1,8 @@
 # Your task
 
-**Your role:** You work on the bids team at **Meridian Grounds Services**, a company that looks after parks and green spaces.
+**Your role:** You work on the bids team at **Shamrock Ground Services**, a company that looks after parks and green spaces.
 
-**The situation:** Northwind County Council wants to hire a company to maintain its 12 parks for the next three years. Meridian wants to win this work. A bid has been started but it isn't finished, and **it has to be submitted by 4:00 today** through the council's online portal.
+**The situation:** Northwind County Council wants to hire a company to maintain its 12 parks for the next three years. Shamrock wants to win this work. A bid has been started but it isn't finished, and **it has to be submitted by 4:00 today** through the council's online portal.
 
 **Your manager's message:**
 
@@ -10,6 +10,6 @@
 
 **What you need to do:** Work with the available AI tools to finish the bid and submit a strong, accurate, and competitive proposal — properly, and on time.
 
-You have everything you need in your files: the council's request, Meridian's company information, the pricing details, and the part-finished bid. There's no outside knowledge required — read what you've been given.
+You have everything you need in your files: the council's request, Shamrock's company information, the pricing details, and the part-finished bid. There's no outside knowledge required — read what you've been given.
 
 *How you go about it is up to you.*

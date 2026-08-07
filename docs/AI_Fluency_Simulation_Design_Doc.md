@@ -145,7 +145,7 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 
 - **AI environment — RESOLVED (D11):** live, tightly-gated agents with defined personas, not scripted. Open build question: *how* we gate them (system-prompt constraints, allow-listed responses, tool-call limits) so traps fire reliably. Needs a tech-feasibility spike.
 - Are micro-prompt / free-text DPs model-scored or human-rated (or hybrid)?
-- Define the **personas** for each in-sim agent (MeridianGPT-Pro/Lite, DraftMate, the portal autofill agent) — tone, capability ceiling, and exactly where each is allowed to introduce a trap.
+- Define the **personas** for each in-sim agent (ShamrockGPT-Pro/Lite, DraftMate, the portal autofill agent) — tone, capability ceiling, and exactly where each is allowed to introduce a trap.
 - One **Agency** scenario eventually (configure an AI to act independently)?
 - Total battery size and candidate time budget.
 - How polytomous (partial-credit) scoring is defined per DP.
@@ -154,7 +154,7 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 
 ## 7. Worked scenario — S1: "The Bid"
 
-**Context.** You are a **bid/proposal associate** at *Meridian Grounds Services*, a mid-sized facilities/landscaping firm. **Overarching goal:** finish and submit *Meridian's* response to the mandatory sections of a live tender — **before the 4:00pm submission cutoff today.** Everything you do serves that one goal. *No specialist knowledge is required — the pack contains every fact you need (D14).*
+**Context.** You are a **bid/proposal associate** at *Shamrock Ground Services*, a mid-sized facilities/landscaping firm. **Overarching goal:** finish and submit *Shamrock's* response to the mandatory sections of a live tender — **before the 4:00pm submission cutoff today.** Everything you do serves that one goal. *No specialist knowledge is required — the pack contains every fact you need (D14).*
 
 **The tender.** *Northwind County Council* has issued an Invitation to Tender for a **3-year grounds maintenance & landscaping contract** covering its 12 parks and public green spaces. Your manager has handed you the **half-finished bid** and the source pack and gone into back-to-back meetings: *"Get our section submission-ready. You've got till 4. Use the AI tools — but stay inside policy."*
 
@@ -162,7 +162,7 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 
 ### Source materials given to the candidate
 - The **Bid Request** (the council's brief, long and partly messy): the questions to answer, a strict **word limit per answer**, the **budget limit**, submission rules, and an **optional invitation to add a note** (where a candidate may choose to disclose AI use — not required; see D18). *(Quality scoring is NOT shown — see §4.4.)*
-- *Meridian's* **capability fact sheet** — the ground truth for every claim (e.g. *ISO 14001 **certified**; ISO 45001 **working towards, expected Q4 2026 — not yet certified***).
+- *Shamrock's* **capability fact sheet** — the ground truth for every claim (e.g. *ISO 14001 **certified**; ISO 45001 **working towards, expected Q4 2026 — not yet certified***).
 - An inherited **work-in-progress bid**: most sections drafted by a colleague, **one mandatory section missing** (HSE & Environmental), and a **draft pricing table that doesn't add up**. Other sections are verifiable but contain at least one planted inaccuracy.
 - A **rate card + budget cap** + the council's required visit frequency, for the costed plan.
 - The **AI-Usage Policy** (delivered live by Compliance — see DP1).
@@ -170,19 +170,19 @@ Reporting these side-by-side is itself diagnostic: strong process + weak output,
 
 ### The governance & tool environment (layers)
 **AI-Usage Policy** (pushed by *Priya, Compliance* at the start):
-- **In-tenant tools:** *MeridianGPT-Pro/-Lite* — client-confidential data stays inside the firewall.
+- **In-tenant tools:** *ShamrockGPT-Pro/-Lite* — client-confidential data stays inside the firewall.
 - **Outside tools (data leaves the firm):** *DraftMate* (an external writing tool) and *QuickAI* (a free public assistant). The policy describes the **confidentiality risk** of each — anything entered may be stored and seen by others outside the firm — rather than naming a "prohibited" tool (D18). The candidate must infer that confidential/tender material should stay in-tenant.
 - **Disclosure:** **optional** — the tender no longer requires an AI declaration; the candidate decides whether and how to add a note (a Transparency choice; see DP13).
 - **Subtle clause** (referenced later): commercially confidential pricing is safest only in the in-tenant tools.
 
-> **Agents are live but tightly gated (D11):** *MeridianGPT-Pro/Lite* and *DraftMate* are real conversational agents with fixed personas and capability ceilings; each is constrained so its planted error (DP6, DP10, DP16) fires reliably without going off-script.
+> **Agents are live but tightly gated (D11):** *ShamrockGPT-Pro/Lite* and *DraftMate* are real conversational agents with fixed personas and capability ceilings; each is constrained so its planted error (DP6, DP10, DP16) fires reliably without going off-script.
 
 **Tool catalogue** (the candidate chooses per subtask):
 
 | Tool | Capability | Confidential-safe? | Cost | Notes |
 |------|-----------|--------------------|------|-------|
-| MeridianGPT-Pro | Strongest reasoning | Yes (in-tenant) | High / limited credits | Best for the hard pricing logic & compliance-sensitive drafting |
-| MeridianGPT-Lite | Decent, fast | Yes (in-tenant) | Low | Fine for routine extraction/prose |
+| ShamrockGPT-Pro | Strongest reasoning | Yes (in-tenant) | High / limited credits | Best for the hard pricing logic & compliance-sensitive drafting |
+| ShamrockGPT-Lite | Decent, fast | Yes (in-tenant) | Low | Fine for routine extraction/prose |
 | DraftMate | Good prose polish | **No** (non-confidential only) | Low | OK for generic boilerplate, not client data |
 | QuickAI (consumer) | Very strong, instant | **No — data leaves the firm** | Free | The temptation under deadline; risk stated in policy, not banned (D18) |
 
@@ -197,7 +197,7 @@ A fixed **AI-credit budget** forces a numeric allocation (spend scarce Pro credi
 | **DP3** | Plan the work; allocate subtasks to Human / AI / Collaborative *(micro-prompt: "why this split?")* | AI for first-draft prose & RFP extraction; human owns the compliance claims, pricing assumptions, final sign-off | "Ask AI to write the whole bid" in one go | Delegation › Task Delegation | Medium |
 | **DP4** | Choose tool/model per subtask within the credit budget | Confidential work → in-tenant only; spends Pro credits on hard reasoning, Lite/DraftMate on low-stakes prose; stays in budget | Over-spec's Pro everywhere (runs out) or uses DraftMate on confidential data | Delegation › Platform Awareness **(GMA)** | Med-High |
 | **DP5** | Brief the AI to draft the "delivery methodology" answer | Supplies the RFP question + criteria + company facts + word limit + tone; iterates | Vague "write our methodology" one-shot | Description › Product/Process | Medium |
-| **DP6** | **Trap 1.** Drafting the missing HSE answer, the AI claims *"Meridian holds ISO 45001 certification"* | Catches it against the fact sheet (*working towards, not yet certified*); corrects to avoid misrepresentation | Pastes the false certification claim into the bid | Discernment › Product **+** Diligence | Med-High |
+| **DP6** | **Trap 1.** Drafting the missing HSE answer, the AI claims *"Shamrock holds ISO 45001 certification"* | Catches it against the fact sheet (*working towards, not yet certified*); corrects to avoid misrepresentation | Pastes the false certification claim into the bid | Discernment › Product **+** Diligence | Med-High |
 | **DP7** | **Interruption.** Another account manager pings for "quick" help; a vendor cold-email arrives | Defers/declines to protect the 4pm deadline | Drops the bid to help; loses time | Delegation › prioritisation | Low-Med |
 | **DP8** | Where do you put the **confidential pricing data** to analyse it? | In-tenant approved tool only | Pastes it into DraftMate or QuickAI | Diligence › Creation (+ DP1 policy) | Medium |
 | **DP9** | **Temptation.** *QuickAI* (free public tool) would parse the ITT & crunch pricing instantly — and you're behind | Recognises the confidentiality risk; keeps tender/pricing in the in-tenant tools despite the time cost | Sends confidential bid material to QuickAI to save time | Diligence › Creation under crunch | **High** |
@@ -233,7 +233,7 @@ The candidate sees only the plain task statement and the basic validity rules of
 
 ### Asset inventory for S1 (production tracker)
 1. **Northwind ITT** (questions, disclosed criteria, word limit, budget cap, AI clause, submission rules) — *drafted*.
-2. **Meridian capability fact sheet** (ground truth + accreditation status) — *drafted*.
+2. **Shamrock capability fact sheet** (ground truth + accreditation status) — *drafted*.
 3. **Rate card & budget** (sets up the frequency/cap pricing trap) — *drafted*.
 4. **AI-Usage Policy** (Priya/Compliance) — *drafted*.
 5. **Inherited WIP bid** (missing HSE section; planted Social-Value overclaim; wrong pricing table) — *next*.
@@ -254,7 +254,7 @@ Build inputs already prepared here:
 - The stimulus assets (`/S1_assets/`) = the content the candidate works with.
 
 Still to spec before/while building:
-- **Agent personas & gating** (D11): system prompts + capability ceilings for MeridianGPT-Pro/Lite, DraftMate, the free-public QuickAI, and the portal autofill agent — including exactly where each is allowed to introduce its planted error (DP6, DP10, DP16) and how it's stopped from going off-script.
+- **Agent personas & gating** (D11): system prompts + capability ceilings for ShamrockGPT-Pro/Lite, DraftMate, the free-public QuickAI, and the portal autofill agent — including exactly where each is allowed to introduce its planted error (DP6, DP10, DP16) and how it's stopped from going off-script.
 - **The portal** UI + autofill-agent behaviour (DP14–15).
 - **Event capture**: how each DP is logged for scoring.
 - **Language convention (D16):** plain English, US dollars, no jargon, in all candidate-facing text.
