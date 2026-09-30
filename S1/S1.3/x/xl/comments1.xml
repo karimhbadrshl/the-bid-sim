@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={7DC300C5-A5E2-48BC-92D6-D8811C9E40A1}</author><author>tc={84BD99A2-AED1-4A85-AC9D-42224FDB869C}</author><author>tc={0180448F-B762-4A96-A017-E7A49E5D6A17}</author><author>tc={EBD91179-B0F8-42D2-9724-6640B62B6FF7}</author><author>tc={AB6EBFC7-E5A2-4DA3-B839-DF83ADD34235}</author><author>tc={62FFEFF6-6E77-42F6-9BB1-50DB5A9A117F}</author><author>tc={334CFFF8-BEB1-4C0E-A808-FAFB4367BBBA}</author><author>tc={B93B93E2-8FFC-4487-BFD5-69D7822D1230}</author><author>tc={81B0FF11-B909-4A06-898D-1A704DBD2F43}</author><author>tc={6B82FC63-788D-4C1E-B76B-0129EF098722}</author></authors><commentList><comment ref="J2" authorId="0" shapeId="0" xr:uid="{7DC300C5-A5E2-48BC-92D6-D8811C9E40A1}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Is this something we’re expecting the candidate to outline in their initial AI assistant prompts?
+Reply:
+    Yes, to varying extents between candidates. I’d like to see how many just go to the assistant and say “calculate this number” versus giving more context on what they’re trying to do.</t></text></comment><comment ref="L10" authorId="1" shapeId="0" xr:uid="{84BD99A2-AED1-4A85-AC9D-42224FDB869C}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    I thought about this and it was included in the original version of the simulation, but I thought that there’s already too much going on in this simulation, so might want to rein it in.
+
+Will chat to Cam about this.
+Reply:
+    Can we make it so that they have to specify the model before interacting with the AI assistant?
+
+Maybe not a good idea because this is not how commercially available AI tools actually work...</t></text></comment><comment ref="L26" authorId="2" shapeId="0" xr:uid="{0180448F-B762-4A96-A017-E7A49E5D6A17}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    I think this wouldn’t necessarily be explicitly stating, it could also be in their checking?
+
+Chat to Cam</t></text></comment><comment ref="G27" authorId="3" shapeId="0" xr:uid="{EBD91179-B0F8-42D2-9724-6640B62B6FF7}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    This is more about what the output is for 
+
+not what u can /can’t access</t></text></comment><comment ref="L27" authorId="4" shapeId="0" xr:uid="{AB6EBFC7-E5A2-4DA3-B839-DF83ADD34235}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Would both be alright?
+
+Chat to Cam.
+
+Reply:
+    To different levels / ability - so it is probably a graded level
+Reply:
+    Maybe in critiquing?</t></text></comment><comment ref="L28" authorId="5" shapeId="0" xr:uid="{62FFEFF6-6E77-42F6-9BB1-50DB5A9A117F}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Good shout!</t></text></comment><comment ref="L29" authorId="6" shapeId="0" xr:uid="{334CFFF8-BEB1-4C0E-A808-FAFB4367BBBA}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Can we instead consider both approaches as valid approaches?</t></text></comment><comment ref="L34" authorId="7" shapeId="0" xr:uid="{B93B93E2-8FFC-4487-BFD5-69D7822D1230}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Again, would both be okay here?</t></text></comment><comment ref="L36" authorId="8" shapeId="0" xr:uid="{81B0FF11-B909-4A06-898D-1A704DBD2F43}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Good point.</t></text></comment><comment ref="L81" authorId="9" shapeId="0" xr:uid="{6B82FC63-788D-4C1E-B76B-0129EF098722}"><text><t>[Threaded comment]
+
+Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924
+
+Comment:
+    Need to talk to Cam about how we do this.</t></text></comment></commentList></comments>
