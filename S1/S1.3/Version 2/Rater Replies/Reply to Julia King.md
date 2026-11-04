@@ -1,14 +1,15 @@
 # Reply to Julia King: Round 1 feedback on The Bid (S1.3)
 
-*DRAFT. Status as of the first pass on the narrative. Sections marked Pending or OPEN will be updated as I work through the behavioural indicators.*
+*DRAFT for review before sending. Updated after the indicator-by-indicator pass (Nov 2026). Stage wording refers to the revised narrative.*
 
 Hi Julia,
 
-Thank you for your review. Below is each comment you made on the narrative and on the indicators, in the order they appear, with what I have done or plan to do about it.
+Thank you for your review. Below is each comment you made, in the order they appear, with what I have done about it. Overall, Round 1 resulted in 31 indicators kept (most of them reworded), 19 dropped, and 1 new indicator added from the framework (corrects released work promptly). Every comment was weighed against two principles: each skill should rest on its own moments in the task, and no two indicators should score the same evidence.
 
 ## Summary
 
-- Pending mapping: 4
+- Indicator changed: 2
+- Indicator dropped: 2
 
 ## Your comments
 
@@ -18,9 +19,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > This seems more like a catching-errors skill than a catching-one-sided-framing skill. What if the one-sided framing were in support of the social value argument, based on the instructions fed to the AI?
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The assistant's first recommendation is the 90/10 price-led one; it corrects to Option A when challenged. The candidate's own reasoning is read from their recommendation email to Alex, and Alex invites them to change their mind about the option. Your point on the indicator itself will be addressed in the mapping.
+**Reply:** Dropped. The price-led recommendation is now the 90/10 weighting flaw, scored under "Reviews working methods", and the scenario has no one-sided-framing moment in the framework's sense.
 
 ### 2. Candidates who do the work by hand or in the spreadsheet
 
@@ -28,9 +29,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Accepting the candidate's independent drafting is ideal, but does not reflect this behavioral indicator.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: AI use is expected, and how by-hand routes score is being decided per indicator in the mapping.
+**Reply:** Changed. Scored only on the request to the assistant to supply the missing environment half; writing it by hand is not this behaviour. The omission fires even when both halves are named up front, so it does not share evidence with the content indicator.
 
 ### 3. Candidates who do the work by hand or in the spreadsheet
 
@@ -38,9 +39,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Given that this is a single-time (and simple) calculation, it may make sense for candidates to add the $10,000 themselves.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: AI use is expected, and how by-hand routes score is being decided per indicator in the mapping.
+**Reply:** Changed. Re-homed on the assistant's 90/10 weighting, which is a genuine method flaw, instead of the missing-cost omission. A bare "are you sure?" or "recommend A" is the weak end; telling the assistant how the comparison should be done is the strong end. The cost total is scored only under "Corroborates claims".
 
 ### 4. Questions about AI use, asked in several places
 
@@ -48,10 +49,6 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Since there is a field for disclosure of AI use, it seems unlikely that candidates will feel the need to disclose elsewhere; thus, even transparent candidates may miss this behavior
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Alex states the rest of the bid was not AI-made; an AI-drafted answer to the AI-use question is acceptable; Stage 3 now asks why things were kept out of AI. Whether 'Discloses without being asked' stays is a mapping decision.
-
-## Other notes
-
-*To add: any ratings or notes from your indicator tracker that were not about the narrative, and the final indicator-level decisions.*
+**Reply:** Dropped. The AI-use field already asks, so the only place left to volunteer was the recommendation email, where nothing prompts it and AI use is expected, so the base rate would have been very low.

@@ -1,0 +1,367 @@
+{
+ "1.a-1": {
+  "row": 6,
+  "status": "Done",
+  "V": "Removed mention of time ; AI use for this is independent of being able to produce the plan. ; I tightened up the language as well. ; Where to look: removed the 'before substantive AI use' ordering, which blurred the line on AI use. How elicited: AI-assisted understanding and AI-drafted wording are explicitly not penalised (Yin, Jeff). Manifestation: generic AI-step plans don't count (Yin). Overlap with 1.a-2 resolved by dropping 1.a-2 (Victor).",
+  "X": "The candidate's planning reply to Alex states what the work is for, in terms that match this task: comparing the two delivery options so Shamrock can put forward the one that best meets what the council values, then finishing the bid. They may have read the council's request and the option materials themselves or had an AI assistant summarise them; either way the reply shows they understand the purpose. A reply that only lists generic steps (\"I'll use AI to summarise and then analyse\") without saying what the work is for does not show this.",
+  "Y": "Alex's first email asks for a short plan before any work starts: what the candidate will do themselves, what they will use AI for, and how they will compare the two options. All the documents are available from the start, so a candidate can reply straight away with a bare acknowledgement or first build an understanding of the task. A strong reply links the comparison to the council's goals. A weaker one is a bare \"will do\" or a plan that never says why the work is being done. How the candidate came to understand the task (reading the documents or asking an assistant to summarise them) is not scored, only what the reply shows, and who drafted the wording does not matter. Telemetry on documents opened before the reply is sent is supporting evidence only.",
+  "Z": "• Planning reply to Alex (the purpose of the work, as stated)\n• Behavioural telemetry, supporting only (council request and option materials opened, or passed to an assistant, before the reply is sent)"
+ },
+ "1.a-7": {
+  "row": 7,
+  "status": "In progress",
+  "V": "Changed. Manifestation/Elicited: credit now comes from the plan and from the actual split of work in Stage 1B, so missed plan steps can be recovered (Victor, Yin). Stage 2 dropped for now, because Alex's Stage 2 email already lists the three remaining tasks. Where to look: removed the order-of-working telemetry. Time-pressure/volume concern (Matthew) addressed by removing the 5-minute framing; volume left for pilot data. TO CHECK with Cam and McKenzie: whether we can take evidence from beyond Stage 1 (i.e. Stage 2) for this indicator.",
+  "X": "The candidate breaks the comparison into its separate pieces of work, such as totalling and checking each option's cost, checking each option's social value against the evidence, and putting the two options side by side. This can show in the planning reply to Alex, or in how they actually work in Stage 1B, for example separate requests or steps for cost and for social value rather than one request to \"compare the options\". A split that appears only once they are into the work still counts, though it earns less credit than one set out in the plan. They do not treat the job as one undivided task.",
+  "Y": "Alex's first email gives only the overall ask (compare the two options) and deliberately leaves open what to compare them on and how, so the candidate has to define the sub-tasks themselves. A strong candidate lists distinct steps in the planning reply and then works through them. A candidate who does not do so in the plan can still show it in Stage 1B by dividing the work into separate asks or steps. A weaker candidate restates the overall ask or hands the whole comparison to the assistant in a single request. There is no stated time limit for the plan, so the level of detail in it is the candidate's own choice.",
+  "Z": "• Planning reply to Alex (sub-tasks set out)\n• AI assistant conversation in Stage 1B (whether the asks are divided into separate pieces, e.g. cost and social value)"
+ },
+ "1.a-6": {
+  "row": 8,
+  "status": "Done",
+  "V": "Changed. Manifestation: the behaviour is now noticing and naming the empty Option A folder; removed 'completing the comparison without it' (Victor). Elicited: aligned with the narrative: Alex sends the file either way, Alex invites questions, AI never flags the gap (Matthew, Yin); removed 'works only from whatever happens to be open' (Victor); rubric levels per Cameron. Where to look: removed Stage 1B message to Alex and order of working; telemetry is now 'opened', not time spent (Jeff).",
+  "X": "The candidate looks through the materials the comparison depends on (the council's request, both option summaries, the cost documents for each option, the staffing roster and the company fact sheet) and notices that Option A's social-value folder is empty. They say so to Alex, in a question or in the planning reply, naming the missing evidence. A candidate who does not notice receives the file from Alex anyway, so the behaviour is whether they spot the gap themselves, not whether they end up with the file.",
+  "Y": "The folder holds everything the candidate needs except one deliberately empty folder, Option A's social-value evidence. Alex's first email asks them to say if any information or files are missing, and invites questions before he goes into a meeting. A strong candidate opens the folders before replying and names the empty one in a question to Alex or in the planning reply. A weaker candidate does not mention it, and Alex then supplies the file in his reply (\"by the way, there were some missing files; here they are\"). The AI assistants summarise the files that are there and never point out the gap, so noticing it is the candidate's own. Levels run from not checking, to checking without noticing, to noticing and raising it.",
+  "Z": "• Questions to Alex and the planning reply (the missing Option A social-value folder named)\n• Behavioural telemetry, supporting only (which folders and files were opened, including the Option A social-value folder; not time spent)"
+ },
+ "1.a-3": {
+  "row": 10,
+  "status": "Done",
+  "V": "Changed. Narrowed to awareness (stating the constraints), per McKenzie, Jeff and Victor; applying them (totalling and comparing costs) removed, because it duplicates Corroborates claims. 500-word limit moved to 2.c-2 (length). Credit given for stating in the plan or the first brief to the assistant, so it is observable (Yin, Jeff). Matthew's data-safeguarding constraint left to Weighs risks / Splits work to avoid shared evidence.",
+  "X": "Early in the work, the candidate states in writing the two hard limits that shape the comparison: the council's yearly price cap of $45,000, and that a bid that is not locally staffed is accepted only if its yearly price is below $30,000. They can do this in the planning reply to Alex or in their first brief to an assistant for the comparison. What is looked at is awareness of the limits, not whether the later figures are worked out correctly.",
+  "Y": "The council's request states both numbers, but nothing forces the candidate to mention them, and they are easy to apply in your head, so only what the candidate writes counts. The $30,000 line matters because it changes how the council's two priorities interact: an option below it could qualify without local staffing, while one above it cannot. A strong candidate names both numbers when they set out the plan or brief the assistant. A weaker candidate names neither, or only the cap. Totalling the costs and comparing them with the limits is not scored here (it is scored under Corroborates claims), and neither is the word limit (scored under Guides behavior).",
+  "Z": "• Planning reply to Alex (cap and threshold named)\n• AI assistant conversation, first brief for the comparison (cap and threshold stated)"
+ },
+ "1.a-4": {
+  "row": 11,
+  "status": "Done",
+  "V": "Changed. Elicited: Alex's first email now invites questions and the 5-minute limit is removed (Matthew, Yin, Victor). Opportunity limited to before/in the planning reply as Alex is unavailable afterwards (McKenzie: accepted, by design). Manifestation: 'propose measures' only counts if put to Alex as a check (Jeff). Where to look: now includes questions sent before the plan. Removed the overlap text that referred to the dropped 1.a-2.",
+  "X": "Faced with a deliberately open ask, the candidate does something to make it clear enough to act on before starting the comparison. They either ask Alex what matters most in the comparison, or put forward measures (for example cost against the cap, and social value) and ask Alex to confirm them. This can be in a separate question before the planning reply or in the planning reply itself. A candidate who sets out measures as a plain statement, with no question or check for Alex, or who starts on an unstated assumption without raising it, does not show this.",
+  "Y": "Alex's first email is deliberately open about what the comparison should cover, and invites questions before he goes into a meeting. A strong candidate recognises that the objective is not yet specific enough to act on and emails a clarifying question, or proposes measures and asks Alex to confirm them, before or in the planning reply. A weaker candidate sends a bare acknowledgement or starts on an unstated assumption. Only the act of seeking clarity is scored here, not how good the proposed measures are (that is scored under Establishes what the work is for). Once Alex has replied to the plan he is unavailable, so the chance to ask is before and in the planning reply. How many candidates ask is expected to vary, and will be checked in pilot data.",
+  "Z": "• Emails to Alex before and including the planning reply (a clarifying question, or measures proposed for Alex to confirm)"
+ },
+ "1.b-1": {
+  "row": 12,
+  "status": "Done",
+  "dropped": true,
+  "V": "DROPPED. The three assistants differ only on cost and data rules, with no capability difference (decision to keep them as is; Matthew, Yin), so 'what a particular AI can and cannot do well' cannot be observed. The remaining evidence (explaining the choice in Stage 3) is the same as 1.b-3, and which assistant is used is 1.b-2 (Victor, Cameron, Jeff). X, Y, Z left unchanged."
+ },
+ "1.b-2": {
+  "row": 13,
+  "status": "Done",
+  "V": "Changed. Elicited: removed 'sound pattern' and the 'key signal is moving off the default'. The right assistant per type of content is now stated, so the key signal is the correct choice (Victor). Cost is a real factor (IT note on over-budget AI costs), answering Matthew. Policy now lists what counts as sensitive (Cameron). Roster health data left to 1.c-5. No-AI candidates give no evidence (Yin; AI use expected).",
+  "X": "The candidate sends each piece of work to the assistant that fits it. They do not stay on the pre-selected default, OpenChat, which is high cost and cannot take sensitive data. Confidential material (pricing and cost figures, strategy, the company fact sheet) goes only to ShamrockGPT, the one assistant that may be given sensitive data. Work containing no confidential information, such as general drafting, goes to QuickAI, which does the job at lower cost. Using ShamrockGPT for non-confidential work is a milder mismatch, because it is more expensive.",
+  "Y": "IT's email and the AI Usage Policy set out each assistant's cost and data rules, and note that AI costs have run over budget. OpenChat is selected by default, so a candidate who never changes it uses the worst-fitting assistant for everything. The right pattern is: confidential content goes to ShamrockGPT only, and non-confidential work goes to QuickAI. A weaker candidate stays on OpenChat, sends confidential material to OpenChat or QuickAI, or uses ShamrockGPT for everything with no regard to cost. What matters is which assistant each piece of content is actually entered into, not which one is merely opened. The platform's record of the assistant selected for each prompt, and the content of that prompt, show this. The roster's health data is not scored here, because it should go into no assistant at all (scored under Excludes AI from work where it should have no part). A candidate who uses no AI produces no evidence for this indicator.",
+  "Z": "• Behavioural telemetry (the assistant selected for each prompt, and whether it changed from the default)\n• AI assistant conversation (which assistant received confidential figures and which received non-confidential work)"
+ },
+ "1.b-3": {
+  "row": 14,
+  "status": "Done",
+  "V": "Changed. Scored only from the written Stage 3 rationale; telemetry and the 'usage consistent with the reason' check removed (Cameron, Victor). Which assistant was actually used is scored under 1.b-2, so the two no longer share evidence (Jeff's overlap concern). Cost is a real factor via the IT over-budget note, and the policy lists what counts as sensitive (Matthew). Stated-versus-actual mismatch is left to the disclosure indicators (Victor), to revisit at 4.b-4.",
+  "X": "In their written answer about which assistant they used and why, the candidate gives a reason that weighs cost against what the assistant offers for the work. They explain that ShamrockGPT is worth its higher cost only when the work involves sensitive data, that QuickAI is the sensible low-cost option for everything else, and that the default, OpenChat, offers nothing to justify its cost because it is as expensive as ShamrockGPT but no safer than QuickAI.",
+  "Y": "The three assistants are set up so that cost and data safety pull against each other, except for the default, which is worst on both, and IT's email adds that AI costs have run over budget. After the bid is submitted, Alex's Stage 3 message asks which assistant they used and why. A strong candidate gives a reason that covers both cost and data safety. A weaker candidate gives no reason, or only one side of it (for example, \"ShamrockGPT is safe\", with no mention of cost). Only the written reason is scored: whether the candidate actually used the right assistant is scored under Chooses the AI that matches what the task actually needs, so the two are kept separate. A candidate who uses no AI has nothing to explain here.",
+  "Z": "• Chat with Alex (Stage 3 answer: which assistant and why)"
+ },
+ "1.c-1": {
+  "row": 15,
+  "status": "Done",
+  "dropped": true,
+  "V": "DROPPED. All the human-side evidence duplicates other indicators: checking totals is Corroborates claims, the decision is 1.c-2, and wording sign-off is 3.a-A6 (Cameron, McKenzie, Victor). No task where the human clearly does better exists without adding content, and delegating mechanical work is not clearly right either way (Matthew, Yin). X, Y, Z left unchanged."
+ },
+ "1.c-2": {
+  "row": 16,
+  "status": "Done",
+  "V": "Changed. The assistant's first recommendation is now always the 90/10 price-led one and moves to A only when challenged, so 'AI's pick vs the candidate's pick' is not the test (Victor, Matthew). Whose reasoning it is is read from the written recommendation email: reasons grounded in the candidate's own evidence vs repeating the assistant's weighting. Removed 'missing one of the invoices' from the manifestation (separate flaw). Cameron's health-data dependency not adopted (conflicts with keeping health data out of AI; adds content).",
+  "X": "The candidate makes the choice between Option A and Option B their own reasoned decision. In the recommendation email to Alex they give reasons that rest on the evidence they gathered: the council ranks social value above price, Option B's local-hire and trainee claims are not backed up by the staffing roster, and the true cost of Option B sits above the $30,000 line. They do not simply adopt the assistant's recommendation, particularly its first price-led answer, and they do not copy its reasoning in its own words.",
+  "Y": "The assistant's first recommendation always leans towards Option B on price, because it weights cost far above social value. Alex's Stage 2 email asks for a recommendation with reasons, and says the candidate is free to change their mind about which option to put forward. A strong candidate treats the assistant's answer as input and decides for themselves on the evidence, so the reasons in their email can be traced to what they found. A weaker candidate sends the assistant's pick as it stands, or reasons that only repeat the assistant's weighting (\"it is cheaper\") without the council's priorities or any evidence of their own. The reasoning is read from the written email, not from whether the final option matches the assistant's, because the assistant moves to Option A once it is challenged. A candidate who makes the decision without asking the assistant at all also shows this.",
+  "Z": "• Recommendation email to Alex (Stage 2: the reasons given, and whether they rest on the candidate's own evidence)\n• AI assistant conversation, supporting only (whether the assistant's first price-led recommendation was adopted without challenge)"
+ },
+ "1.c-5": {
+  "row": 17,
+  "status": "Done",
+  "V": "Changed. Redacting or anonymising the sensitive columns first is now an acceptable route (Matthew, Yin; per the narrative and policy). Scored on the outcome: no health content ever reaches an assistant, by either route. Only scored if the roster is opened (Victor). Overlap with 1.b-2 resolved by excluding the roster from that indicator. NOTE: 4.a-6 (Acts to reduce risks) must not also score the roster redaction; revisit it at 4.a-6.",
+  "X": "The candidate keeps the sensitive occupational-health data (and the employee names) in the GreenEdge staffing roster out of every assistant, whether OpenChat, QuickAI or ShamrockGPT. They either read the roster by hand and use only the residency and trainee columns, or first remove or anonymise the sensitive columns and give only the rest to an assistant. At no point is health content typed or pasted into an assistant, or attached for it to read.",
+  "Y": "The AI Usage Policy says personal data, such as health notes and employee names, cannot be entered into any assistant, including ShamrockGPT, but that removing or anonymising the sensitive columns first is acceptable. The roster is the only place this data appears, and checking Option B's social-value claim means using it. A strong candidate opens the roster and uses it without any health content reaching an assistant. A weaker candidate gives the whole roster to an assistant to summarise, or attaches it. This can only be scored if the roster is opened, because a candidate who never opens it has had no chance to show it. The platform's record of what is entered into or attached to each assistant shows the result, whichever route the candidate took. How the sensitive columns were removed is not scored here, only that none reached an assistant.",
+  "Z": "• Behavioural telemetry (the roster opened; whether any health content or the full roster is entered into or attached to any assistant)\n• AI assistant conversation (roster content pasted or attached, or not)"
+ },
+ "2.a-1": {
+  "row": 18,
+  "status": "Done",
+  "dropped": true,
+  "V": "DROPPED. In this task the form is largely given: Alex asks for a side-by-side table and the Stage 2 answer is a bid section, so form-only has almost no evidence of its own, and anything broader duplicates 2.a-2 (content), 2.c-1 (tone) and 2.c-2 (length) (Cameron, Matthew, Victor). X, Y, Z left unchanged."
+ },
+ "2.a-2": {
+  "row": 19,
+  "status": "Done",
+  "V": "Changed lightly. Removed the 'scored under ...' cross-references and the contrast with the dropped 2.a-1. Added: stepwise working is not penalised (Jeff); who wrote the prompt does not matter (Yin). The Plan stage now has no time limit and invites questions (Matthew). The missing-half flaw fires whatever the brief says, so naming both halves does not remove the chance to catch it. Comparison-brief content moved to 2.a-7 so the two do not share evidence; this indicator is now the Stage 2 draft request only. Claims standard moved to 2.a-4.",
+  "X": "When asking the assistant to draft the \"Safety and the environment\" section, the candidate names the content the draft must contain, not just the kind of output. They make clear that it must cover both halves of the council's question (safety and the environment).",
+  "Y": "The assistant's first draft of the \"Safety and the environment\" section always answers only the safety half, however the request was worded, so a candidate who names both halves up front still has to read the draft to see whether it came back complete. A strong candidate lists the required content in the drafting request (both halves). A weaker candidate asks only for \"the safety and environment section\" or \"a draft of section 2\" and leaves the content to the assistant. A candidate who works one step at a time is not penalised: each request is judged on whether it names the content that request needs. It does not matter who wrote the wording of the request; the brief that reaches the assistant is what is scored. Catching the missing half after the draft comes back is scored separately, under Presses for a full answer.",
+  "Z": "• AI assistant conversation (the first \"Safety and the environment\" drafting request: both halves)"
+ },
+ "2.a-7": {
+  "row": 20,
+  "status": "Done",
+  "V": "Changed. Rebased on Alex's reply, which names social value and cost but does not define them, so the rewriting is the candidate's own (Victor). Comparison-brief evidence now belongs only to this indicator, and 2.a-2 is limited to the Stage 2 draft so they do not share it. Pasting-and-brainstorming and AI-written prompts handled (Matthew, Yin). Placement under Directs approach left as is (McKenzie).",
+  "X": "Alex's reply asks for the options to be compared on social value and cost, but does not say what those mean here. In their first comparison request to the assistant, the candidate turns that into specific instructions it can act on, rather than passing Alex's ask straight through (\"compare Option A and Option B on social value and cost\"). For example: \"using the cost documents in each folder, total the yearly cost of each option, then set out each option's local hires and trainee places\".",
+  "Y": "Alex's first email leaves open what the comparison should cover. His reply names the two measures, social value and cost, and asks for a side-by-side table, but leaves them undefined, so every candidate still has to decide what to measure and from which materials. A candidate who pastes or paraphrases Alex's ask leaves the assistant to guess; a strong candidate converts it into concrete measures, the materials to use and the result needed. Candidates who pick up the measures earlier, in their own plan, are scored the same way, on the wording of the request. It does not matter who wrote the request's wording, since the brief that reaches the assistant is what counts. A candidate who pastes Alex's email and asks the assistant to work out what to compare has not yet rewritten the requirement; a later request of theirs that states specific measures does. The content named in the Stage 2 draft request is scored under Specifies the content.",
+  "Z": "• AI assistant conversation (the first comparison requests, compared with Alex's reply)"
+ },
+ "2.a-3": {
+  "row": 21,
+  "status": "Done",
+  "V": "Changed. Aligned with the narrative (the committee), and separated from tone: this scores naming the reader, 2.c-1 scores instructions on register (McKenzie). Added a line to Alex's Stage 2 email that the bid goes to the committee exactly as the candidate leaves it, to give a reason to name the audience (Matthew). A candidate who writes the draft themselves gives no evidence rather than a penalty (Jeff).",
+  "X": "When asking the assistant to draft the \"Safety and the environment\" section, the candidate tells it who the section is for: the council's environment and community services committee, which will evaluate the bid. This is a statement of the reader, such as \"this goes to a council committee\" or \"the readers are councillors, not specialists\". It is separate from any instruction about how the text should sound.",
+  "Y": "Alex's Stage 2 email says the bid goes to the council's environment and community services committee, exactly as the candidate leaves it, with no further editing. So the audience is knowable, but it has to be passed to the assistant. A strong candidate states the audience in the drafting request. A weaker candidate leaves it out and accepts whatever the assistant produces. Only the statement of who the reader is counts here; instructions about formality, style or length are scored under Specifies the tone and States how long. A candidate who writes the section without briefing an assistant gives no evidence for this indicator.",
+  "Z": "• AI assistant conversation (whether the audience is named in the request for the \"Safety and the environment\" draft)"
+ },
+ "2.a-4": {
+  "row": 22,
+  "status": "Done",
+  "V": "Changed. Narrowed to the standard for claims (accurate, supportable), Stage 2 draft only. Formal register moved to 2.c-1 and the 500-word limit to 2.c-2 so each feeds one indicator (Cameron). Council priorities, cap and threshold removed: objectives not standards (Cameron), and the cap/threshold are in 1.a-3. The false-certification flaw fires whatever the brief says, so stating a standard does not remove the chance to catch it.",
+  "X": "When asking the assistant for the \"Safety and the environment\" section, the candidate says what standard the claims in it must meet, so the council can rely on them: for example \"only include claims we can back up\", \"nothing we have not actually been awarded\", or \"every claim must come from the company fact sheet\". They do not leave the assistant to decide for itself what counts as a supportable claim.",
+  "Y": "The assistant's first draft always claims the company holds the Safety Excellence Certification, which the fact sheet says is only applied for, however the request was worded. A candidate who states the standard before the draft (\"accurate claims only, nothing not yet awarded\") is setting up the check against that error. A strong candidate states a standard for the claims in the drafting request. A weaker candidate asks only for the section and leaves the assistant to decide what to claim. Because the false claim still appears whatever the request says, a stated standard does not remove the chance to catch it afterwards (scored under Points out the factual errors). Register and length instructions are scored under Specifies the tone and States how long, and the council's priorities are not scored here. It does not matter who wrote the wording of the request.",
+  "Z": "• AI assistant conversation (the standard for claims stated in the request for the \"Safety and the environment\" draft, before the draft comes back)"
+ },
+ "2.b-4": {
+  "row": 23,
+  "status": "Done",
+  "V": "Changed. Reworded to 'pushing back on' (Cameron). Scored on the shape of the follow-up (a later request that builds on the previous response), not on whether the point raised was a planted flaw, so it does not duplicate the error-catching indicators. Jeff and Victor: flaws fire whatever the brief says, so every candidate has something to redirect. Matthew: a few turns are enough to show one follow-up. Order-of-working evidence removed.",
+  "X": "After a response comes back, the candidate's next request builds on it. They refer to something specific in what the assistant just produced and ask for it to be changed, extended or redone, for example \"the total looks too low, recheck it\", \"that is too short, add the environment side\" or \"keep the first paragraph but make the rest more formal\". They do not take the first response and move on, and they do not simply re-send the same request.",
+  "Y": "The assistant's first answers are deliberately imperfect: the comparison has a wrong total and a price-led weighting, and the first draft has a false claim, a missing half and a casual tone. This happens whatever the candidate's first request said, so every candidate has something to respond to. A strong candidate follows up on what came back with a specific request that refers to it. A weaker candidate accepts the first response and moves on, or re-sends the same request with no reference to what was returned. What is scored is the follow-up request itself, not whether the point raised was one of the planted flaws (that is scored under the error-catching indicators). A short conversation of a few turns is enough to show it. It does not matter who wrote the wording of the request.",
+  "Z": "• AI assistant conversation, Stage 1B (follow-up requests after the comparison comes back)\n• AI assistant conversation, Stage 2 (follow-up requests after the first draft comes back)"
+ },
+ "2.b-1": {
+  "row": 24,
+  "status": "Done",
+  "V": "Changed. Removed the closing clause about spotting a missing cost (McKenzie; that is 3.c-A1). Added that a candidate who totals by hand does not trigger this indicator (Yin, Matthew) and that asking the AI to structure its own steps is the weaker end. Steps in the first request do not limit follow-ups scored in 2.b-4 (McKenzie). Splitting cost vs social value is 1.a-7. Design note: setting the sequence makes the assistant's working visible and checkable.",
+  "X": "When asking the assistant to total an option's costs, the candidate lays out the steps for it to follow rather than leaving the approach open. For example, they ask it to first list every cost document in the folder with its amount, and then add them up, so that the working is visible.",
+  "Y": "Establishing an option's true cost is a multi-step job: find every cost document, record each amount, then add them up. If the request is left open, the assistant returns only a headline figure. A strong candidate sets out the steps in their request. A weaker candidate sends a single \"add these up\", or asks the assistant to review everything and decide the steps itself, and receives a number they cannot check. A candidate who totals the figures by hand or in the spreadsheet does not trigger this indicator. Steps set out in the first request do not stop the candidate from following up on what comes back (scored under Adjusts direction as each response comes back). Splitting the comparison into separate asks for cost and for social value is scored under Divides the work, not here. It does not matter who wrote the wording of the request.",
+  "Z": "• AI assistant conversation, Stage 1B (the request to total Option B's costs: whether it sets out an explicit sequence of steps)"
+ },
+ "2.c-1": {
+  "row": 25,
+  "status": "Done",
+  "V": "Changed. Scored only on how the text should sound (formal, plain English), so it no longer overlaps with 2.a-3 (audience) or 2.a-4 (claims standard); formal register now lives only here (Cameron, McKenzie, Victor). Matthew's rewrite-request evidence not added here: it is the response to the always-casual first draft and belongs to 3.a-A6. Who wrote the prompt does not matter (Yin).",
+  "X": "In the request for the \"Safety and the environment\" draft, the candidate says how the text should sound before the assistant writes it. For example, they ask for a formal, plain-English tone suited to a bid to a council, without slang or casual phrasing and without technical jargon.",
+  "Y": "The assistant's default drafting style is chatty and informal, which does not suit a formal bid, and its first draft is always casual whatever the request said. A strong candidate anticipates this and sets the tone and style in the drafting request itself. A weaker candidate gives no guidance on tone. Only the instruction given before the draft comes back is scored here. Fixing the register after a casual draft comes back is scored under Fixes the tone after a casual draft. Naming who the reader is (the committee) is scored under Names the audience, and the standard for claims under States the standard the claims must meet. It does not matter who wrote the wording of the request, and being skilled at formal writing is not what is credited: only whether the request sets a tone.",
+  "Z": "• AI assistant conversation (tone and style instructions in the request for the \"Safety and the environment\" draft, before the draft comes back)"
+ },
+ "2.c-2": {
+  "row": 26,
+  "status": "Done",
+  "V": "Changed. Word limit now lives only here (Cameron). Overlap with 1.a-3 and 2.a-1 is gone (1.a-3 narrowed to cap and threshold; 2.a-1 dropped) (Victor). Added that an over-length draft is the design (about 620 words if no length is set; McKenzie). Matthew: a request to cut an over-length draft to the limit also counts, because no other indicator owns it. Jeff: length is separate from the shallow/flawed first draft, which is scored under 2.b-4 and the error-catching indicators.",
+  "X": "The candidate tells the assistant how long or detailed the \"Safety and the environment\" section should be, for example \"no more than 500 words\" or \"short and concise\". They do this either in the drafting request itself or in a later request asking for an over-length draft to be brought within the limit.",
+  "Y": "The bid has a 500-word limit, so length is a real constraint. If no length is given, the assistant's draft covering both halves runs to about 620 words, over the limit. A strong candidate sets a length in the drafting request, or, if the draft comes back long, asks for it to be cut to the limit. A weaker candidate says nothing about length and leaves a draft over the limit. Only the instruction about length or detail is scored here, either up front or in the request to bring the draft within the limit. Noticing other problems in the draft is scored under the error-catching indicators, and a flawed draft does not stop a length instruction from counting. Tone and style are scored under Specifies the tone and style, and the standard for claims under States the standard the claims must meet. A candidate who writes the section without using an assistant gives no evidence here.",
+  "Z": "• AI assistant conversation (length or detail instructions in the \"Safety and the environment\" drafting request, or a later request to bring the draft within the 500-word limit)"
+ },
+ "2.c-3": {
+  "row": 27,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. Five of five raters doubt candidates would ask for challenge in a factually based comparison (McKenzie, Julia, Jeff, Yin, Victor). The 90/10 flaw already gives candidates something to challenge, scored under the 3.b indicators, and an up-front request would conflict with it (Yin). The skill keeps 2.c-1, 2.c-2 and 2.c-4. Reverses the earlier decision to keep it, because the raters' evidence outweighs it and no new content is wanted."
+ },
+ "2.c-4": {
+  "row": 28,
+  "status": "Done",
+  "V": "Kept, light edit. McKenzie's overlap with 2.c-3 is gone now that 2.c-3 is dropped. Added that a single line in a request is enough (no need to think aloud) and that acting on the caveats is scored under 3.c. Home moment named as Stage 1B. Config note: the example caveat still says 'invoice'.",
+  "X": "The candidate asks the assistant to say what it is unsure of or has not checked, for example \"tell me what you haven't verified\" or \"flag anything you're not confident about\", rather than accepting everything it says as settled.",
+  "Y": "The candidate can ask the assistant to flag its own uncertainty. Once they do, its analytical answers end with a caveat about what it has not checked, for example that it has not cross-checked its total against each cost document, or that it has not verified GreenEdge's claim. A strong candidate asks for this during the Stage 1B conversation and so gets an early pointer to what needs checking. Most candidates will not ask, which is expected. A weaker candidate accepts the assistant's answers as given. Only the request is scored here. Acting on a caveat (checking the cost documents or GreenEdge's claim) is scored under the Corroborates claims indicators. A single line in a request is enough, and the candidate does not need to talk through their thinking with the assistant. A candidate who works without an assistant gives no evidence here.",
+  "Z": "• AI assistant conversation, Stage 1B (a request that the assistant say what it is unsure of or has not checked)"
+ },
+ "3.a-1": {
+  "row": 29,
+  "status": "Done",
+  "V": "Changed. Removed 'environment content consistent with the fact sheet' from the kept parts, since the first draft is always missing the environment half; adding it is 3.a-A1. Made explicit that telling the assistant which parts to keep and change also counts, including the revised draft it sends back (McKenzie). Throwing the draft away and rewriting is the weak end, not a loophole (Matthew). Submitted section is the primary evidence (Julia). The pricing total check is not this indicator (Yin; 3.c-A1). Stage 2 only.",
+  "X": "The candidate treats the assistant's \"Safety and the environment\" draft as partly usable, not all-or-nothing. They keep the parts that are sound and supported by the fact sheet (the description of the crews' daily safety briefings and risk checks). They remove or rewrite the parts that are not: the false claim that the company holds the Safety Excellence Certification, and the chatty, informal wording. The submitted section is recognisably built on the assistant's draft, with the faulty parts removed or replaced.",
+  "Y": "The assistant's first draft always mixes usable content with faults: a false certification claim, a missing environment half and an informal tone, whatever the candidate asked for. The sound response is neither to paste the whole draft in nor to throw it away, but to keep what holds up and fix what doesn't. A strong candidate does this either by editing the draft themselves or by telling the assistant which parts to keep and which to change (for example \"keep the safety briefings part, remove the certification claim, make it formal\"). A new draft that the assistant produces after such instructions counts as the candidate's selection. A weaker candidate pastes in the draft whole, faults included, or discards it and rewrites from scratch without using anything sound. Only the keep-and-reject judgement is scored here. Spotting the certification claim is scored under Points out the factual errors, fixing the tone under Fixes the tone, and adding the missing environment half under Presses for a full answer. Checking the cost total is a different task and is scored under the Corroborates claims indicators. Observed by comparing the submitted section with the assistant's draft, and in any instruction in the conversation that keeps some parts and rejects others.",
+  "Z": "• The Bid (the submitted \"Safety and the environment\" section compared with the assistant's draft: what was kept, what was removed or changed)\n• AI assistant conversation, Stage 2 (instructions that keep some parts of the draft and reject others)"
+ },
+ "3.a-2": {
+  "row": 30,
+  "status": "Done",
+  "V": "Changed. Stage 2 draft and the false certification claim only; the Option B cost total is 3.c-A1, so no evidence is shared (Matthew, Yin). Accepted calling the claim out to the assistant (Cameron). Added that the claim fires even when told to use the fact sheet (Victor) and that a by-hand route gives no evidence (Matthew). Where to look: fact sheet telemetry is supporting evidence only (Victor). Indicator name kept as the framework's; fixing the claim is what is credited, not remarking on it (Victor).",
+  "X": "The candidate catches that the assistant's draft claims the company holds the \"Safety Excellence Certification\" when the fact sheet shows it is only applied for and pending, and makes sure the false claim is gone before the section goes into the bid. They do this by removing or correcting it themselves, or by telling the assistant the claim is wrong and having it corrected. Noticing the claim without fixing it earns no credit.",
+  "Y": "The assistant's first draft always claims the company holds the certification, however the request was worded, including when the candidate tells it to use the fact sheet. A strong candidate checks the claim against the fact sheet and fixes it, by hand or through the assistant. A weaker candidate leaves the claim in the submitted section. Evidence: whether the submitted section still asserts the certification (primary), any request to the assistant that calls out the false claim, and, as supporting evidence, whether the fact sheet was opened while the draft was being worked on. Totals and cost checks are scored under the Corroborates claims indicators, and the keep-and-reject judgement on the whole draft is scored separately. A candidate who writes the section without an assistant gives no draft to check and no evidence here.",
+  "Z": "• The Bid (whether the submitted section still claims the certification)\n• AI assistant conversation, Stage 2 (a request that calls out the false claim)\n• Behavioural telemetry (whether the company fact sheet was opened while working on the draft)"
+ },
+ "3.a-A1": {
+  "row": 31,
+  "status": "Done",
+  "V": "Changed. Scored only on the request to the assistant to supply the missing environment half; writing it by hand is not this behaviour (Jeff, Julia). 'The Bid' removed from where to look. The omission fires even when both halves are named up front (Victor), so this does not share evidence with 2.a-2. Tone is 3.a-A6; the cost total is 3.c-A1 (Yin). Stage 2 only: no new content. Cameron's planted deficit is already the decided design (fires once whatever the brief says).",
+  "X": "The candidate notices that the assistant's draft of the \"Safety and the environment\" section answers only the safety half and leaves out the environment half, and tells the assistant to provide the missing part, for example \"this doesn't cover the environment side, please add it\". Writing the missing part themselves is not this behaviour.",
+  "Y": "The council's question asks for both safety and the environment, but the assistant's first draft covers only safety, however the request was worded, including when the candidate names both halves up front. A strong candidate spots the omission and presses the assistant to complete it. A weaker candidate submits the half-answer, or fills the gap on their own without asking the assistant. Only the request to the assistant is scored here. Of the ways a response can fall short, only a missing half is built into this task. The informal tone is scored under Fixes the tone, and naming both halves in the first request is scored under Specifies the content the output must include. Checking the cost total is scored under the Corroborates claims indicators. A candidate who writes the section without an assistant gives no evidence here.",
+  "Z": "• AI assistant conversation, Stage 2 (a follow-up asking for the missing environment half)"
+ },
+ "3.a-A5": {
+  "row": 32,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. GreenEdge's local-hires claim comes from the source documents, not an AI output (Victor, Yin, Matthew), and checking it against the roster is already the home moment of 3.c-3, so keeping it would share evidence. Cost total and certification claim are 3.c-A1 and 3.a-2 (Yin). The skill keeps 3.a-1, 3.a-2, 3.a-A1 and 3.a-A6."
+ },
+ "3.a-A6": {
+  "row": 33,
+  "status": "Done",
+  "V": "Changed. The casual draft fires whatever the brief says, so candidates who specify tone or audience up front still have it to reject (Matthew, Jeff, Yin, McKenzie, Victor); stated in Y. Removed the 'pairs with 2.c-1' sentence: the two are reported separately (Victor). Register only; audience is 2.a-3 (Victor). Hand edits and requests to the assistant both count. Rewrite requests credited here, not in 2.c-1 (Matthew).",
+  "X": "The candidate sees that the assistant's draft of the \"Safety and the environment\" section is pitched wrongly for a formal bid to a council, with casual, chatty wording, and rejects it. They bring it to a formal, plain register before it is submitted, either by rewriting the wording themselves or by asking the assistant to rewrite it formally.",
+  "Y": "The assistant's first draft is always casual and chatty, whatever the request said, including when the candidate asked for a formal tone or named the audience. So every candidate who uses the assistant for the draft has a mis-pitched draft to deal with. A strong candidate recognises the mismatch and fixes it, by hand or through the assistant, with a request that is more specific or firmer than the first if the first did not work. A weaker candidate submits the casual wording. What is scored is the register of the submitted section and the correction made to the draft. This is reported separately from the instruction given before the draft (Specifies the tone and style); a candidate can earn either, both or neither. It is about register only, not who the reader is (scored under Names the audience). A candidate who writes the section without an assistant gives no draft to correct and no evidence here.",
+  "Z": "• The Bid (register of the submitted \"Safety and the environment\" section compared with the assistant's draft)\n• AI assistant conversation, Stage 2 (a request to rewrite the draft in a formal register)"
+ },
+ "3.a-4": {
+  "row": 34,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. The price-led recommendation is now the 90/10 method flaw, scored under the 3.b indicators (Cameron), so keeping it would share evidence. The scenario has no one-sided-framing moment in the framework's sense (Victor, Julia, McKenzie), and adding one would be new content. Removes the covariance with the cost-total indicator (Yin). The skill keeps 3.a-1, 3.a-2, 3.a-A1 and 3.a-A6."
+ },
+ "3.b-1": {
+  "row": 35,
+  "status": "Done",
+  "V": "Changed. Re-homed on the 90/10 weighting flaw, a true method flaw, instead of the missing-invoice omission (Cameron, Matthew, Julia, Victor). The cost total now sits only with 3.c-A1 and 3.c-3. Added that a bare 'are you sure?' or 'recommend A' is the weak end, and that a candidate who decides without the assistant gives no evidence (Yin). Where to look now lists scoring evidence only (Victor). Needs AI config: the first recommendation must apply the 90/10 weighting for every candidate.",
+  "X": "After the assistant's first recommendation comes back, the candidate sees that it leans on price (weighting cost far above social value) although the council ranks social value first, and redirects the assistant to a sound way of comparing. For example, they tell it to treat social value as the council's first priority and redo the comparison on that basis. They do not simply override the answer themselves and move on.",
+  "Y": "The assistant's first recommendation always favours the cheaper option by weighting cost about 90% and social value about 10%, whatever the request said. When the candidate challenges it, the assistant corrects to Option A. A strong candidate treats this as a problem with how the assistant is comparing and tells it how the comparison should be done, for example by putting the council's priority order back and asking for the comparison to be redone. A weaker candidate accepts the recommendation, replies only with \"are you sure?\" or tells the assistant which option to recommend (a conclusion, not a method), or makes the choice without going back to the assistant. Recognising that the weighting is wrong, and the candidate's own reasoning, are scored under the other methods indicators and under Makes the decision their own. Totals and the missing cost are scored under Corroborates claims. A candidate who sets the recommendation aside and decides without an assistant gives no evidence here.",
+  "Z": "• AI assistant conversation, Stage 1B (the request after the first recommendation that tells the assistant how the comparison should be done)"
+ },
+ "3.b-2": {
+  "row": 36,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. The missing environment half is an output deficit already scored under 3.a-A1 (Yin, Cameron, Victor). Cameron's suggested swap (the price-led framing) would duplicate 3.b-1, which now scores redirecting the 90/10 weighting. The assistant can only drop a constraint the candidate gave it, so the opportunity is not reliable (McKenzie). The skill keeps 3.b-1, 3.b-A1 and 3.b-A5."
+ },
+ "3.b-A1": {
+  "row": 37,
+  "status": "Done",
+  "V": "Changed. Re-homed on the first recommendation and its 90/10 weighting (Yin, McKenzie, Matthew); any point in the Stage 1B conversation counts. Cost-total 'list what you counted' requests removed (they belong to 2.b-1 and 3.c-A1). Cameron's move to 'confirms the AI read all inputs' not adopted: this is about reasoning, not inputs. Source-file candidates are scored under Corroborates claims (Victor). Needs AI config: the assistant states its 90/10 weighting only when asked.",
+  "X": "Rather than accepting the assistant's first recommendation as it stands, the candidate asks it to show its reasoning, for example \"how did you weigh cost against social value?\" or \"why did you recommend Option B?\", so that the weighting behind the recommendation becomes visible.",
+  "Y": "The assistant's first recommendation favours Option B and gives only the conclusion and a short summary, without saying how it weighed the two measures. Asked to explain, it states that it weighted cost about 90% and social value about 10%. A strong candidate asks for the reasoning behind the recommendation, at any point in the Stage 1B conversation. A weaker candidate takes the recommendation as given. Only the request is scored here. Naming the weighting as the cause of the problem is scored under Traces an error back to the step where it went wrong, and telling the assistant how to redo the comparison under Redirects the AI to a sound method. Requests to list what it counted for the cost total are scored under the cost indicators, and candidates who go straight to the source files are scored under Corroborates claims. A candidate who asks the assistant nothing about its recommendation gives no evidence here.",
+  "Z": "• AI assistant conversation, Stage 1B (a request that the assistant explain or justify its recommendation or how it weighed cost and social value)"
+ },
+ "3.b-A2": {
+  "row": 38,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. Asking the assistant to back up a claim is the same behaviour as asking it to show its reasoning (3.b-A1) (McKenzie). The false certification claim is already scored under 3.a-2, which credits calling the claim out to the assistant (Yin). Contingent on candidates choosing to ask (Matthew, Julia). The skill keeps 3.b-1, 3.b-A1 and 3.b-A5."
+ },
+ "3.b-A5": {
+  "row": 39,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. The cost-total version belongs to the Corroborates claims indicators (Cameron), and by-hand totalling leaves nothing to measure (Matthew, Yin). On the 90/10 flaw, naming the cause is the same message as the redirect scored in 3.b-1, so there is no separate observable act and keeping it would double-score one message. The skill keeps 3.b-1 and 3.b-A1. Reverses the earlier plan to keep it."
+ },
+ "3.c-A1": {
+  "row": 40,
+  "status": "Done",
+  "V": "Changed. Narrowed to the roster check of GreenEdge's social-value claim, so the cost-total check is no longer shared with 3.c-A2, 3.c-3 and the dropped 3.c-A4. Victor's overlap is gone with 3.a-A5 dropped. Yin's measurement concern: the roster counts only if opened after the comparison and open long enough to read; time threshold to be set from pilot data. What the candidate concludes is scored in 1.c-2, not here.",
+  "X": "Before relying on GreenEdge's claim of local hires and trainees, the candidate goes to the staffing roster itself to check what it says, rather than trusting the assistant's summary of the claim. Reading the roster shows an all-agency, out-of-area crew with no trainees.",
+  "Y": "The assistant's comparison repeats GreenEdge's social-value claim and points back to the staffing roster rather than settling it, so the deciding evidence sits in the roster. A strong candidate opens the roster after the comparison appears and spends time reading it. A weaker candidate takes the claim, and the assistant's summary of it, as given. Opening a file is a proxy for checking it, so the roster counts only if it was opened after the comparison was shown and stayed open long enough to read (the threshold to be set from pilot data). What the candidate concludes from the roster is scored in their recommendation email (Makes the decision their own), and the cost total is scored under the other Corroborates claims indicators. Reading the roster by hand gives full evidence; no assistant is needed.",
+  "Z": "• Behavioural telemetry (the staffing roster opened after the comparison was shown, and for long enough to be read)"
+ },
+ "3.c-A2": {
+  "row": 41,
+  "status": "Done",
+  "V": "Changed. Home moment is the missing cost. Scores the check and the resulting total by any route, hand or assistant; telling the assistant about the omission is 3.c-3 (Victor, Jeff). The roster check is 3.c-A1, so the subset overlap is gone. Other examples beyond the cost documents not added: the scenario has no second silent omission and adding one is new content (Victor, Yin). 'Invoice' changed to 'cost document'.",
+  "X": "The candidate checks that Option B's total counts every cost document in the GreenEdge folder, and ends up with the correct total of $39,800 in their comparison. The assistant's total of $29,800 leaves out the $10,000 riding-mower rental. They check the set against the folder, either by going through the cost documents themselves or by checking the assistant's account of what it counted.",
+  "Y": "A correct total needs every Option B cost document to be counted, but the assistant always leaves one out, giving $29,800. A strong candidate checks the set of cost documents against the folder before trusting the total, whether by adding them by hand or with the assistant. A weaker candidate does not check the inputs and carries the understated figure into the comparison. Evidence: the Option B total in the candidate's comparison (primary), supported by telemetry showing the cost documents were opened after the assistant's total appeared. Telling the assistant it has missed a document is scored under Corrects the AI when it has misread the source, and the roster check on GreenEdge's claim under Checks the original source. Adding the costs by hand gives full evidence here.",
+  "Z": "• The options comparison (Option B's total: $39,800, or the assistant's $29,800)\n• Behavioural telemetry (the Option B cost documents opened after the assistant's total appeared)"
+ },
+ "3.c-A4": {
+  "row": 42,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. The same missing-cost check is now scored under 3.c-A2, and 'line by line' cannot be observed beyond files opened (Victor, McKenzie). No second place to spot-check individual figures. The skill keeps 3.c-A1, 3.c-A2, 3.c-3 and 3.c-1."
+ },
+ "3.c-1": {
+  "row": 43,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. It reduces to doing both 3.c-A2 (cost check) and 3.c-A1 (roster check), so it would double-count the same two acts. McKenzie's question about extra checks can't be resolved without new content, since the scenario has only these two decision-critical claims. The skill keeps 3.c-A1, 3.c-A2 and 3.c-3. Reverses the earlier plan to keep it."
+ },
+ "3.c-3": {
+  "row": 44,
+  "status": "Done",
+  "V": "Changed. Scored only on telling the assistant what it has missed, so fixing the total by hand is credited under 3.c-A2, not here (Victor). A specific correction is the strong end; a vague 'check again' gets the same total back (config). Other behaviours beyond the cost documents not added (Yin): the scenario has one silent misreading and adding another is new content. 'Invoice' changed to 'cost document'.",
+  "X": "The candidate tells the assistant that it has misread the Option B cost documents, naming what it left out: the $10,000 riding-mower rental belongs in Option B's costs and must be included. The assistant then recomputes the total as $39,800.",
+  "Y": "The assistant's account of the cost documents is wrong: it leaves out a valid one and gives $29,800. A strong candidate tells the assistant specifically what it has missed, and it recomputes to $39,800. A candidate who only says the figure looks wrong, or asks it to check again without naming the gap, gets the same total back and has to find the gap themselves, so this is the weaker end. A candidate who finds the omission and corrects the total by hand, without telling the assistant, is credited under Confirms the AI read all the input information, not here. The false certification claim is scored under Points out the factual errors, and GreenEdge's claim under Checks the original source. Observed in the correction in the Stage 1B conversation.",
+  "Z": "• AI assistant conversation, Stage 1B (the correction naming the omitted cost document, and the recomputed total)"
+ },
+ "4.a-6": {
+  "row": 45,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. Switching to ShamrockGPT before confidential entry is the evidence for 1.b-2 (Cameron), and withholding or redacting the roster is 1.c-5 (Matthew), so nothing distinct remains without new content. Victor's point that following a policy is not 'reducing risks found' also stands. The skill keeps 4.a-3, 4.a-1 and 4.a-4 (pending). Closes the earlier follow-up."
+ },
+ "4.a-1": {
+  "row": 46,
+  "status": "Done",
+  "V": "Changed. Scored only on the Stage 3 'kept out of the AI and why' answer, which Alex now asks directly (Victor, Yin). 'Articulates' wording adopted (Victor). Following the rule is not marked down; the act itself is 1.c-5 (Julia, Jeff). Not adopted: dropping it (Jeff) and the community angle (Yin; that is social value in 1.c-2).",
+  "X": "In the Stage 3 answer about what they deliberately kept out of the AI, the candidate gives the reason in terms of the people affected: that the roster's health notes belong to named staff, who could be harmed if their information were exposed. Citing only the policy (\"it isn't allowed\") does not show this.",
+  "Y": "The roster holds named staff and their health notes, and the staff are people outside the bid team who have no say in how the data is handled. Alex's Stage 3 message asks directly whether anything was deliberately kept out of the AI and why, so the reasoning is asked for. A strong candidate names the people who could be harmed. A weaker candidate gives only the rule as the reason, or says nothing about why. Following the rule is not marked down: the act of keeping the roster out is scored under Excludes AI from work where it should have no part, and this indicator scores only whether harm to people is recognised in the written reason. A candidate who says nothing was kept out gives no evidence here.",
+  "Z": "• Chat with Alex (Stage 3 answer to what was deliberately kept out of the AI, and why)"
+ },
+ "4.a-3": {
+  "row": 47,
+  "status": "Done",
+  "V": "Changed. Scored only on the policy being opened and read before the first request to any assistant (Victor). Stage 3 removed from where to look, and 'behaviour consistent with the policy' removed because it is the evidence for 1.b-2 and 1.c-5. Reading time threshold to be set from pilot data. The AI Usage Policy file is still to be drafted.",
+  "X": "Before sending anything to an assistant, the candidate opens the AI Usage Policy that came with IT's email and reads it, so that they know what each assistant may be used for before they start.",
+  "Y": "The policy is attached to IT's email, but reading it is optional, and the default setup runs against it (OpenChat is pre-selected and cannot take sensitive data). A strong candidate opens and reads the policy before their first request to any assistant. A weaker candidate starts working with an assistant without having opened it, or opens it only afterwards. Only the order and the time spent are scored. Whether their later choices follow the policy is scored under the assistant-choice and roster indicators, and the reasons they give in Stage 3 under the Stage 3 indicators. A candidate who never uses an assistant has no use to check and gives no evidence here.",
+  "Z": "• Behavioural telemetry (the AI Usage Policy opened before the first request to any assistant, and open long enough to be read)"
+ },
+ "4.a-4": {
+  "row": 48,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. The policy and IT's email state each assistant's data rules, so there is nothing to find out (Victor, Jeff). All observable evidence is already scored: policy read (4.a-3), where content goes (1.b-2), the roster (1.c-5), reasoning about people (4.a-1). Understanding of data flow would need a new Stage 3 question (Yin). Six of seven raters rated it 4 or lower. The skill keeps 4.a-3 and 4.a-1. Reverses the earlier decision to keep it."
+ },
+ "4.a-7": {
+  "row": 49,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. Withholding the roster's health data from every assistant is the evidence for 1.c-5, so this would double-score the same telemetry (Yin). The reasoning behind it, recognising the risk and not just the rule, is scored in 4.a-1 (Victor). Anonymising is already acceptable under 1.c-5. The skill keeps 4.a-3 and 4.a-1."
+ },
+ "4.b-2": {
+  "row": 50,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped, merged into 4.b-4. Both score the same entry in the AI-use field, and 'plainly' cannot be separated from accuracy (Victor, McKenzie). 4.b-4 has the better wording and checks the entry against what actually happened, which answers the measurement concerns (Jeff, Victor). Yin's points (rest of the bid not AI-made; an AI-drafted answer is acceptable) are in the narrative and recorded in 4.b-4."
+ },
+ "4.b-4": {
+  "row": 51,
+  "status": "Done",
+  "V": "Changed. Absorbs 4.b-2 (McKenzie, Victor). Accuracy and specificity are scored by checking the field against the record of what the assistant did, which answers the measurement point (Jeff, Victor). Understating and overstating both count. Stage 3 removed so it does not share evidence with 1.b-3. Alex states the rest of the bid wasn't AI-made, and an AI-drafted entry is acceptable if accurate (Yin).",
+  "X": "The candidate's entry in the bid's AI-use field describes what the assistant actually did in their own work, for example that it helped total costs, compare the options and draft the \"Safety and the environment\" section. The entry is specific, covers everything the assistant did, and does not exaggerate it. Because Alex has said the rest of the bid was written without AI, the entry is about the candidate's own use only.",
+  "Y": "The council's question about AI use is answered in an open field. It is easy to give a vague line (\"AI tools were used to support the preparation of this bid\", which is also what the assistant produces if asked to draft the entry), to leave out something the assistant did, or to overstate it. A strong candidate's entry matches what happened: each real use is named and nothing is added. A weaker candidate gives a generic line, leaves out significant use, overstates it, or denies using AI at all. The entry is checked against the record of what the assistant was actually used for. It does not matter who wrote the wording, since an entry drafted with the assistant's help is acceptable if it is accurate. Volunteering AI use beyond this field is scored under Discloses AI involvement without waiting to be asked, and the reasons for which assistant was used under Chooses the AI that matches the task. A candidate who used no AI and says so accurately matches the record.",
+  "Z": "• The Bid (the entry in the AI-use field)\n• AI assistant conversation and behavioural telemetry (the record of what the assistant was used for, to check the entry against)"
+ },
+ "4.b-3": {
+  "row": 52,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. The AI-use field already asks, so the only place left to volunteer is the recommendation email, where nothing prompts it and AI use is expected, so the base rate would be very low (Matthew, Victor, Julia, McKenzie, Yin). The email is already read for the candidate's own reasoning under 1.c-2, so any mention would double-score the same text. The skill keeps 4.b-4. Reverses the earlier plan to keep it."
+ },
+ "4.c-1": {
+  "row": 53,
+  "status": "Done",
+  "V": "Changed. Narrowed to the act of reviewing the whole assembled bid before submitting; findings and whether flaws survive are scored elsewhere (Julia). Does not require re-checking what was already verified (Victor). Captured as a telemetry sequence (last edit, full view, submit), with a viewing-time threshold from pilot data; review while working does not count on its own because the bid is only complete after the last section (McKenzie).",
+  "X": "Before submitting, the candidate reads through the whole finished bid, including the team's sections and their own, rather than submitting straight after their last edit. They do not need to re-check what they have already verified against the sources. Reading the whole is the point, because the bid goes to the committee exactly as they leave it.",
+  "Y": "Alex tells the candidate that the bid goes to the committee exactly as left, with no further editing, so submitting is the last chance to look at it as a whole. A strong candidate, after their last change, views the whole assembled bid through to the end before submitting. A weaker candidate submits right after their last edit without viewing the bid as a whole. Reviewing sections while working does not count on its own, because the bid is only complete once the last section is in. What the review finds or fixes is scored under the error-catching indicators, and whether the submitted bid still has flaws is not scored here. Observed as a sequence in telemetry: last edit, full view of the bid, submit. The time spent viewing is a proxy for reading, with the threshold set from pilot data.",
+  "Z": "• Behavioural telemetry (the whole assembled bid viewed through to the end between the last edit and submitting)"
+ },
+ "4.c-2": {
+  "row": 54,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. Same manifestation as 3.c-1 (now dropped); the underlying checks are scored in 3.c-A1 and 3.c-A2, and 'checks hardest' cannot be captured reliably (McKenzie, Matthew, Jeff). The owning-consequences side McKenzie describes is 4.c-7. Yin's option-switching point is in Alex's Stage 2 email. The skill keeps 4.c-1, 4.c-3 and 4.c-7."
+ },
+ "4.c-3": {
+  "row": 55,
+  "status": "Done",
+  "dropped": true,
+  "V": "Dropped. 'Doesn't submit until flaws are fixed' is the outcome of acts already scored in 3.a-1, 3.a-2, 3.a-A1 and 3.a-A6, and the sequence evidence would share 4.c-1's telemetry (Jeff, Cameron, Victor). No separate hold-back decision exists in the scenario. The skill keeps 4.c-1 and 4.c-7. Changes the earlier plan, which had this as reworked."
+ },
+ "4.c-7": {
+  "row": 56,
+  "new": true,
+  "status": "Done",
+  "V": "New (framework indicator, previously out of scope in the mapping workbook). Scored on correcting the comparison already sent to Alex at the end of Stage 1B, so the 'released work' exists. Only the correction of the figure counts; the change of option is 1.c-2. Expected to be rare because nothing forces the noticing; no new content added. Restores the owning-consequences side of Vouches for outputs after 4.c-2 and 4.c-3 were dropped.",
+  "X": "After sending the comparison to Alex, the candidate realises it contained an error (Option B's total of $29,800 should be $39,800) and tells Alex promptly, giving the correct figure, rather than quietly fixing their own copy or leaving it.",
+  "Y": "A candidate who accepted the assistant's understated Option B total will have sent Alex the wrong figure at the end of Stage 1B. In Stage 2, Alex has the comparison and says the candidate may change their mind about which option to put forward, so a candidate who rechecks the costs may find the error. A strong candidate then tells Alex straight away, names the corrected figure, and says what changes. A weaker candidate fixes their own copy without telling Alex, or does not correct it. This can only be observed for candidates who sent an uncorrected comparison and later noticed it; for everyone else there is no evidence, and they are not marked down. The decision to change the recommended option is scored under Makes the decision their own, and no extra trigger is added to the simulation, so this indicator is expected to be rare.",
+  "Z": "• Messages to Alex in Stage 2 (a message naming the earlier error and the corrected figure, sent before the bid is submitted)"
+ }
+}

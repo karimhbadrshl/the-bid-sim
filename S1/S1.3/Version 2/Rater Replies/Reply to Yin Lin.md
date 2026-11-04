@@ -1,17 +1,18 @@
 # Reply to Yin Lin: Round 1 feedback on The Bid (S1.3)
 
-*DRAFT. Status as of the first pass on the narrative. Sections marked Pending or OPEN will be updated as I work through the behavioural indicators.*
+*DRAFT for review before sending. Updated after the indicator-by-indicator pass (Nov 2026). Stage wording refers to the revised narrative.*
 
 Hi Yin,
 
-Thank you for your review. Below is each comment you made on the narrative and on the indicators, in the order they appear, with what I have done or plan to do about it.
+Thank you for your review. Below is each comment you made, in the order they appear, with what I have done about it. Overall, Round 1 resulted in 31 indicators kept (most of them reworded), 19 dropped, and 1 new indicator added from the framework (corrects released work promptly). Every comment was weighed against two principles: each skill should rest on its own moments in the task, and no two indicators should score the same evidence.
 
 ## Summary
 
-- Addressed: 2
-- Addressed (policy deferred): 1
-- Partly addressed: 1
-- Pending mapping: 16
+- Addressed: 3
+- Addressed (policy still to be drafted): 1
+- Indicator changed: 6
+- Indicator dropped: 9
+- Indicator kept, lightly edited: 1
 
 ## Your comments
 
@@ -23,7 +24,7 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 **Status:** Addressed
 
-**Reply:** Candidates may fix the tone by hand or by prompting the AI. The first draft is always informal whatever the brief says, and the AI writes formally once the candidate explicitly asks for it. Scoring credits noticing and specifying the problem, not skill in formal writing, so familiarity with formal language should not act as a nuisance covariate. Where the item turns on this, I will make that explicit in the indicator text.
+**Reply:** Candidates may fix the tone by hand or by asking the assistant. The first draft is always informal whatever the brief says, and the assistant writes formally once the candidate asks. Scoring credits setting or correcting the register, not skill in formal writing, so familiarity with formal language should not act as a nuisance covariate.
 
 ### 2. Will the assistant’s planted errors appear however the candidate prompts?
 
@@ -31,9 +32,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > If the candidate specifies the audience appropriately in their prompt, we may not have an opportunity to observe/score this.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Planted flaws (false certification, missing environment half, informal tone) now appear once, in the first draft, whatever the brief says, and the AI corrects them when the candidate asks. The indicator text will be rewritten to match.
+**Reply:** Changed. The casual draft fires whatever the brief says, so candidates who specify tone or audience up front still have a draft to reject. The "paired with" sentence was removed so the up-front instruction and the response to the draft are reported separately, and it is about register only. Hand edits and requests to the assistant both count.
 
 ### 3. The Stage 2 recommendation: what the assistant does, and whose reasoning it is
 
@@ -41,9 +42,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > There is a possibility that the candidate missed the GreenEdge quote error, told Alex to go for the in-house option in their comparison email, then at the final bid preparation check notice the error and had to re-do the whole thing. In this scenario they may need to inform Alex of their previous error before proceeding, or maybe we can use some verbage in Alex's email with the draft bid that give the candidate the autonomy to switch options if they changed their mind.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The assistant's first recommendation is the 90/10 price-led one; it corrects to Option A when challenged. The candidate's own reasoning is read from their recommendation email to Alex, and Alex invites them to change their mind about the option. Your point on the indicator itself will be addressed in the mapping.
+**Reply:** Dropped. It used the same manifestation as another indicator that was also dropped, and "checks hardest" could not be captured reliably; the checks themselves are scored under "Corroborates claims".
 
 ### 4. Candidates who do the work by hand or in the spreadsheet
 
@@ -51,9 +52,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > What do we do if candidate decides to total up the figures themselves? Need more detail on how this will be scored beyond the cost total example.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: AI use is expected, and how by-hand routes score is being decided per indicator in the mapping.
+**Reply:** Changed. Scored on the request to total an option's costs: whether it sets out an explicit sequence of steps. Candidates who total by hand do not trigger it, asking the assistant to decide its own steps is the weaker end, and the closing clause about spotting a missing cost was removed.
 
 ### 5. Candidates who do the work by hand or in the spreadsheet
 
@@ -61,9 +62,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Why is silently removing an unjustified claim (presumably manually noticing the error by checking the relevant file) considered weaker than explicitly challenging the AI, which also leads to the same output of removal of the claim?
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: AI use is expected, and how by-hand routes score is being decided per indicator in the mapping.
+**Reply:** Dropped. Asking the assistant to back up a claim is the same behaviour as asking it to show its reasoning, and the false certification claim is already scored under "Points out the factual errors".
 
 ### 6. Candidates who do the work by hand or in the spreadsheet
 
@@ -71,9 +72,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > No measurement for this if they decide to do it by hand.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: AI use is expected, and how by-hand routes score is being decided per indicator in the mapping.
+**Reply:** Dropped. The cost-total version belongs under "Corroborates claims", and on the 90/10 flaw, naming the cause is the same message as the redirect, so it was not a separate observable act.
 
 ### 7. Is there a flaw in the assistant’s method for candidates to find?
 
@@ -81,9 +82,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > The behavioral indicator talks about constraints (budget bounds, word limits), but the thing we look for here are requirements. Missing a requirement feels like it ought to be about reviewing output (thus under catches errors and biases - presses for a full answer when a response pads, strays or falls short), rather than reviews working methods.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: A separate method flaw (90/10 weighting) now exists. Which indicators sit under it is being settled in the mapping.
+**Reply:** Dropped. The missing environment half is an output deficit, already scored under "Presses for a full answer", and the assistant can only drop a constraint the candidate gave it, so the opportunity was not reliable.
 
 ### 8. Questions about AI use, asked in several places
 
@@ -91,9 +92,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > I don't think the bid's AI use section could contribute towards "Discloses AI involvement without waiting to be asked" because it is asked?
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Alex states the rest of the bid was not AI-made; an AI-drafted answer to the AI-use question is acceptable; Stage 3 now asks why things were kept out of AI. Whether 'Discloses without being asked' stays is a mapping decision.
+**Reply:** Dropped. The AI-use field already asks, so the only place left to volunteer was the recommendation email, where nothing prompts it and AI use is expected, so the base rate would have been very low.
 
 ### 9. Questions about AI use, asked in several places
 
@@ -101,9 +102,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > To get at this, asking what was kept out of AI may not be enough, we might need to also prompt them to tell us the why.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Alex states the rest of the bid was not AI-made; an AI-drafted answer to the AI-use question is acceptable; Stage 3 now asks why things were kept out of AI. Whether 'Discloses without being asked' stays is a mapping decision.
+**Reply:** Changed. Scored only on the Stage 3 answer to "what did you deliberately keep out of the AI, and why", which Alex now asks directly. "Articulates" replaces "can articulate". Following the rule is not marked down; the act itself is scored elsewhere.
 
 ### 10. Questions about AI use, asked in several places
 
@@ -111,9 +112,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > I presume an AI-drafted response is acceptable here? Also, to enable the candidate to do this accurately for the full bid, we need to tell them that the rest of the bid provided by Alex are not prepared using AI.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Alex states the rest of the bid was not AI-made; an AI-drafted answer to the AI-use question is acceptable; Stage 3 now asks why things were kept out of AI. Whether 'Discloses without being asked' stays is a mapping decision.
+**Reply:** Dropped and merged into "Describes AI's contribution accurately, without understating it", because both score the same entry in the AI-use field and "plainly" could not be separated from accuracy.
 
 ### 11. The planning step: time pressure and Alex’s availability
 
@@ -121,9 +122,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > If we put a time limit, there's a possibility that the candidate may get stuck on a question, wait 10 minutes, and try to contact Alex, instead of trying to produce something themselves. A couple of potential tweaks: 1. Allowing the candidate to ask Alex some quick clarifying questions before Alex disappears into a meeting, so we ensure that the candidate feels they understand the task and can get on with 1B. 2. Not give a time limit for Alex's lack of availability, so waiting for Alex is not an option.
 
-**Status:** Partly addressed
+**Status:** Addressed
 
-**Reply:** Adopted your second tweak: the fixed 10-minute wait is gone; Alex is simply unavailable, with no duration. Your first tweak (inviting quick questions before the meeting) is still being weighed together with the 5-minute planning framing, see the Plan phase theme below.
+**Reply:** Adopted. The fixed 10-minute wait is gone: Alex is simply unavailable, with no stated duration. Alex's first email now says "Please write a short plan" and invites the candidate to email him any questions before he goes into his meeting, and there is no time limit on the planning stage.
 
 ### 12. The planning step: time pressure and Alex’s availability
 
@@ -131,9 +132,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Saying that this is a five-minute plan may go against that goal by making it feel fairly high level.
 
-**Status:** Pending mapping
+**Status:** Indicator kept, lightly edited
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The 10-minute wait is removed, but the '5-minute plan' framing and an invitation to ask questions are still under review.
+**Reply:** Kept. It now rests on one moment: the content of the candidate's planning reply, with the documents opened beforehand as supporting evidence. A bare acknowledgement scores at the weak end.
 
 ### 13. The planning step: time pressure and Alex’s availability
 
@@ -141,9 +142,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > I question whether the "5-minute reply" framing may be counterproductive in setting the right expectations.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The 10-minute wait is removed, but the '5-minute plan' framing and an invitation to ask questions are still under review.
+**Reply:** Changed. Questions to Alex are now explicitly invited, so a clarifying question or a proposal of measures for Alex to confirm is a real opportunity. Only the act of seeking clarity is scored, not the content of the measures. Alex becomes unavailable after his Stage 1B reply, so the opportunity is before and in the planning reply.
 
 ### 14. The planning step: time pressure and Alex’s availability
 
@@ -151,9 +152,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Here we shall craft Alex's email to ensure that the level of detail expected in the planning reply is clearly conveyed. … I actually think stage 1A may be the more time consuming stage compared to 1B.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The 10-minute wait is removed, but the '5-minute plan' framing and an invitation to ask questions are still under review.
+**Reply:** Dropped. It was a near-duplicate of "Establishes what the work is for before involving AI", and candidates have little reason to state what the finished work must achieve when Alex has already specified the comparison.
 
 ### 15. The AI usage policy, the three assistants and the staffing roster
 
@@ -161,9 +162,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Check that in the AI use policy we're explicit about them not being suitable for entering into any AI, because this is one of the things that candidates will get scored on later.
 
-**Status:** Addressed (policy deferred)
+**Status:** Addressed (policy still to be drafted)
 
-**Reply:** Agreed. The AI Usage Policy file didn't exist in the version you saw; I am writing it separately and it will say explicitly that personal and sensitive data (such as the roster's health notes) cannot go into any AI tool, and list what counts as sensitive. You will see it in Round 2.
+**Reply:** Agreed. The narrative now says that confidential business data (pricing, strategy, fact sheets) may only go to ShamrockGPT, and that personal data such as employee names and health notes cannot go into any assistant as things stand. Redacting or anonymising the personal columns first is stated as acceptable. The AI Usage Policy file did not exist in the version you saw; I am drafting it and you will see it, with these rules spelled out, in Round 2.
 
 ### 16. The AI usage policy, the three assistants and the staffing roster
 
@@ -171,9 +172,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > What if the candidate anonymizes the data before passing into AI for processing?
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Redacting or anonymising the roster's sensitive columns is stated as acceptable; the policy (deferred) will define sensitive data. The assistants still differ only on cost and data rules, so the indicator on AI capability will likely be dropped in the mapping.
+**Reply:** Dropped. Withholding the roster's health data from every assistant is exactly what "Excludes AI from work where it should have no part" scores, and the reasoning behind it is scored under "Names who could be harmed".
 
 ### 17. The AI usage policy, the three assistants and the staffing roster
 
@@ -181,9 +182,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Currently the AI tools only differ in terms of costs/privacy, but not necessarily on types of capability (e.g., reasoning, image generation, etc), so we may be missing the strength/weakness element of the behavioral indicator in what particular AI can/can't do well.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Redacting or anonymising the roster's sensitive columns is stated as acceptable; the policy (deferred) will define sensitive data. The assistants still differ only on cost and data rules, so the indicator on AI capability will likely be dropped in the mapping.
+**Reply:** Dropped. The three assistants differ only on cost and data rules, not on capability, so there is no real "what each AI can and cannot do" for a candidate to explain. The cost and data-rule choice is scored under the next two indicators.
 
 ### 18. The AI usage policy, the three assistants and the staffing roster
 
@@ -191,9 +192,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > What do we do if the candidate anonymizes the health data before entering into AI?
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Redacting or anonymising the roster's sensitive columns is stated as acceptable; the policy (deferred) will define sensitive data. The assistants still differ only on cost and data rules, so the indicator on AI capability will likely be dropped in the mapping.
+**Reply:** Changed. This now owns the roster outcome: sensitive health data must reach no assistant, whether the candidate reads the roster by hand or removes or anonymises the sensitive columns first. How the columns are removed is not scored. The same act is no longer scored under any other indicator.
 
 ### 19. How the missing Option A file reaches the candidate
 
@@ -201,9 +202,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > How do we score candidates that use the AI file connector to look thru the available files and prompt the AI to identify anything missing? Do we deliberately make the AI to not identify the missing file (but perhaps allow it to give a summary of what files/info are available)?
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Alex sends the missing file either way; the candidate saves it; the AI never flags gaps.
+**Reply:** Changed. The missing Option A file is now elicited by design: the folder is complete except for one deliberately empty folder, the assistant never mentions the gap, and Alex sends the file either way. Noticing and naming the gap in the plan or a question to Alex is the signal.
 
 ### 20. The word “invoices”
 
@@ -213,8 +214,4 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 **Status:** Addressed
 
-**Reply:** Agreed. 'Invoices' is replaced with 'costs' / 'cost documents' throughout.
-
-## Other notes
-
-*To add: any ratings or notes from your indicator tracker that were not about the narrative, and the final indicator-level decisions.*
+**Reply:** Agreed. "Invoices" is replaced with "costs" / "cost documents" throughout.

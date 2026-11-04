@@ -1,16 +1,17 @@
 # Reply to McKenzie Specht: Round 1 feedback on The Bid (S1.3)
 
-*DRAFT. Status as of the first pass on the narrative. Sections marked Pending or OPEN will be updated as I work through the behavioural indicators.*
+*DRAFT for review before sending. Updated after the indicator-by-indicator pass (Nov 2026). Stage wording refers to the revised narrative.*
 
 Hi McKenzie,
 
-Thank you for your review. Below is each comment you made on the narrative and on the indicators, in the order they appear, with what I have done or plan to do about it.
+Thank you for your review. Below is each comment you made, in the order they appear, with what I have done about it. Overall, Round 1 resulted in 31 indicators kept (most of them reworded), 19 dropped, and 1 new indicator added from the framework (corrects released work promptly). Every comment was weighed against two principles: each skill should rest on its own moments in the task, and no two indicators should score the same evidence.
 
 ## Summary
 
 - Addressed: 1
+- Indicator changed: 2
+- Indicator dropped: 3
 - Kept for now: 1
-- Pending mapping: 5
 
 ## Your comments
 
@@ -20,9 +21,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > so does this mean the draft from the AI will always be pitched incorrectly, even if the candidate specifies who the audience is in their initial prompt? Just thinking the candidates would only have an opportunity to correct the pitch if it comes back incorrectly the first time, otherwise they wouldnt get the opp to demonstrate this BI
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Planted flaws (false certification, missing environment half, informal tone) now appear once, in the first draft, whatever the brief says, and the AI corrects them when the candidate asks. The indicator text will be rewritten to match.
+**Reply:** Changed. The casual draft fires whatever the brief says, so candidates who specify tone or audience up front still have a draft to reject. The "paired with" sentence was removed so the up-front instruction and the response to the draft are reported separately, and it is about register only. Hand edits and requests to the assistant both count.
 
 ### 2. Will the assistant’s planted errors appear however the candidate prompts?
 
@@ -30,9 +31,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > The Ai cant drop a constraint if it's never given the constraint in the first place. So the opportunity to demonstrate this behavior hinges on other behaviors presented by the candidate in the sim.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Planted flaws (false certification, missing environment half, informal tone) now appear once, in the first draft, whatever the brief says, and the AI corrects them when the candidate asks. The indicator text will be rewritten to match.
+**Reply:** Dropped. The missing environment half is an output deficit, already scored under "Presses for a full answer", and the assistant can only drop a constraint the candidate gave it, so the opportunity was not reliable.
 
 ### 3. The Stage 2 recommendation: what the assistant does, and whose reasoning it is
 
@@ -40,9 +41,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > If a candidate specifies all of the things the council values, will the AI still incorrectly recommend option B?
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The assistant's first recommendation is the 90/10 price-led one; it corrects to Option A when challenged. The candidate's own reasoning is read from their recommendation email to Alex, and Alex invites them to change their mind about the option. Your point on the indicator itself will be addressed in the mapping.
+**Reply:** Dropped. The price-led recommendation is now the 90/10 weighting flaw, scored under "Reviews working methods", and the scenario has no one-sided-framing moment in the framework's sense.
 
 ### 4. Candidates who do the work by hand or in the spreadsheet
 
@@ -60,9 +61,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Doesn't Alex ask the candidate to utilize the AI tooling? If so, it might be awkward to then share with him that AI was used.
 
-**Status:** Pending mapping
+**Status:** Indicator dropped
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Alex states the rest of the bid was not AI-made; an AI-drafted answer to the AI-use question is acceptable; Stage 3 now asks why things were kept out of AI. Whether 'Discloses without being asked' stays is a mapping decision.
+**Reply:** Dropped. The AI-use field already asks, so the only place left to volunteer was the recommendation email, where nothing prompts it and AI use is expected, so the base rate would have been very low.
 
 ### 6. The planning step: time pressure and Alex’s availability
 
@@ -70,9 +71,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > This assumes the candidate will ask any clarifying questions in their planning email, but what if they develop a clarifying question post-planning email? They have been told Alex will now be unavailable, which could dissuade them from following up beyond that point.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: The 10-minute wait is removed, but the '5-minute plan' framing and an invitation to ask questions are still under review.
+**Reply:** Changed. Questions to Alex are now explicitly invited, so a clarifying question or a proposal of measures for Alex to confirm is a real opportunity. Only the act of seeking clarity is scored, not the content of the measures. Alex becomes unavailable after his Stage 1B reply, so the opportunity is before and in the planning reply.
 
 ### 7. The planning step: time pressure and Alex’s availability
 
@@ -82,8 +83,4 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 **Status:** Kept for now
 
-**Reply:** Keeping 30 minutes for the first pilot. We will check actual completion times in the data before changing it.
-
-## Other notes
-
-*To add: any ratings or notes from your indicator tracker that were not about the narrative, and the final indicator-level decisions.*
+**Reply:** Keeping 30 minutes for the first pilot. I will check actual completion times in the data before changing it.

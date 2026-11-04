@@ -1,15 +1,15 @@
 # Reply to Jeff Johnson: Round 1 feedback on The Bid (S1.3)
 
-*DRAFT. Status as of the first pass on the narrative. Sections marked Pending or OPEN will be updated as I work through the behavioural indicators.*
+*DRAFT for review before sending. Updated after the indicator-by-indicator pass (Nov 2026). Stage wording refers to the revised narrative.*
 
 Hi Jeff,
 
-Thank you for your review. Below is each comment you made on the narrative and on the indicators, in the order they appear, with what I have done or plan to do about it.
+Thank you for your review. Below is each comment you made, in the order they appear, with what I have done about it. Overall, Round 1 resulted in 31 indicators kept (most of them reworded), 19 dropped, and 1 new indicator added from the framework (corrects released work promptly). Every comment was weighed against two principles: each skill should rest on its own moments in the task, and no two indicators should score the same evidence.
 
 ## Summary
 
 - Addressed: 1
-- Pending mapping: 3
+- Indicator changed: 3
 
 ## Your comments
 
@@ -19,9 +19,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > Does it make sense for the first response to be bad no matter how good the prompt was? Not sure what you can do about that and still measure this behavior, but it might frustrate a candidate who gives a perfect prompt and gets a bad response. How are they supposed to change it?
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Planted flaws (false certification, missing environment half, informal tone) now appear once, in the first draft, whatever the brief says, and the AI corrects them when the candidate asks. The indicator text will be rewritten to match.
+**Reply:** Changed. Reworded to "pushing back on". Scored on the shape of the follow-up (a later request that builds on the previous response), not on whether the point raised was a planted flaw. The planted flaws fire whatever the brief says, so every candidate has something to respond to, and a few turns are enough to show it.
 
 ### 2. Will the assistant’s planted errors appear however the candidate prompts?
 
@@ -29,9 +29,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > What if the candidate specifies the tone and style the response should use? The draft still comes back with an inappropriate style? How would they change what they ask for if they already asked for what they want and didn't get it?
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: Planted flaws (false certification, missing environment half, informal tone) now appear once, in the first draft, whatever the brief says, and the AI corrects them when the candidate asks. The indicator text will be rewritten to match.
+**Reply:** Changed. The casual draft fires whatever the brief says, so candidates who specify tone or audience up front still have a draft to reject. The "paired with" sentence was removed so the up-front instruction and the response to the draft are reported separately, and it is about register only. Hand edits and requests to the assistant both count.
 
 ### 3. Candidates who do the work by hand or in the spreadsheet
 
@@ -39,9 +39,9 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 > The behavioral indicator is "pressing for a full answer" so writing the missing part yourself isn't really the behavior we should be looking for.
 
-**Status:** Pending mapping
+**Status:** Indicator changed
 
-**Reply:** To be answered when I revise the indicator mapping. Context: AI use is expected, and how by-hand routes score is being decided per indicator in the mapping.
+**Reply:** Changed. Scored only on the request to the assistant to supply the missing environment half; writing it by hand is not this behaviour. The omission fires even when both halves are named up front, so it does not share evidence with the content indicator.
 
 ### 4. The word “invoices”
 
@@ -51,8 +51,4 @@ Thank you for your review. Below is each comment you made on the narrative and o
 
 **Status:** Addressed
 
-**Reply:** Agreed. 'Invoices' is replaced with 'costs' / 'cost documents' throughout.
-
-## Other notes
-
-*To add: any ratings or notes from your indicator tracker that were not about the narrative, and the final indicator-level decisions.*
+**Reply:** Agreed. "Invoices" is replaced with "costs" / "cost documents" throughout.
