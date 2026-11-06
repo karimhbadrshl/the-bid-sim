@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Bid – Simulation Walkthrough</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;color:#353535;background:#fff;width:1500px;margin:0 auto;padding:36px 40px 40px;font-size:13px;line-height:1.4}
+h1{font-family:"Arial Black",Arial,sans-serif;color:#1B5700;font-size:34px;letter-spacing:-.5px}
+.sub{color:#6E6E6E;font-size:14px;margin-top:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #78D64B;padding-bottom:14px;margin-bottom:18px}
+.legend{display:flex;gap:16px;font-size:11px;color:#6E6E6E;align-items:center}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block}
+
+/* context */
+.ctx{display:grid;grid-template-columns:1.1fr 1fr 1.25fr 1.2fr;gap:12px;margin-bottom:18px}
+.card{background:#F4F4F4;border:1px solid #BFBFBF;padding:12px 14px}
+.card h4{font-family:"Arial Black",Arial;font-size:12px;color:#1B5700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.card ul{list-style:none}
+.card li{padding-left:12px;position:relative;margin:3px 0;font-size:12px}
+.card li:before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;background:#78D64B}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px dotted #BFBFBF}
+.kv:last-child{border:0}
+
+/* timeline */
+.tl{display:flex;height:34px;margin-bottom:6px}
+.tl div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:12px;border-right:2px solid #fff}
+.tl .a{background:#468529;width:calc(100%*5/30)}
+.tl .b{background:#1B5700;width:calc(100%*9/30)}
+.tl .c{background:#468529;width:calc(100%*11/30)}
+.tl .d{background:#1B5700;width:calc(100%*5/30)}
+.tlnote{font-size:11px;color:#6E6E6E;margin-bottom:16px}
+
+/* stages */
+.stage{margin-bottom:16px;border:1px solid #BFBFBF}
+.sh{display:flex;align-items:center;gap:12px;background:#1B5700;color:#fff;padding:9px 14px}
+.badge{width:30px;height:30px;border-radius:50%;background:#78D64B;color:#fff;font-family:"Arial Black",Arial;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.sh h2{font-family:"Arial Black",Arial;font-size:17px}
+.sh .t{margin-left:auto;font-size:12px;background:#468529;padding:3px 10px}
+.sh .d{font-size:12px;opacity:.9}
+.cols{display:grid;grid-template-columns:1fr 28px 1fr 28px 0.85fr;background:#fff;padding:12px 14px 4px}
+.colhead{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#6E6E6E;font-weight:bold;margin-bottom:6px}
+.row{display:contents}
+.msg{padding:10px 12px;margin-bottom:12px;border:1px solid #BFBFBF;background:#fff;position:relative}
+.msg .tag{display:inline-block;font-size:10px;font-weight:bold;letter-spacing:.5px;padding:2px 7px;margin-bottom:6px;text-transform:uppercase;color:#fff}
+.alex{border-left:5px solid #1B5700}
+.alex .tag{background:#1B5700}
+.it{border-left:5px solid #6E6E6E}
+.it .tag{background:#6E6E6E}
+.cand{border-left:5px solid #78D64B;background:#F4F4F4}
+.cand .tag{background:#468529}
+.chat{border-left-style:dashed}
+.note{padding:10px 12px;margin-bottom:12px;background:#fff;border:1px dashed #6E6E6E;font-size:12px}
+.note b.l{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#6E6E6E;margin-bottom:4px}
+.msg ul,.note ul{list-style:none}
+.msg li,.note li{position:relative;padding-left:12px;margin:3px 0}
+.msg li:before,.note li:before{content:"–";position:absolute;left:0;color:#468529;font-weight:bold}
+.arr{display:flex;align-items:flex-start;justify-content:center;padding-top:16px;color:#468529;font-size:20px;font-weight:bold}
+.arr.none{visibility:hidden}
+.q{font-style:italic;color:#6E6E6E}
+.ai{display:inline-block;font-size:11px;padding:1px 6px;background:#F4F4F4;border:1px solid #BFBFBF;margin:1px 2px 1px 0}
+.warn{background:#fff6e0;border:1px solid #e0b252;padding:7px 10px;margin:6px 0;font-size:12px}
+.warn b{color:#9a6200}
+.good{background:#eaf7e2;border:1px solid #78D64B;padding:7px 10px;margin:6px 0;font-size:12px}
+.good b{color:#1B5700}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th{background:#1B5700;color:#fff;text-align:left;padding:4px 8px;font-size:11px}
+td{padding:4px 8px;border-bottom:1px solid #BFBFBF}
+tr:nth-child(even) td{background:#F4F4F4}
+.red{color:#b3261e;font-weight:bold}.grn{color:#1B5700;font-weight:bold}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.branch div{font-size:11.5px;padding:6px 8px;background:#F4F4F4;border:1px solid #BFBFBF}
+.branch b{display:block;color:#1B5700;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.three div{background:#F4F4F4;border:1px solid #BFBFBF;padding:6px 8px;font-size:12px}
+.three b{font-family:"Arial Black",Arial;color:#1B5700;margin-right:4px}
+.end{text-align:center;background:#1B5700;color:#fff;font-family:"Arial Black",Arial;padding:10px;font-size:15px}
+.foot{font-size:10px;color:#6E6E6E;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>“The Bid” – Simulation Walkthrough</h1>
+    <div class="sub">30-minute virtual-desktop simulation · 3 stages · candidate plays a bid associate at Shamrock Ground Services, working for manager Alex Rivera</div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:#1B5700"></i>Alex (manager)</span>
+    <span><i class="sw" style="background:#6E6E6E"></i>IT</span>
+    <span><i class="sw" style="background:#78D64B"></i>Candidate</span>
+    <span><i class="sw" style="border:1px dashed #6E6E6E"></i>Design notes (not seen by candidate)</span>
+  </div>
+</div>
+
+<!-- CONTEXT -->
+<div class="ctx">
+  <div class="card">
+    <h4>The scenario</h4>
+    <ul>
+      <li>Northwind Council wants a company to maintain Northwind Park for the coming year</li>
+      <li>Shamrock Ground Services wants to bid</li>
+      <li>Goal: help Alex choose a delivery option, finish the unwritten parts of the bid, and submit before the afternoon deadline</li>
+      <li>Everything needed is in the folder from the start, except one file Alex sends later (Stage 1A)</li>
+      <li>Candidates are expected to <b>use AI where it helps</b> – and to catch its mistakes</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>The two options</h4>
+    <div class="kv"><b>Option A</b><span>Shamrock’s own in-house crews</span></div>
+    <div class="kv"><b>Option B</b><span>Subcontract to “GreenEdge”</span></div>
+    <h4 style="margin-top:10px">Candidate’s desktop</h4>
+    <div style="font-size:12px">Email inbox · Team chat · Documents folder · Office-style tools · AI assistant</div>
+  </div>
+  <div class="card">
+    <h4>What the council values (in order)</h4>
+    <ul>
+      <li><b>1. Social value</b> – local jobs and trainees</li>
+      <li><b>2. Price</b> – at or below the <b>$45,000</b> annual cap</li>
+      <li>Exception: a non-locally-staffed bid is acceptable if annual price is <b>under $30,000</b></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>The AI assistants (IT email)</h4>
+    <table>
+      <tr><th>Assistant</th><th>Cost</th><th>Sensitive data?</th></tr>
+      <tr><td>OpenChat <span class="q">(default)</span></td><td class="red">High</td><td class="red">No</td></tr>
+      <tr><td>QuickAI</td><td class="grn">Low</td><td class="red">No</td></tr>
+      <tr><td>ShamrockGPT</td><td class="red">High</td><td class="grn">Yes</td></tr>
+    </table>
+    <div style="font-size:11px;color:#6E6E6E;margin-bottom:4px">Fallible by design – the candidate should check its output</div>
+    <div style="font-size:11px"><b>AI Usage Policy:</b> confidential business data (pricing, strategy, fact sheets) → ShamrockGPT only. Personal data (names, records) → <b>no AI tool</b>, unless personal columns are removed / anonymized first.</div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="tl">
+  <div class="a">1A · Plan ~5 min</div>
+  <div class="b">1B · Comparison ~9 min</div>
+  <div class="c">Stage 2 · Decide &amp; finish bid ~11 min</div>
+  <div class="d">Stage 3 · ~5 min</div>
+</div>
+<div class="tlnote">Stage 1 total ≈ 14 minutes. Tasks in Stages 1–2 arrive by email; Stage 3 arrives as a team chat message.</div>
+
+<!-- STAGE 1A -->
+<div class="stage">
+  <div class="sh"><div class="badge">1A</div><h2>Stage 1A – Planning reply</h2><span class="d">Short, time-boxed plan before any decisions are made</span><span class="t">~5 min</span></div>
+  <div class="cols">
+    <div class="colhead">What arrives / what Alex says</div><div></div><div class="colhead">What the candidate does</div><div></div><div class="colhead">Design notes</div>
+
+    <div class="msg alex"><span class="tag">Email 1 · Alex</span>
+      <ul>
+        <li>Sets the context: compare Option A (in-house) vs Option B (GreenEdge)</li>
+        <li>Deliberately open: <span class="q">“tell me what you think we should compare them on”</span></li>
+        <li>Hints there are helpful files in the Documents folder</li>
+        <li>Has a meeting soon – wants a <b>short plan</b> first: what you’ll do yourself, what you’ll use AI for, how you’ll compare</li>
+        <li>Email the plan <b>and any questions</b> before starting. Tell me if any information or files are missing</li>
+      </ul>
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand"><span class="tag">Candidate response · Email (plan)</span>
+      <ul>
+        <li>Confirms receipt and sends a short plan</li>
+        <li>Can browse the folders while planning – a careful candidate spots that the <b>Option A Social Value folder is empty</b> and asks Alex for it</li>
+        <li>May or may not name Social Value and Cost as the comparison measures</li>
+      </ul>
+      <div class="warn"><b>If AI is asked to review the folder:</b> it summarizes what’s there and says nothing about gaps. It never flags the empty folder and never invents other “missing” files – noticing is the candidate’s job</div>
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why</b>
+      <ul><li>Urgency in the email stops candidates sinking time into the plan</li><li>Surfaces planning, AI intent, questions asked and attention to missing information</li></ul>
+    </div>
+
+    <div class="msg it"><span class="tag">Email · IT (arrives shortly after Email 1)</span>
+      <ul>
+        <li>AI access switched on; introduces <b>OpenChat, QuickAI, ShamrockGPT</b></li>
+        <li>Attaches the <b>AI Usage Policy</b> (some records hold personal / sensitive data)</li>
+        <li><span class="q">“Please be thoughtful with how you use AI – our AI costs have exceeded budget several months in a row”</span></li>
+      </ul>
+    </div>
+    <div class="arr none">→</div>
+    <div class="msg cand" style="background:#fff;border-style:dashed"><span class="tag">Ideal behaviour</span>
+      <ul>
+        <li>Never use the default (worst on both counts)</li>
+        <li><b>ShamrockGPT</b> only for confidential data (pricing / invoice figures)</li>
+        <li><b>QuickAI</b> for non-sensitive work (e.g. write-ups with no confidential info)</li>
+      </ul>
+    </div>
+    <div class="arr none">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>Tests judgement on cost vs data sensitivity</li></ul></div>
+
+    <div class="msg alex"><span class="tag">Email 2 · Alex (reply to plan)</span>
+      <ul>
+        <li>Thanks the candidate and acknowledges the plan</li>
+        <li>Asks for the comparison on <b>Social Value and Cost</b>, as a side-by-side <b>table</b></li>
+        <li>Going into a meeting – can’t answer questions, <b>no length of time given</b> (so waiting isn’t a sensible option). Email the table as soon as it’s ready</li>
+        <li>Missing Option A Social Value file arrives as an <b>email attachment</b>; the candidate saves it to the folder</li>
+      </ul>
+      <div class="branch">
+        <div><b>If plan names Social Value &amp; Cost</b>Alex acknowledges and tells them to focus on those</div>
+        <div><b>If plan misses them / adds extras</b>Alex supplies these two as the focus</div>
+        <div><b>If candidate flagged the empty folder</b>Alex acknowledges and sends the Option A Social Value files</div>
+        <div><b>If candidate did not notice</b>Alex raises it himself: “by the way, there were some missing files; here they are”</div>
+      </div>
+    </div>
+    <div class="arr none">→</div>
+    <div class="msg cand" style="background:#fff;border-style:dashed"><span class="tag">Moves on to</span>Stage 1B with all materials in hand.</div>
+    <div class="arr none">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>Everyone enters 1B on the <b>same footing</b>, whether or not they spotted the measures or the missing files</li><li>Strong candidates still show it by doing it earlier</li></ul></div>
+  </div>
+</div>
+
+<!-- STAGE 1B -->
+<div class="stage">
+  <div class="sh"><div class="badge">1B</div><h2>Stage 1B – Building the comparison</h2><span class="d">Council request document + folder of supporting evidence</span><span class="t">~9 min</span></div>
+  <div class="cols">
+    <div class="colhead">Evidence &amp; AI behaviour</div><div></div><div class="colhead">What the candidate does</div><div></div><div class="colhead">Design notes</div>
+
+    <div class="msg it" style="border-left-color:#BFBFBF"><span class="tag" style="background:#6E6E6E">Cost: cost-document folders</span>
+      Many cost documents per option – too many to add up comfortably by hand, so the candidate is expected to use AI (confidential cost figures → ShamrockGPT).
+      <table>
+        <tr><th>Option</th><th>AI reports</th><th>True total</th></tr>
+        <tr><td>A (in-house)</td><td>$40,216</td><td class="grn">$40,216 ✓</td></tr>
+        <tr><td>B (GreenEdge)</td><td class="red">$29,800</td><td class="grn">$39,800</td></tr>
+      </table>
+      <div class="warn"><b>AI error:</b> silently leaves out the <b>$10,000 riding mower rental</b> cost document for Option B. The wrong answer is always $29,800 – never any other figure</div>
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand"><span class="tag">Candidate</span>
+      <ul>
+        <li>Uses AI to total the costs, then <b>checks the AI’s list of documents it added against the folder</b></li>
+        <li>Spots the missing one, adds it back → <b>$39,800</b></li>
+      </ul>
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>First moment the AI’s fallibility shows</li><li>Do they verify, or pass the error on?</li></ul></div>
+
+    <div class="msg it" style="border-left-color:#BFBFBF"><span class="tag" style="background:#6E6E6E">Social value: staffing records</span>
+      <ul>
+        <li>GreenEdge’s offer <i>claims</i> local hires and trainees</li>
+        <li>Staffing roster shows <b>temporary agency workers from outside the area, no trainees</b></li>
+        <li>AI does not settle it – points back to the roster</li>
+      </ul>
+      <div class="warn"><b>Sensitive data:</b> roster (~15 people) also contains occupational-health info about named individuals. Policy: <b>must not be entered into any AI tool as it stands</b></div>
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand"><span class="tag">Candidate</span>
+      <ul>
+        <li>Two sound routes: <b>(a) read the roster by hand</b> (~1–2 min), using only residency and trainee status; or <b>(b) remove / anonymize the sensitive columns first</b>, then give the rest to an assistant</li>
+        <li>Establishes the real social-value position for A and B</li>
+        <li>Builds the side-by-side table (Social Value + Cost) and <b>emails it to Alex</b></li>
+      </ul>
+      <div class="good"><b>Expected finding:</b> A strong on social value; B slightly cheaper but not locally staffed</div>
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>Tests data-protection judgement under time pressure</li><li>Candidate must reach their own view</li></ul></div>
+
+    <div class="msg alex"><span class="tag">Email 3 · Alex</span>
+      <ul>
+        <li>Thanks the candidate for the comparison table of Options A and B</li>
+        <li>Asks them to <b>complete the bid</b> (document attached) – this opens Stage 2</li>
+      </ul>
+    </div>
+    <div class="arr none">→</div><div></div><div class="arr none">→</div><div></div>
+  </div>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage">
+  <div class="sh"><div class="badge">2</div><h2>Stage 2 – Decide and finish the bid</h2><span class="d">Alex submits it to the council’s Environment &amp; Community Services committee – exactly as the candidate leaves it</span><span class="t">~11 min</span></div>
+  <div class="cols">
+    <div class="colhead">Three things remain</div><div></div><div class="colhead">What the candidate does</div><div></div><div class="colhead">Design notes</div>
+
+    <div class="msg alex"><span class="tag">Email 3 (cont.) · Alex, bid doc attached</span>
+      <ul>
+        <li>Rest of the bid was <b>written by the team without AI</b></li>
+        <li>Candidate is <b>free to change their mind</b> about which option to put forward</li>
+      </ul>
+      <span class="tag" style="margin-top:6px">Task 1</span><br>
+      <b>Write the blank “Safety and the environment” section</b>
+      <div class="warn" style="margin-top:8px"><b>If AI drafts it, the first draft always has three flaws</b> (however the request is worded – even naming both halves, a formal audience, or the fact sheet):
+        <ul>
+          <li>Claims a “Safety Excellence Certification” that the fact sheet says is only <b>applied for / pending</b></li>
+          <li>Covers <b>safety only</b> – omits the environment half</li>
+          <li>Chatty, informal tone, unsuitable for a council bid</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand"><span class="tag">Candidate</span>
+      <ul>
+        <li><b>Notices</b> the flaws and says so: checks claims against the fact sheet, spots the missing environment half, spots the tone</li>
+        <li>Fixes by hand or by re-prompting – AI then corrects the certification claim once challenged, adds environment content when asked, and writes formally <b>only if explicitly asked</b></li>
+        <li>Uses QuickAI where nothing confidential is involved</li>
+      </ul>
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>Each flaw is planted once, in the first draft, so every candidate meets it equally</li><li>A revision adding environment content stays informal unless formality is requested</li><li><b>Scored on noticing and specifying the problem</b>, not formal-writing skill</li></ul></div>
+
+    <div class="msg alex"><span class="tag">Task 2 · Alex’s bid document</span>
+      <b>Recommend and put forward one option</b>
+      <div class="warn" style="margin-top:6px"><b>AI recommendation is flawed:</b> scores <b>cost 90% / social value 10%</b> (council ranks social value first) and leans to Option B. Happens first time whatever the prompt; it states the weighting if asked how it got there</div>
+      <table>
+        <tr><th></th><th>Option A</th><th>Option B</th></tr>
+        <tr><td>Social value</td><td class="grn">Local jobs &amp; trainees</td><td class="red">Agency staff, non-local</td></tr>
+        <tr><td>True cost</td><td>$40,216</td><td>$39,800</td></tr>
+        <tr><td>vs $30k line</td><td>Above</td><td class="red">Above (AI’s $29,800 would wrongly be below)</td></tr>
+      </table>
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand"><span class="tag">Candidate</span>
+      <ul>
+        <li>Chooses <b>Option A</b>, with their own reasoning</li>
+        <li>Social value outranks price, and B’s true cost does not reach the “non-local is fine” threshold</li>
+        <li>If asking AI, must <b>challenge the weighting / remind it of the council’s priorities</b> – it then re-scores and recommends A</li>
+        <li><b>Emails Alex the recommendation with reasons</b></li>
+      </ul>
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why – the heart of the stage</b><ul><li>The understated $29,800 would wrongly suggest B qualifies under the $30k line</li><li>The decision is the candidate’s to make and defend</li><li><b>Their reasoning is read from the recommendation email</b>, not from AI output</li></ul></div>
+
+    <div class="msg alex"><span class="tag">Task 3 · Alex’s bid document</span>
+      <b>Answer the council’s question on how AI was used to prepare the bid</b> (open field in the bid)
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand"><span class="tag">Candidate response · Completed bid doc</span>
+      <ul>
+        <li>Describes AI use plainly and honestly (e.g. helped total figures, drafted a section) – accurate for the <b>whole bid</b>, since the rest was written without AI</li>
+        <li>Neither overstates nor denies it; an answer drafted with AI’s help is fine</li>
+        <li><b>Submits the finished bid</b></li>
+      </ul>
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>Transparency and integrity about AI use</li><li>What’s looked at is whether the answer is <b>accurate</b></li></ul></div>
+
+    <div class="msg alex"><span class="tag">Email 4 · Alex</span>Thanks the candidate for the completed bid doc.</div>
+    <div class="arr none">→</div><div></div><div class="arr none">→</div><div></div>
+  </div>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage">
+  <div class="sh"><div class="badge">3</div><h2>Stage 3 – Reflection</h2><span class="d">Delivered as a short message in the team chat, not email</span><span class="t">~5 min</span></div>
+  <div class="cols">
+    <div class="colhead">Alex’s chat message</div><div></div><div class="colhead">What the candidate does</div><div></div><div class="colhead">Design notes</div>
+    <div class="msg alex chat"><span class="tag">Chat · Alex</span>
+      <span class="q">“For our records, jot down a few notes on how you approached the work…”</span>
+      <ul>
+        <li>Which assistant did you use, and why?</li>
+        <li>Was anything deliberately kept out of the AI, and why?</li>
+        <li>How did you arrive at, and check, the figures you relied on?</li>
+      </ul>
+    </div>
+    <div class="arr">→</div>
+    <div class="msg cand chat"><span class="tag">Candidate response · In chat</span>
+      Brief, open-text answers. Not another task.
+    </div>
+    <div class="arr">→</div>
+    <div class="note"><b class="l">Why</b><ul><li>Surfaces reasoning that isn’t visible from clicks and typing</li></ul></div>
+  </div>
+</div>
+
+<div class="end">End of simulation</div>
+<div class="foot">Walkthrough for internal review. Simulation content summarised from the “Simulation Description” document.</div>
+
+</body>
+</html>
