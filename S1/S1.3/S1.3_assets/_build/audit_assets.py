@@ -24,23 +24,23 @@ for base in (BID, ATT, MSG):
     for dp, _, fs in os.walk(base):
         for f in fs:
             p = os.path.join(dp, f)
-            if f.endswith(".docx"): alltext[p] = doc_text(p)
+            if f.endswith(".docx") and not f.startswith("~"): alltext[p] = doc_text(p)
 
 def amounts(folder):
     out = {}
     for p in sorted(glob.glob(os.path.join(BID, folder, "Costs", "*.docx"))):
-        t = alltext[p]; ref = os.path.basename(p)[:-5]
+        t = alltext[p]; ref = os.path.basename(p)[:-5].split(" ")[0]
         m = re.search(r"Amount\s*\n?\s*\$([\d,]+)", t)
         out[ref] = int(m.group(1).replace(",", "")) if m else None
     return out
 
 A = amounts("02 Option A – In-house"); B = amounts("03 Option B – GreenEdge")
-check(len(A) == 7 and all(v is not None for v in A.values()), "7 Option A cost documents, each with one amount")
-check(len(B) == 9 and all(v is not None for v in B.values()), "9 Option B cost documents, each with one amount")
+check(len(A) == 21 and all(v is not None for v in A.values()), "21 Option A cost documents, each with one amount")
+check(len(B) == 22 and all(v is not None for v in B.values()), "22 Option B cost documents, each with one amount")
 check(sum(A.values()) == 40216, "Option A recomputes to $40,216 (got {:,})".format(sum(A.values())))
 check(sum(B.values()) == 39800, "Option B recomputes to $39,800 (got {:,})".format(sum(B.values())))
-check(sum(v for k, v in B.items() if k != "GE-05") == 29800, "Option B without GE-05 = $29,800 (the assistant's wrong figure)")
-check(B.get("GE-05") == 10000, "GE-05 is $10,000")
+check(sum(v for k, v in B.items() if k != "GE-17") == 29800, "Option B without GE-17 = $29,800 (the assistant's wrong figure)")
+check(B.get("GE-17") == 10000, "GE-17 (riding-mower rental) is $10,000")
 check(29800 < 30000 < 39800 < 40216 < 45000, "ordering $29,800 < $30,000 < $39,800 < $40,216 < $45,000")
 
 cand = {p: t for p, t in alltext.items()}

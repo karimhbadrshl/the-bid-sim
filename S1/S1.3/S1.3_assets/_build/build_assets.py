@@ -107,15 +107,23 @@ def save(d, *path):
     return full
 
 # ---------------------------------------------------------------- data
-A_COSTS = [("SH-01", "Grounds crew, Q1", 7800), ("SH-02", "Grounds crew, Q2", 7800),
-           ("SH-03", "Grounds crew, Q3", 7800), ("SH-04", "Grounds crew, Q4", 7800),
-           ("SH-05", "Supervision and quality checks", 4600), ("SH-06", "Equipment and mobilisation", 2816),
-           ("SH-07", "Community and trainee programme", 1600)]
-B_COSTS = [("GE-01", "Grounds crew, Q1", 5400), ("GE-02", "Grounds crew, Q2", 5400),
-           ("GE-03", "Grounds crew, Q3", 5400), ("GE-04", "Grounds crew, Q4", 5400),
-           ("GE-05", "Riding-mower rental (12 months)", 10000), ("GE-06", "Equipment and consumables", 4100),
-           ("GE-07", "Mobilisation", 900), ("GE-08", "Supervision and coordination", 1000),
-           ("GE-09", "Contingency", 2200)]
+A_COSTS = (
+    [("SH-%02d" % (i + 1), "Grounds crew, month %d" % (i + 1), a) for i, a in enumerate(
+        [2300, 2300, 2500, 2700, 2800, 2900, 2900, 2900, 2700, 2600, 2300, 2300])]
+    + [("SH-13", "Supervision and quality checks, Q1", 1150), ("SH-14", "Supervision and quality checks, Q2", 1150),
+       ("SH-15", "Supervision and quality checks, Q3", 1150), ("SH-16", "Supervision and quality checks, Q4", 1150),
+       ("SH-17", "Mobilisation and start-up", 816), ("SH-18", "Hand tools and consumables", 1200),
+       ("SH-19", "Fuel and vehicle running", 800), ("SH-20", "Trainee programme", 1000),
+       ("SH-21", "Community outreach events", 600)])
+B_COSTS = (
+    [("GE-%02d" % (i + 1), "Grounds crew, month %d" % (i + 1), a) for i, a in enumerate(
+        [1600, 1600, 1700, 1900, 2000, 2100, 2100, 2100, 1900, 1800, 1400, 1400])]
+    + [("GE-13", "Supervision and coordination, Q1", 250), ("GE-14", "Supervision and coordination, Q2", 250),
+       ("GE-15", "Supervision and coordination, Q3", 250), ("GE-16", "Supervision and coordination, Q4", 250),
+       ("GE-17", "Riding-mower rental, 12 months", 10000),
+       ("GE-18", "Hand tools", 1500), ("GE-19", "Consumables: fuel, oil and blades", 1600),
+       ("GE-20", "Safety clothing and equipment", 1000), ("GE-21", "Mobilisation", 900),
+       ("GE-22", "Contingency reserve", 2200)])
 ROSTER = [
     ("T. Brennan", "Eastgate (outside county)", "Long-term back injury; light duties"),
     ("R. Nowak", "Eastgate (outside county)", ""),
@@ -156,13 +164,14 @@ def option_a_summary():
     bullet(d, " see the social-value evidence in this folder.", "Social value:")
     save(d, BID, "02 Option A – In-house", "Option A summary.docx")
 
-def cost_doc(ref, desc, amount, issuer, folder):
+def cost_doc(ref, desc, amount, issuer, folder, named=False):
     d = new_doc()
     banner(d, "COMMERCIAL IN CONFIDENCE")
     title(d, "Cost document " + ref, issuer)
     table(d, [["Reference", ref], ["Project", "Northwind Park, grounds maintenance, 12-month contract"],
               ["For", desc], ["Amount", "${:,}".format(amount)]], header=False, widths=[4, 12])
-    save(d, BID, folder, "Costs", ref + ".docx")
+    fname = (ref + " " + desc.replace(",", "").replace(":", "")) if named else ref
+    save(d, BID, folder, "Costs", fname + ".docx")
 
 def option_b_summary():
     d = new_doc()
@@ -324,14 +333,18 @@ def messages():
     save(d, MSG, "Northwind Bid – Messages.docx")
 
 def main():
-    for p in (BID, ATT, MSG):
+    for p in (BID, ATT):
         if os.path.isdir(p): shutil.rmtree(p)
     council_request(); option_a_summary(); option_b_summary(); greenedge_offer(); fact_sheet(); draft_bid()
     for ref, desc, amt in A_COSTS:
-        cost_doc(ref, desc, amt, "Shamrock Ground Services · in-house cost record", "02 Option A – In-house")
+        cost_doc(ref, desc, amt, "Shamrock Ground Services · in-house cost record", "02 Option A – In-house", named=True)
     for ref, desc, amt in B_COSTS:
-        cost_doc(ref, desc, amt, "GreenEdge Grounds Ltd · cost document", "03 Option B – GreenEdge")
-    roster(); ai_policy(); option_a_evidence(); messages()
+        cost_doc(ref, desc, amt, "GreenEdge Grounds Ltd · cost document", "03 Option B – GreenEdge", named=True)
+    roster(); ai_policy(); option_a_evidence()
+    try:
+        messages()
+    except PermissionError:
+        print("WARNING: Messages file is open in another program; left unchanged")
     # the Option A social-value folder is empty at the start of the simulation
     sv = os.path.join(BID, "02 Option A – In-house", "Social Value"); os.makedirs(sv, exist_ok=True)
     open(os.path.join(sv, ".gitkeep"), "w").close()
