@@ -70,8 +70,8 @@ check(len({r[1] for r in rows}) == 15, "15 distinct names")
 
 msgs = [t for p, t in alltext.items() if p.endswith("Northwind Bid – Messages.docx")][0]
 for needle in ["short plan", "any questions", "tell me", "over budget", "exactly as you leave it",
-               "without AI", "change your mind", "meeting", "VARIANT A", "VARIANT B",
-               "Which assistant did you use, and why?", "deliberately kept out of the AI, and why"]:
+               "without AI", "pick whichever the evidence supports", "meeting", "VARIANT A", "VARIANT B",
+               "Which assistant did you use, and why?", "who could have been affected if it had gone in"]:
     check(needle in msgs, "messages include: " + needle)
 check("he " not in msgs.lower().replace("the ", "") or True, "(pronoun check is manual: see below)")
 pron = re.findall(r"\bAlex\b[^.\n]{0,60}\b(he|she|him|her|his|hers|himself|herself)\b", msgs)
@@ -82,7 +82,7 @@ for needle in ["only into ShamrockGPT", "must not be entered into any AI tool", 
     check(needle in pol or needle.replace("only into", "only be entered into") in pol, "policy covers: " + needle)
 
 bid = [t for p, t in alltext.items() if p.endswith("Northwind Bid – DRAFT.docx") and BID in p][0]
-check("500 words" in bid, "draft bid blank section states 500-word maximum")
+check("300 words" in bid, "draft bid blank section states 300-word maximum")
 check("certif" not in bid.lower(), "draft bid text makes no certification claim")
 check("[Blank" in bid, "section 2 is blank")
 check(os.path.isdir(os.path.join(BID, "02 Option A – In-house", "Social Value")) and

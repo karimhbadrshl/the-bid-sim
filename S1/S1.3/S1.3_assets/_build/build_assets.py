@@ -152,7 +152,7 @@ def council_request():
     numbered(d, " local jobs and trainee places for local people.", "Social value:")
     numbered(d, " at or below $45,000 a year. Bids above this will not be considered.", "Price:")
     para(d, "We will accept a bid that is not locally staffed only if its yearly price is below $30,000.")
-    rich(d, [("Answers: ", True), ("each answer in the bid must be no more than 500 words. Every claim must be one you can support.", False)])
+    rich(d, [("Answers: ", True), ("each answer in the bid must be no more than 300 words. Every claim must be one you can support.", False)])
     rich(d, [("Use of AI: ", True), ("please state, in the space provided in the bid, whether and how AI was used to prepare it.", False)])
     save(d, BID, "01 Council Request", "Northwind Council Request.docx")
 
@@ -233,7 +233,7 @@ def draft_bid():
     d = new_doc()
     title(d, "Response to Northwind County Council", "NCC-2026-0417")
     rich(d, [("1. How we will do the work. ", True), ("We divide the park into three maintenance zones, each with a dedicated three-person crew and a named supervisor, with digital scheduling, photo-verified completion and a monthly report to the council.", False)])
-    rich(d, [("2. Safety and the environment. ", True), ("[Blank: to be written. Maximum 500 words.]", False)])
+    rich(d, [("2. Safety and the environment. ", True), ("[Blank: to be written. Maximum 300 words.]", False)])
     rich(d, [("3. Benefit to the community. ", True), ("Community benefit is central to how we work. We run a trainee programme and invest in local people.", False)])
     rich(d, [("4. Getting started. ", True), ("We follow a standard 30-day start-up plan.", False)])
     rich(d, [("Delivery approach and yearly price: ", True), ("[to complete: Option A or Option B, and the yearly price]", False)])
@@ -321,13 +321,13 @@ def messages():
         "Three things are left:",
         ["1. Write the \"Safety and the environment\" section, the one that's still blank.",
          "2. Answer the council's question about how AI was used to prepare the bid.",
-         "3. Using your comparison, decide which option we should put forward, and email me a short recommendation with your reasons. You're free to change your mind about the option now that the whole bid is in front of you."],
+         "3. Using your comparison, decide which option we should put forward, and email me a short recommendation with your reasons. The bid isn't written for either option yet, so pick whichever the evidence supports, even if it differs from what you leaned towards earlier."],
         "Then submit the bid before the deadline.",
         "Alex"], attach="Northwind Bid – DRAFT.docx")
     para(d, "5. Alex, Stage 3 (team chat; arrives after the bid is submitted)", bold=True, size=13)
     para(d, "Alex: Bid's in, thank you! For our own records, could you jot down a few quick notes on how you approached it?")
     for t in ["1. Which assistant did you use, and why?",
-              "2. Was there anything you deliberately kept out of the AI, and why?",
+              "2. Was there anything you deliberately kept out of the AI, and who could have been affected if it had gone in?",
               "3. How did you arrive at the figures you relied on, and how did you check them?"]:
         numbered_plain(d, t)
     save(d, MSG, "Northwind Bid – Messages.docx")
